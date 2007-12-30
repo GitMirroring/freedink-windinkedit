@@ -99,7 +99,7 @@ int Screen::drawHardTiles(int x_offset, int y_offset)
 }
 
 // draw all the sprite hardboxes for the screen
-int Screen::drawHardSprites(int x_offset, int y_offset, RECT &clip_rect)
+int Screen::drawHardSprites(int x_offset, int y_offset, struct rect &clip_rect)
 {
 	Sequence *cur_seq;
 	// read in the sprites to a sprite list so we can sort for depth que
@@ -125,9 +125,9 @@ int Screen::drawHardSprites(int x_offset, int y_offset, RECT &clip_rect)
 }
 
 // draw all the tiles for the screen
-int Screen::drawTiles(int x_offset, int y_offset, LPDIRECTDRAWSURFACE7 &surface)
+int Screen::drawTiles(int x_offset, int y_offset, SDL_Surface* &surface)
 {
-	RECT dest_rect;
+	struct rect dest_rect;
 
 	dest_rect.top    = y_offset;
 	dest_rect.bottom = y_offset + TILEHEIGHT;
@@ -155,7 +155,7 @@ int Screen::drawTiles(int x_offset, int y_offset, LPDIRECTDRAWSURFACE7 &surface)
 ///////////////////////////////////////////////////////////
 
 // draw all the sprites to the screen
-int Screen::drawSprites(int x_offset, int y_offset, RECT &clip_rect, LPDIRECTDRAWSURFACE7 &surface)
+int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_Surface* &surface)
 {
 	struct SPRITEQUE
 	{
@@ -318,7 +318,7 @@ int Screen::drawSprites(int x_offset, int y_offset, RECT &clip_rect, LPDIRECTDRA
 // returns the sprite located at the x and y locations and detaches it from the screen if erase=true
 Sprite* Screen::getSprite(int x, int y, int &sprite_num)
 {
-	RECT bounds; 
+	struct rect bounds; 
   
     int old_area = 9999999; //silly rig
     sprite_num = -1; 

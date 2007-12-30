@@ -19,9 +19,9 @@
 // GLOBALS ////////////////////////////////////////////////
 
 LPDIRECTDRAW7			lpdd7			= NULL;		// dd7 object
-LPDIRECTDRAWSURFACE7	lpddsprimary	= NULL;		// dd primary surface
-LPDIRECTDRAWSURFACE7	lpddsback		= NULL;		// dd back surface
-LPDIRECTDRAWSURFACE7	lpddshidden		= NULL;     // dd hidden surface
+SDL_Surface*	lpddsprimary	= NULL;		// dd primary surface
+SDL_Surface*	lpddsback		= NULL;		// dd back surface
+SDL_Surface*	lpddshidden		= NULL;     // dd hidden surface
 LPDIRECTDRAWCLIPPER		lpddclipper		= NULL;		// dd clipper
 LPDIRECTDRAWCLIPPER		lpddclipperprimary = NULL;	// dd clipper
 DDSURFACEDESC2			ddsdback;		// a direct draw surface description struct
@@ -29,7 +29,7 @@ DDSURFACEDESC2			ddsdhidden;		// a direct draw surface description struct
 
 DDBLTFX hardFill;
 
-RECT mapRect;	// stores the location of the drawing window
+struct rect mapRect;	// stores the location of the drawing window
 
 Map* current_map = NULL;
 

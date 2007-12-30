@@ -405,8 +405,8 @@ void CMainFrame::OnFilePlaygame()
 
 	char openline[256];
 	char param[10];
-	sprintf(openline, "%sdink.exe", main_dink_path.GetBuffer(0));
-	sprintf(param, "-game %s", Dmod_Name.GetBuffer(0));
+	sprintf(openline, "%sdink.exe", main_dink_path.GetData());
+	sprintf(param, "-game %s", Dmod_Name.GetData());
 
 	HINSTANCE NEW = ShellExecute(NULL, "open", openline, param, NULL, SW_SHOWDEFAULT);
 

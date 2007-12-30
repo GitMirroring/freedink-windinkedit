@@ -24,9 +24,9 @@ using namespace std;
 wxString getDmodName(wxString dmod_path)
 {
 	char* dmod_name;
-	char* next_token = dmod_name = strtok(dmod_path.GetBuffer(0), "\\");
+	char* next_token = dmod_name = strtok(dmod_path.GetData(), "\\");
 	if (dmod_name == NULL)
-		return "";
+		return wxString();
 
 	while (next_token != NULL)
 	{
@@ -303,7 +303,7 @@ bool readDmodDiz(char* path, wxString &dmod_title, wxString &copyright1,
 	dmod_diz.getline(buffer, 1024);
 	copyright2 = wxString::FromAscii(buffer);
 
-	description = "";
+	description.Empty();
 	while (dmod_diz.eof() == false)
 	{
 		dmod_diz.getline(buffer, 1024);
@@ -407,7 +407,7 @@ bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* c
 	FILE *stream;
 
 	
-	sprintf(dmod_path, "%s%s", main_dink_path.GetBuffer(0), dmod_dir_name);
+	sprintf(dmod_path, "%s%s", main_dink_path.GetData(), dmod_dir_name);
 
 	// create the main dmod directory
 	if (CreateDirectory(dmod_path, NULL) == /*FALSE*/0)
@@ -419,8 +419,8 @@ bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* c
 	}
 
 	//use default skeleton location.
-	sprintf(buffer, "%s\\skeleton\\HARD.dat", main_dink_path.GetBuffer(0));
-	sprintf(path, "%s\\skeleton\\", main_dink_path.GetBuffer(0));
+	sprintf(buffer, "%s\\skeleton\\HARD.dat", main_dink_path.GetData());
+	sprintf(path, "%s\\skeleton\\", main_dink_path.GetData());
 
 	//try to open the hard.dat (it's the important one)
 	while ((stream = fopen(buffer, "rb")) == NULL)
@@ -430,7 +430,7 @@ bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* c
 			"Skeleton directory not found. Please select.", NULL, wxOK);
 
 		//make it look pretty for the user
-		sprintf(buffer, "%s\\skeleton", main_dink_path.GetBuffer(0));
+		sprintf(buffer, "%s\\skeleton", main_dink_path.GetData());
 
 		//populate get folder dialog.
 		CGetFolderDlg newdlg; //dialog
@@ -445,8 +445,8 @@ bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* c
 			return false;
 		} else {
 			//they clicked ok. Lets do it all over again.
-			sprintf(buffer, "%s", newdlg.m_strFolderPath.GetBuffer(0));
-			sprintf(path, "%s", newdlg.m_strFolderPath.GetBuffer(0));
+			sprintf(buffer, "%s", newdlg.m_strFolderPath.GetData());
+			sprintf(path, "%s", newdlg.m_strFolderPath.GetData());
 
 			if (buffer[strlen(buffer) -1] != '\\')
 				sprintf(buffer, "%s\\", buffer);
@@ -507,7 +507,7 @@ bool verifyDirectory(char *directory)
 	strcpy(full_path, directory);
 	strcat(full_path, "\\dink.dat");
 
-	sprintf(full_path, "%s%s\\dink.dat", main_dink_path.GetBuffer(0), directory);
+	sprintf(full_path, "%s%s\\dink.dat", main_dink_path.GetData(), directory);
 
 	FILE* input = fopen(full_path, "rb");
 
@@ -565,7 +565,7 @@ bool createDmodList(char* dink_path, wxListBox *dmod_list)
 	return true;
 }
 
-int Draw_Text_GDI(char *text, int x, int y, int color, LPDIRECTDRAWSURFACE7 lpdds)
+int Draw_Text_GDI(char *text, int x, int y, int color, SDL_Surface* lpdds)
 {
 	// this function draws the sent text on the sent surface 
 	// using color index as the color in the palette
@@ -601,7 +601,7 @@ int Draw_Text_GDI(char *text, int x, int y, int color, LPDIRECTDRAWSURFACE7 lpdd
 
 ///////////////////////////////////////////////////////////
 
-bool fixBounds(RECT &dest_box, RECT &src_box, RECT &clip_box)
+bool fixBounds(struct rect &dest_box, struct rect &src_box, struct rect &clip_box)
 {
 	if (dest_box.left < clip_box.left)
 	{
@@ -638,7 +638,7 @@ bool fixBounds(RECT &dest_box, RECT &src_box, RECT &clip_box)
 
 ///////////////////////////////////////////////////////////
 
-bool fixBounds(RECT &box, RECT &clip_box)
+bool fixBounds(struct rect &box, struct rect &clip_box)
 {
 	int temp; //used to hold for fixing boxes.
 
@@ -700,7 +700,7 @@ bool fixBounds(RECT &box, RECT &clip_box)
 
 ///////////////////////////////////////////////////////////
 
-int drawBox(RECT &box, int color, int line_width)
+int drawBox(struct rect &box, int color, int line_width)
 {
 	DDBLTFX	gridcolor;
 	memset(&gridcolor,0,sizeof(DDBLTFX));
@@ -723,8 +723,8 @@ int drawBox(RECT &box, int color, int line_width)
 	}
 
 	// fill in the destination of the box
-	RECT dest;
-	RECT clip_box = {0, 0, current_map->window_width, current_map->window_height};
+	struct rect dest;
+	struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
 
 	// draw left
 	dest.left	= box.left;
@@ -758,7 +758,7 @@ int drawBox(RECT &box, int color, int line_width)
 	return true;
 }
 
-int drawFilledBox(RECT &box, int color, bool transparent, LPDIRECTDRAWSURFACE7 &surface)
+int drawFilledBox(struct rect &box, int color, bool transparent, SDL_Surface* &surface)
 {
 	DDBLTFX	gridcolor;
 	memset(&gridcolor,0,sizeof(DDBLTFX));
@@ -780,13 +780,13 @@ int drawFilledBox(RECT &box, int color, bool transparent, LPDIRECTDRAWSURFACE7 &
 		box.bottom = temp;
 	}
 
-	RECT clip_box = {0, 0, current_map->window_width, current_map->window_height};
+	struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
 
 	fixBounds(box, clip_box);
 	
 	if (transparent)
 	{
-		/*RECT box_temp = box;
+		/*struct rect box_temp = box;
 
 		temp = box_temp.left;
 		box_temp.left = 0;

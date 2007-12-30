@@ -179,7 +179,7 @@ FILE* Sequence::extractBitmap(char* bitmap_file)
 	return fastfile;
 }
 
-bool Sequence::getBounds(int frame, int size, RECT &rect)
+bool Sequence::getBounds(int frame, int size, struct rect &rect)
 {
 	if (frame < 0 || frame >= MAX_FRAMES)
 		return false;
@@ -349,7 +349,7 @@ int Sequence::render(int x, int y, int cur_frame)
 		if (loadFrame(cur_frame) == false)
 			return false;
 
-	RECT dest_rect;   // the destination rectangle                          
+	struct rect dest_rect;   // the destination rectangle                          
 	// fill in the destination rect
 
 	dest_rect.left   = x;
@@ -376,7 +376,7 @@ int Sequence::render(int x, int y, int cur_frame)
 }
 
 // clips sprites to screens, offsets are screen locations
-int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, RECT &clip_rect, int sprite_num, bool draw_info, LPDIRECTDRAWSURFACE7 &surface)
+int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect, int sprite_num, bool draw_info, SDL_Surface* &surface)
 {
 	int cur_frame = cur_sprite->frame - 1;
 	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
@@ -392,7 +392,7 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, RECT &c
 			return false;		
 	}
 
-	RECT dest_rect;
+	struct rect dest_rect;
 
 	if (getBounds(cur_frame, cur_sprite->size, dest_rect) == false)
 		return false;
@@ -404,7 +404,7 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, RECT &c
 
 	double size_ratio = double(cur_sprite->size) / 100.0;
 	
-	RECT source_rect;
+	struct rect source_rect;
 
 	// to trim or not to trim
 	if (cur_sprite->trim_right == 0)
@@ -500,7 +500,7 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, RECT &c
 		double ratio = 2.0 * double(src_height) / double(dest_height);
 		double src_row = 0.0;
 
-		RECT source_rect2, dest_rect2;
+		struct rect source_rect2, dest_rect2;
 		dest_rect2.left = dest_rect.left;
 		dest_rect2.right = dest_rect.right;
 		source_rect2.left = source_rect.left;
@@ -570,13 +570,13 @@ int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int
 
 	char buffer[50];
 
-	RECT fill_box;
+	struct rect fill_box;
 	fill_box.left = center_x2 - 5;
 	fill_box.right = center_x2 + 100;
 	fill_box.top = center_y2 - 5;
 	fill_box.bottom = center_y2 + 50;
 
-	RECT clip_box = {0, 0, current_map->window_width, current_map->window_height};
+	struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
 
 	//if (fixBounds(fill_box, clip_box) == false) //damn gary!
 	//	return false;
@@ -609,7 +609,7 @@ int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int
 
 
 // draws the sprite hardness'
-int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite, RECT &clip_rect)
+int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect)
 {
 	size = cur_sprite->size;
 
@@ -635,7 +635,7 @@ int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite,
 	int x = cur_sprite->x + x_offset;
 	int y = cur_sprite->y + y_offset;
 
-	RECT dest_rect;
+	struct rect dest_rect;
 
 	// fill in the destination rect
 	if (frame_info[cur_frame] != NULL)

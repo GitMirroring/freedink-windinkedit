@@ -260,7 +260,7 @@ wxDocument* CWinDinkeditApp::OpenDocumentFile(char* file_name)
 	
 	Dmod_Name = getDmodName(buffer);
 
-	return wxApp::OpenDocumentFile(Dmod_Name.GetBuffer(0));
+	return wxApp::OpenDocumentFile(Dmod_Name.GetData());
 }
 
 IMPLEMENT_APP(CWinDinkEdit)

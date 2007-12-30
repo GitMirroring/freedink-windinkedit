@@ -278,7 +278,7 @@ void CLeftView::OnRButtonDown(unsigned int nFlags, wxPoint point)
 	if (!current_map)
 		return;
 
-	RECT location;
+	struct rect location;
 
 	GetWindowRect(&location);
 

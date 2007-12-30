@@ -299,7 +299,7 @@ int resize_map_window(int new_width, int new_height)
 
 	// set clipping rectangle to screen extents so objects dont
 	// mess up at edges
-	RECT screen_rect = {0, 0, new_width, new_height};
+	struct rect screen_rect = {0, 0, new_width, new_height};
 //	lpddclipper = DD_Attach_Clipper(lpddsback, screen_rect);
 
 	// reset the map position, only right and bottom side change
@@ -406,7 +406,7 @@ int Game_Main(void)
 		{
 			if (draw_box)
 			{
-				RECT dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+				struct rect dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
 				(dest, color_mouse_box, 1);
 			}
 			else
@@ -426,7 +426,7 @@ int Game_Main(void)
 		{
 			if (draw_box)
 			{
-				RECT dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+				struct rect dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
 				(dest, color_mouse_box, 1);
 			} else 
 			{
@@ -474,7 +474,7 @@ int Game_Main(void)
 
 		if (draw_box)
 		{
-			RECT dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+			struct rect dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
 			drawBox(dest, color_mouse_box, 1);
 		}
 		else
@@ -532,7 +532,7 @@ int Game_Main(void)
 
 ///////////////////////////////////////////////////////
 
-LPDIRECTDRAWCLIPPER DD_Attach_Clipper(LPDIRECTDRAWSURFACE7 lpdds, RECT clip_list)
+LPDIRECTDRAWCLIPPER DD_Attach_Clipper(SDL_Surface* lpdds, struct rect clip_list)
 {
 	// this function creates a clipper from the sent clip list and attaches
 	// it to the sent surface

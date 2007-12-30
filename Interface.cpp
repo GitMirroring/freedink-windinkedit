@@ -273,7 +273,7 @@ void keyPressed(unsigned char key)
 					trim_amount = TRIM_SMALL;
 				}
 
-				RECT trim = {0, 0, 0, 0};
+				struct rect trim = {0, 0, 0, 0};
 
 				if (keys_pressed['z'])
 				{
@@ -711,7 +711,7 @@ int mouseMove(int x, int y)
 		{
 			if (draw_box)
 			{
-				RECT tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
 				current_map->tile_selector.updateScreenGrid(tile_box);
 			}
 		}
@@ -737,7 +737,7 @@ int mouseMove(int x, int y)
 			{
 				//current_map->hard_tile_selector.placeTileBoxMouse(x, y);
 			} else if (draw_box) {
-				RECT tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
 				current_map->hard_tile_selector.updateScreenGrid(tile_box);
 			}
 
@@ -752,7 +752,7 @@ int mouseMove(int x, int y)
 	{
 		if (draw_box)
 		{
-			RECT hard_box;
+			struct rect hard_box;
 			hard_box.top = mouse_y_origin;
 			hard_box.left = mouse_x_origin;
 			hard_box.right = mouse_x_position;

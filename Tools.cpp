@@ -15,7 +15,7 @@
 #include <sys/stat.h>
 
 // prints the destination screen to the specified .bmp file in 24 bit color
-int printScreen(char *filename, LPDIRECTDRAWSURFACE7 surface)
+int printScreen(char *filename, SDL_Surface* surface)
 {
 	DDSURFACEDESC2 ddsCaps2;
 	memset(&ddsCaps2, 0, sizeof(ddsCaps2));

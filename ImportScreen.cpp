@@ -44,7 +44,7 @@ void ImportScreen::DoDataExchange(wxValidator* pDX)
 
 void ImportScreen::makeDmodList()
 {
-	createDmodList(main_dink_path.GetBuffer(0), &m_dmod_list);
+	createDmodList(main_dink_path.GetData(), &m_dmod_list);
 
 	if (current_map->import_dmod_path.GetLength() == 0)
 	{

@@ -112,7 +112,7 @@ IDirectDrawSurface7* GraphicsManager::allocateSurface(DDSURFACEDESC2 *ddsd)
 	return surface;
 }
 
-GRAPHICQUE* GraphicsManager::addGraphic(LPDIRECTDRAWSURFACE7* surface)
+GRAPHICQUE* GraphicsManager::addGraphic(SDL_Surface** surface)
 {
 	// fill in the new graphic que structure
 	GRAPHICQUE* temp = new GRAPHICQUE;
@@ -155,7 +155,7 @@ bool GraphicsManager::removeGraphic()
 	if (head->next == tail)
 		return false;
 
-	LPDIRECTDRAWSURFACE7* surface = head->next->surface;
+	SDL_Surface** surface = head->next->surface;
 
 	if (*surface)
 	{
@@ -190,7 +190,7 @@ bool GraphicsManager::removeAllVideoMemGraphics()
 	DDSURFACEDESC2 ddsd;
 	GRAPHICQUE* temp2;
 
-	LPDIRECTDRAWSURFACE7* surface;
+	SDL_Surface** surface;
 
 	while (temp != tail)
 	{

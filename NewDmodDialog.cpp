@@ -64,20 +64,20 @@ void NewDmodDialog::OnOK()
 {
 	UpdateData();
 	
-	if (strlen(m_directory.GetBuffer(0)) == 0)
+	if (strlen(m_directory.GetData()) == 0)
 	{
 		wxMessageBox("You must specify a dmod directory name before continuing", "Must specify name", wxOK);
 		return;
 	}
 	
-	if (createDmod(m_directory.GetBuffer(0), m_dmod_name.GetBuffer(0), 
-		m_author.GetBuffer(0), m_email_website.GetBuffer(0), m_description.GetBuffer(0)) == false)
+	if (createDmod(m_directory.GetData(), m_dmod_name.GetData(), 
+		m_author.GetData(), m_email_website.GetData(), m_description.GetData()) == false)
 	{
 		wxDialog::OnCancel();
 	}
 	else
 	{
-		strcpy(dmod_name, m_directory.GetBuffer(0));
+		strcpy(dmod_name, m_directory.GetData());
 		wxDialog::OnOK();
 	}
 }

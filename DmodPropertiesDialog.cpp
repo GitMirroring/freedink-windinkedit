@@ -33,7 +33,7 @@ DmodPropertiesDialog::DmodPropertiesDialog(wxWindow* pParent /*=NULL*/)
 	m_email_website = _T("");
 	//}}AFX_DATA_INIT
 
-	readDmodDiz(current_map->dmod_path.GetBuffer(0), m_dmod_title, m_author, m_email_website, m_description);
+	readDmodDiz(current_map->dmod_path.GetData(), m_dmod_title, m_author, m_email_website, m_description);
 }
 
 
@@ -61,8 +61,8 @@ void DmodPropertiesDialog::OnOK()
 {
 	UpdateData();
 	
-	writeDmodDiz(current_map->dmod_path.GetBuffer(0), m_dmod_title.GetBuffer(0), 
-		m_author.GetBuffer(0), m_email_website.GetBuffer(0), m_description.GetBuffer(0));
+	writeDmodDiz(current_map->dmod_path.GetData(), m_dmod_title.GetData(), 
+		m_author.GetData(), m_email_website.GetData(), m_description.GetData());
 	
 	wxDialog::OnOK();
 }

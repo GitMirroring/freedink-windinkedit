@@ -173,8 +173,8 @@ int Minimap::loadSurface()
 // draws the entire minimap
 int Minimap::drawMap()
 {
-	RECT src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
-	RECT dst_rect;
+	struct rect src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+	struct rect dst_rect;
 
 	dst_rect.top = 0;
 	dst_rect.bottom = SQUARE_HEIGHT;
@@ -183,7 +183,7 @@ int Minimap::drawMap()
 	char buffer[50];
 
 	// make clip box for use when rendering each screen
-	RECT clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+	struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
 
 	mainWnd->m_wndStatusBar.SetRange(1,768);
 
@@ -241,7 +241,7 @@ int Minimap::renderMapSquare(int cur_screen)
 	int x_square = cur_screen % MAP_COLUMNS;
 	int y_square = cur_screen / MAP_COLUMNS;
 
-	RECT dest = {0, 0, SQUARE_WIDTH, 0};
+	struct rect dest = {0, 0, SQUARE_WIDTH, 0};
 	dest.left = x_square * SQUARE_WIDTH;
 	dest.top = y_square * SQUARE_HEIGHT;
 	dest.right = dest.left + SQUARE_WIDTH;
@@ -268,7 +268,7 @@ int Minimap::renderMapSquare(int cur_screen)
 // draws purple and red tiles for entire minimap
 int Minimap::drawSquares()
 {
-	RECT dest = {0, 0, SQUARE_WIDTH, SQUARE_HEIGHT};
+	struct rect dest = {0, 0, SQUARE_WIDTH, SQUARE_HEIGHT};
 	int cur_screen = 0;
 
 	for (int y = 0; y < MAP_ROWS; y++)
@@ -309,7 +309,7 @@ int Minimap::renderImportMap(int screen_order[], int midi_num[], int indoor[])
 {
 	int cur_screen = 0;
 
-	RECT dest = {0, 0, SQUARE_WIDTH, SQUARE_HEIGHT};
+	struct rect dest = {0, 0, SQUARE_WIDTH, SQUARE_HEIGHT};
 	for (int y = 0; y < MAP_ROWS; y++)
 	{
 		dest.right = SQUARE_WIDTH;
@@ -354,7 +354,7 @@ bool Minimap::render()
 // draws a box around the currently highlighted screen
 int Minimap::drawGrid()
 {
-	RECT dest = {int(x_scale * double(hover_x_screen)), int(y_scale * double(hover_y_screen)), 
+	struct rect dest = {int(x_scale * double(hover_x_screen)), int(y_scale * double(hover_y_screen)), 
 		int(x_scale * double(hover_x_screen + 1)), int(y_scale * double(hover_y_screen + 1))};
 	drawBox(dest, color_minimap_screen_selected, 1);
 

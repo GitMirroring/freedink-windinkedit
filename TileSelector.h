@@ -16,7 +16,7 @@ public:
 	int updateGrid(int x, int y);
 	int updateGrid(int mouse_x_origin, int mouse_x_position, int mouse_y_origin, int mouse_y_position);
 	int updateScreenGrid(int x, int y);
-	int updateScreenGrid(RECT &mouse_box);
+	int updateScreenGrid(struct rect &mouse_box);
 	int render();
 	int screenRender();
 	int storeTiles();

@@ -99,7 +99,7 @@ void Sprite::formatOutput(DUMMY_SPRITE &sprite_data)
 	memcpy(sprite_data.script, script, MAX_SCRIPT_NAME_LENGTH);
 }
 
-/*BOOL*/int Sprite::getImageBounds(RECT &bounds)
+/*BOOL*/int Sprite::getImageBounds(struct rect &bounds)
 {
 	Sequence* cur_seq = current_map->sequence[sequence];
 	int cur_frame = frame - 1;

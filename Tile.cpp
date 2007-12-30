@@ -59,7 +59,7 @@ int Tile::renderAll(int x, int y, int dest_width, int dest_height)
 	if (image == NULL)
 		return false;
 
-	RECT dest_rect;                        
+	struct rect dest_rect;                        
 
 	// fill in the destination rect
 	dest_rect.left   = x;
@@ -84,14 +84,14 @@ int Tile::renderAll(int x, int y, int dest_width, int dest_height)
 	return true;
 } // end render
 
-int Tile::render(RECT dest_rect, int tileX, int tileY, LPDIRECTDRAWSURFACE7 &surface)
+int Tile::render(struct rect dest_rect, int tileX, int tileY, SDL_Surface* &surface)
 {
 	// draw a bob at the x,y defined in the BOB
 	// on the destination surface defined in dest
 	if (image == NULL)
 		loadSurface();
 
-	RECT source_rect;
+	struct rect source_rect;
 
 	// fill in the source rect
 	source_rect.left    = tileX * TILEWIDTH;
@@ -100,7 +100,7 @@ int Tile::render(RECT dest_rect, int tileX, int tileY, LPDIRECTDRAWSURFACE7 &sur
 	source_rect.bottom  = source_rect.top + TILEHEIGHT;
 
 	// trim tile
-	RECT clip_rect = {0, 0, current_map->window_width, current_map->window_height};
+	struct rect clip_rect = {0, 0, current_map->window_width, current_map->window_height};
 
 	if (fixBounds(dest_rect, source_rect, clip_rect) == false)
 		return false;

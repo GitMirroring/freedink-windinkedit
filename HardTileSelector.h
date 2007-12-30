@@ -23,7 +23,7 @@ public:
 	int loadSurface(int hard_tile_num);
 	int unloadSurface(int hard_tile_num);
 	int updateScreenGrid(int x, int y);
-	int updateScreenGrid(RECT &mouse_box);
+	int updateScreenGrid(struct rect &mouse_box);
 	int revertTile();
 	int placeTiles();
 	int storeScreenTiles();
@@ -71,7 +71,7 @@ private:
 
 	bool anchorRight, anchorBottom;
 
-	LPDIRECTDRAWSURFACE7	hardTileSurface[NUM_HARD_TILES];
+	SDL_Surface*	hardTileSurface[NUM_HARD_TILES];
 	GRAPHICQUE*				graphic_que_location[NUM_HARD_TILES];	// so we don't run out of memory
 	TILEDATA tile;
 };

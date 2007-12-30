@@ -39,11 +39,11 @@ public:
 	
 	void resizeScreen();
 
-	LPDIRECTDRAWSURFACE7 image;
+	SDL_Surface* image;
 	int hover_screen;
 
 private:
-	LPDIRECTDRAWSURFACE7 mapSquareImage[4];
+	SDL_Surface* mapSquareImage[4];
 	DDBLTFX	grid_color;
 	int hover_x_screen, hover_y_screen;
 	double x_scale, y_scale;

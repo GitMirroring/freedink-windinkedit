@@ -11,7 +11,7 @@ struct GRAPHICQUE
 {
 	GRAPHICQUE* next;
 	GRAPHICQUE* prev;
-	LPDIRECTDRAWSURFACE7* surface;
+	SDL_Surface** surface;
 };
 
 class GraphicsManager
@@ -20,7 +20,7 @@ public:
 	GraphicsManager();
 	~GraphicsManager();
 
-	GRAPHICQUE* addGraphic(LPDIRECTDRAWSURFACE7* surface);
+	GRAPHICQUE* addGraphic(SDL_Surface** surface);
 	bool moveLocation(GRAPHICQUE* location);
 	bool removeAllVideoMemGraphics();
 	bool removeGraphics(int amount);

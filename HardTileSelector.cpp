@@ -177,7 +177,7 @@ int HardTileSelector::renderScreenTileHover(int x, int y)
 	int x_offset = x_screen * (SCREEN_WIDTH + screen_gap) + x_tile * TILEWIDTH - current_map->window.left;
 	int y_offset = y_screen * (SCREEN_HEIGHT + screen_gap) + y_tile * TILEHEIGHT - current_map->window.top;
 
-	RECT dest = {x_offset, y_offset, x_offset + TILEWIDTH, y_offset + TILEHEIGHT};
+	struct rect dest = {x_offset, y_offset, x_offset + TILEWIDTH, y_offset + TILEHEIGHT};
 	drawBox(dest, color_tile_grid, 1);
 
 	// possibly draw box
@@ -260,8 +260,8 @@ int HardTileSelector::renderHardness(int hard_tile_num, bool transparent)
 	if (hard_tile_num <= 0)
 		return false;
 
-	RECT src_rect = {0, 0, TILEWIDTH, TILEHEIGHT};
-	RECT dest_rect = {0, 0, box_width * 50, box_height * 50};
+	struct rect src_rect = {0, 0, TILEWIDTH, TILEHEIGHT};
+	struct rect dest_rect = {0, 0, box_width * 50, box_height * 50};
 
 	if (current_map->hard_tile_selector.hardTileSurface[hard_tile_num] == NULL)
 		current_map->hard_tile_selector.loadSurface(hard_tile_num);
@@ -295,7 +295,7 @@ int HardTileSelector::drawGrid(int x, int y)
 	if (pic_selected >= NUM_HARD_TILES)
 		return false;
 
-	RECT dest = {(TILEWIDTH + HARD_TILE_SELECTOR_BMP_GAP) * x_tile - HARD_TILE_SELECTOR_BMP_GAP,
+	struct rect dest = {(TILEWIDTH + HARD_TILE_SELECTOR_BMP_GAP) * x_tile - HARD_TILE_SELECTOR_BMP_GAP,
 			(TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP) * y_tile - HARD_TILE_SELECTOR_BMP_GAP,
 			(TILEWIDTH + HARD_TILE_SELECTOR_BMP_GAP) * x_tile + TILEWIDTH + HARD_TILE_SELECTOR_BMP_GAP,
 			(TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP) * y_tile + TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP};
@@ -350,7 +350,7 @@ int HardTileSelector::DrawEditor()
 	int box_width = 450 / 50;
 	int box_height = 450 / 50;
 
-	RECT dest_rect = {0,0,450,450};
+	struct rect dest_rect = {0,0,450,450};
 
 	if (cur_tile.bmp >= 0 && cur_tile.bmp < 41)
 	{
@@ -458,9 +458,9 @@ int HardTileSelector::displayEditor(int x, int y)
 	}
 
 	
-	RECT src_rect = {0,0,450,450};
+	struct rect src_rect = {0,0,450,450};
 
-	RECT dest_rect;
+	struct rect dest_rect;
 
 	dest_rect.top = 0;
 	dest_rect.left = 0;
@@ -469,7 +469,7 @@ int HardTileSelector::displayEditor(int x, int y)
 
 	lpddsback->Blt(&dest_rect, lpddshidden, &src_rect, DDBLT_WAIT, NULL);
 
-	RECT dest = {box_width * x_tile,
+	struct rect dest = {box_width * x_tile,
 		box_height * y_tile,
 		(box_width * x_tile) + (box_width * tile_brush_size),
 		(box_height * y_tile) + (box_height * tile_brush_size)};
@@ -545,14 +545,14 @@ int HardTileSelector::renderHardness(int x, int y, int &hard_tile_num, bool tran
 	}
 
 	// fill in the destination rect
-	RECT dest_rect;
+	struct rect dest_rect;
 	dest_rect.left   = x;
 	dest_rect.top    = y;
 	dest_rect.right  = x + TILEWIDTH;
 	dest_rect.bottom = y + TILEHEIGHT;
 
-	RECT src_rect = {0, 0, TILEWIDTH, TILEHEIGHT};
-	RECT clip_rect = {0, 0, current_map->window_width, current_map->window_height};
+	struct rect src_rect = {0, 0, TILEWIDTH, TILEHEIGHT};
+	struct rect clip_rect = {0, 0, current_map->window_width, current_map->window_height};
 
 	if (fixBounds(dest_rect, src_rect, clip_rect) == false)
 		return false;
@@ -853,7 +853,7 @@ void HardTileSelector::placeTileBox()
 	if (tile_box_points <= 2)
 		return;
 
-	RECT bounds = {tile_box_x[0], tile_box_y[0], tile_box_x[0], tile_box_y[0]};
+	struct rect bounds = {tile_box_x[0], tile_box_y[0], tile_box_x[0], tile_box_y[0]};
 
 	// calculate bounds of polygon
 	for (int i = 0; i < MAX_TILE_BOX_POINTS; i++)
@@ -869,7 +869,7 @@ void HardTileSelector::placeTileBox()
 	}
 
 	// calculate location of possible hard tiles
-	RECT tiles;
+	struct rect tiles;
 
 	tiles.left = ((bounds.left + current_map->window.left) / (SCREEN_WIDTH + screen_gap)) * SCREEN_TILE_WIDTH +
 		((bounds.left + current_map->window.left) % (SCREEN_WIDTH + screen_gap)) / TILEWIDTH;
@@ -1048,7 +1048,7 @@ int HardTileSelector::updateScreenGrid(int x, int y)
 	return true;
 }
 
-int HardTileSelector::updateScreenGrid(RECT &mouse_box)
+int HardTileSelector::updateScreenGrid(struct rect &mouse_box)
 {
 	screen_first_x_tile = ((mouse_box.left + current_map->window.left) / (SCREEN_WIDTH + screen_gap)) * SCREEN_TILE_WIDTH +
 		((mouse_box.left + current_map->window.left) % (SCREEN_WIDTH + screen_gap)) / TILEWIDTH;
@@ -1163,7 +1163,7 @@ int HardTileSelector::screenRender()
 						cur_x_tile = x_screen * SCREEN_TILE_WIDTH + x;
 						cur_y_tile = y_screen * SCREEN_TILE_HEIGHT + y;
 
-						RECT dest = {x * TILEWIDTH + x_offset2, y * TILEHEIGHT + y_offset2, 
+						struct rect dest = {x * TILEWIDTH + x_offset2, y * TILEHEIGHT + y_offset2, 
 							(x + 1) * TILEWIDTH + x_offset2, (y + 1) * TILEHEIGHT + y_offset2};
 
 						// check if tile is in boundaries

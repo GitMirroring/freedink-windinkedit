@@ -89,7 +89,7 @@ void CWinDinkeditDoc::Dump(CDumpContext& dc) const
 	wxString dmod_path = main_dink_path + Dmod_Name;
 
 	// pass filename to dink game
-	current_map = new Map(dmod_path.GetBuffer(0));
+	current_map = new Map(dmod_path.GetData());
 	current_map->finishLoading();
 	
 	return /*TRUE*/1;

@@ -244,7 +244,7 @@ int Map::placeSprite(int x, int y, bool stamp)
 		//int center_x, center_y;
 		//cur_seq->getCenter(cur_frame, center_x, center_y);
 
-		RECT sprite_bounds;
+		struct rect sprite_bounds;
 		if (mouseSprite->getImageBounds(sprite_bounds) == false)
 			return false;
 
@@ -413,7 +413,7 @@ int Map::drawScreens()
 	memset(new_vision_used, 0, VISIONS_TRACKED);
 
 	int cur_screen;
-	RECT minimap_dest_rect, minimap_src_rect;
+	struct rect minimap_dest_rect, minimap_src_rect;
 
 	double width_ratio = double(SQUARE_WIDTH) / double(SCREEN_WIDTH);
 	double height_ratio = double(SQUARE_HEIGHT) / double(SCREEN_HEIGHT);
@@ -505,7 +505,7 @@ int Map::drawScreens()
 					// "lock" the screen
 					if (locked_screen == cur_screen)
 					{
-						RECT dest;
+						struct rect dest;
 						dest.left = x_total_offset;
 						dest.top = y_total_offset;
 						dest.right = x_total_offset + SCREEN_WIDTH;
@@ -542,7 +542,7 @@ int Map::drawScreens()
 	hover_sprite = getSpriteClick(hover_sprite_num);
 
 	
-	RECT bounds;
+	struct rect bounds;
 	int x_offset, y_offset;
 
 	// draw a box around the sprite the mouse is on top of
@@ -550,7 +550,7 @@ int Map::drawScreens()
 	{
 		hover_sprite->getImageBounds(bounds);
 
-		RECT clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+		struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
 
 		if (fixBounds(bounds, clip_box))
 		{
@@ -579,7 +579,7 @@ int Map::drawScreens()
 		{
 			if (hover_sprite_num >= 0 && hover_sprite_num < 100)
 			{
-				//RECT clip_box = {0, 0, current_map->window_width, current_map->window_height};
+				//struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
 				current_map->sequence[hover_sprite->sequence]->clipRenderHardness(x_offset, y_offset, hover_sprite, bounds);
 			}
 		}
@@ -598,7 +598,7 @@ int Map::drawScreens()
 }
 
 
-void Map::trimSprite(RECT trim)
+void Map::trimSprite(struct rect trim)
 {
 	Sprite *new_sprite = new Sprite;
 	memcpy(new_sprite, mouseSprite, sizeof(Sprite));
@@ -606,7 +606,7 @@ void Map::trimSprite(RECT trim)
 	if (sequence[new_sprite->sequence] == NULL)
 		return;
 
-	RECT image_bounds;
+	struct rect image_bounds;
 	if (mouseSprite->getImageBounds(image_bounds) == false)
 		return;
 
@@ -778,8 +778,8 @@ void Map::drawScreen(int cur_screen)
 		return;
 
 	//rects for where to draw and from where
-	RECT src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT}; //set for whole buffer
-	RECT dst_rect;
+	struct rect src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT}; //set for whole buffer
+	struct rect dst_rect;
 
 	//calculate where the screen is on the minimap row and col
 	int row_num = (cur_screen / MAP_COLUMNS) + 1;

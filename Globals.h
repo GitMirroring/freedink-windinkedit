@@ -104,9 +104,9 @@ class SpriteEditor;
 /* extern HWND main_window_handle; // save the window handle */
 
 /* extern LPDIRECTDRAW7			lpdd7;			// dd4 object */
-extern LPDIRECTDRAWSURFACE7		lpddsprimary;	// dd primary surface
-extern LPDIRECTDRAWSURFACE7		lpddsback;		// dd back surface
-extern LPDIRECTDRAWSURFACE7		lpddshidden;    // dd hidden surface
+extern SDL_Surface*		lpddsprimary;	// dd primary surface
+extern SDL_Surface*		lpddsback;		// dd back surface
+extern SDL_Surface*		lpddshidden;    // dd hidden surface
 extern LPDIRECTDRAWCLIPPER		lpddclipper;	// dd clipper
 extern LPDIRECTDRAWCLIPPER		lpddclipperprimary;	// dd clipper
 /* extern DDSURFACEDESC2			ddsdback;		// a direct draw surface description struct */
@@ -114,7 +114,7 @@ extern LPDIRECTDRAWCLIPPER		lpddclipperprimary;	// dd clipper
 
 /* extern DDBLTFX hardFill;	// used for sequences */
 
-extern RECT mapRect;	// location of the map on the screen
+extern struct rect mapRect;	// location of the map on the screen
 
 extern Map* current_map;
 

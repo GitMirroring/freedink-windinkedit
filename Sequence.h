@@ -53,13 +53,13 @@ public:
 	bool loadFrame(int cur_frame);
 	bool loadFrame(int cur_frame, char* bmp_file);
 
-	bool getBounds(int frame, int size, RECT &rect);
+	bool getBounds(int frame, int size, struct rect &rect);
 	bool getCenter(int frame, int size, int& center_x, int& center_y);
 
 	int render(int x, int y, int cur_frame);
-	int clipRender(int x_offset, int y_offset, Sprite* cur_sprite, RECT &clip_rect, int sprite_num, bool draw_info, LPDIRECTDRAWSURFACE7 &surface);
+	int clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect, int sprite_num, bool draw_info, SDL_Surface* &surface);
 	int drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int sprite_num);
-	int clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite, RECT &clip_rect);
+	int clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect);
 	
 	// for cases where the frame info is different
 	FRAME_INFO* frame_info[MAX_FRAMES];
@@ -86,7 +86,7 @@ public:
 	bool now;
 
 	// same for every frame
-	LPDIRECTDRAWSURFACE7 frame_image[MAX_FRAMES];
+	SDL_Surface* frame_image[MAX_FRAMES];
 
 private:
 

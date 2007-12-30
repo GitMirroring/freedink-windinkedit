@@ -102,7 +102,7 @@ void SpriteEditor::DrawHardness()
 	hardness_bounds.top += y_offset;
 	hardness_bounds.bottom += y_offset;
 
-	RECT depth_dot = {x-1, y-1, x+2, y+2};
+	struct rect depth_dot = {x-1, y-1, x+2, y+2};
 
 	drawFilledBox(hardness_bounds, RGB(128,128,128), false, lpddsback);
 	drawFilledBox(depth_dot, RGB(0, 255,255), false, lpddsback);

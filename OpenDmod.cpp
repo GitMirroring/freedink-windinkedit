@@ -37,7 +37,7 @@ void OpenDmod::DoDataExchange(wxValidator* pDX)
 	DDX_Control(pDX, IDC_DMOD_LIST, m_dmod_list);
 	//}}AFX_DATA_MAP
 
-	createDmodList(main_dink_path.GetBuffer(0), &m_dmod_list);
+	createDmodList(main_dink_path.GetData(), &m_dmod_list);
 }
 
 

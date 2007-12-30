@@ -90,6 +90,7 @@ sed -i -f replacements *.cpp *.h
 
 sed -i -e 's/CWinApp/wxApp/g' *.cpp *.h
 sed -i -e 's/CString/wxString/g' *.cpp *.h
+sed -i -e 's/GetBuffer(0)/GetData()/g' *.cpp *.h # wxString function
 sed -i -e 's/CProgressCtrl/wxGauge/g' *.cpp *.h
 sed -i -e 's/CFrameWnd/wxFrame/g' *.cpp *.h
 sed -i -e 's/CDataExchange/wxValidator/g' *.cpp *.h
@@ -145,3 +146,5 @@ Move OnAppAbout and OnNewDmod to CMainFrame.
 
 
 sed -i -e 's/#include "SDL.h"/#include "SDL.h"\n#include "rect.h"/' *.cpp *.h
+sed -i -e 's/RECT /struct rect /g' *.cpp *.h
+sed -i -e 's/LPDIRECTDRAWSURFACE7/SDL_Surface*/g' *.cpp *.h

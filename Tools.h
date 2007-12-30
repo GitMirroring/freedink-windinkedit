@@ -18,6 +18,6 @@ void compressAll(/*BOOL*/int delete_file, BOOL remove_comments);
 void ffcreate(char* path, bool delete_file);
 
 // screenshot stuff
-int printScreen(char *filename, LPDIRECTDRAWSURFACE7 surface);
+int printScreen(char *filename, SDL_Surface* surface);
 
 #endif

@@ -23,13 +23,13 @@ public:
 
 	int loadSurface();
 
-	int render(RECT dest_rect, int tileX, int tileY, LPDIRECTDRAWSURFACE7 &surface);
+	int render(struct rect dest_rect, int tileX, int tileY, SDL_Surface* &surface);
 	int renderAll(int x, int y, int width, int height);
 	
 	int width, height;  // size of bitmap
 	int file_location;
 
-	LPDIRECTDRAWSURFACE7 image;
+	SDL_Surface* image;
 	
 	// stores the tile hardness id that is associated with each square
 	int tile_hardness[SCREEN_TILE_HEIGHT][SCREEN_TILE_WIDTH];

@@ -57,7 +57,7 @@ public:
 	void placeTiles(int first_x_tile, int first_y_tile, int width, int height, 
 					 TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2]);
 
-	void trimSprite(RECT trim);
+	void trimSprite(struct rect trim);
 
 	void screenshot(char* filename);
 
@@ -100,7 +100,7 @@ public:
 	bool miniupdated[NUM_SCREENS];
 
 	// coordinates of window in relation to position on map
-	RECT window;
+	struct rect window;
 	int window_width;
 	int window_height;
 	int cur_vision;
@@ -121,7 +121,7 @@ public:
 	int screen_x_offset, screen_y_offset;	// how many pixels off the upper left screen is offset
 	Sprite* hover_sprite;
 	int hover_sprite_num;
-	RECT screens_displayed;
+	struct rect screens_displayed;
 
 	bool screenmatch;
 	int render_state;

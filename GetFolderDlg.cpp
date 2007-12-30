@@ -124,7 +124,7 @@ int CALLBACK BrowseCallbackProc(HWND hwnd, unsigned int uMsg, LPARAM lParam, LPA
 	switch(uMsg){
 	case BFFM_INITIALIZED:
 		if (lpData){
-			strcpy(szDir, strTmpPath.GetBuffer(strTmpPath.GetLength()));
+			strcpy(szDir, strTmpPath.GetData(strTmpPath.GetLength()));
 			SendMessage(hwnd,BFFM_SETSELECTION,/*TRUE*/1,(LPARAM)szDir);
 		}
 		break;

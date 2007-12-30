@@ -138,7 +138,7 @@ int TileSelector::updateScreenGrid(int x, int y)
 	return true;
 }
 
-int TileSelector::updateScreenGrid(RECT &mouse_box)
+int TileSelector::updateScreenGrid(struct rect &mouse_box)
 {
 	screen_first_x_tile = ((mouse_box.left + current_map->window.left) / (SCREEN_WIDTH + screen_gap)) * SCREEN_TILE_WIDTH +
 		((mouse_box.left + current_map->window.left) % (SCREEN_WIDTH + screen_gap)) / TILEWIDTH;
@@ -413,7 +413,7 @@ int TileSelector::screenRender()
 						cur_x_tile = x_screen * SCREEN_TILE_WIDTH + x;
 						cur_y_tile = y_screen * SCREEN_TILE_HEIGHT + y;
 
-						RECT dest = {x * TILEWIDTH + x_offset2, y * TILEHEIGHT + y_offset2, 
+						struct rect dest = {x * TILEWIDTH + x_offset2, y * TILEHEIGHT + y_offset2, 
 							(x + 1) * TILEWIDTH + x_offset2, (y + 1) * TILEHEIGHT + y_offset2};
 
 						// check if tile is in boundaries
@@ -475,7 +475,7 @@ int TileSelector::render()
 			else
 				y_offset = 0;
 
-			RECT dest = {int(x * tile_width) + x_offset, int(y * tile_height) + y_offset, 
+			struct rect dest = {int(x * tile_width) + x_offset, int(y * tile_height) + y_offset, 
 				int((x + 1) * tile_width) + x_offset, int((y + 1) * tile_height) + y_offset};
 			drawBox(dest, color_tile_grid, 1);
 		}
@@ -512,7 +512,7 @@ int TileSelector::renderTileHover(int x, int y)
 	int x_location = int(double(x_tile) * tile_width) + x_offset;
 	int y_location = int(double(y_tile) * tile_height) + y_offset;
 
-	RECT dest = {x_location, y_location, x_location + int(tile_width), y_location + int (tile_height)};
+	struct rect dest = {x_location, y_location, x_location + int(tile_width), y_location + int (tile_height)};
 	drawBox(dest, color_tile_grid, 1);
 
 	return true;
@@ -534,7 +534,7 @@ int TileSelector::renderScreenTileHover(int x, int y)
 	int x_offset = x_screen * (SCREEN_WIDTH + screen_gap) + x_tile * TILEWIDTH - current_map->window.left;
 	int y_offset = y_screen * (SCREEN_HEIGHT + screen_gap) + y_tile * TILEHEIGHT - current_map->window.top;
 
-	RECT dest = {x_offset, y_offset, x_offset + TILEWIDTH, y_offset + TILEHEIGHT};
+	struct rect dest = {x_offset, y_offset, x_offset + TILEWIDTH, y_offset + TILEHEIGHT};
 	drawBox(dest, color_tile_grid, 1);
 
 	return true;

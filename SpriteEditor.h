@@ -17,8 +17,8 @@ public:
 	void SetHardness(int left, int top, int right, int bottom);
 	void SetDepth(int x, int y);
 
-	RECT editor_bounds; //for the bounds to draw sprite
-	RECT hardness_bounds; //real sprite bounds
+	struct rect editor_bounds; //for the bounds to draw sprite
+	struct rect hardness_bounds; //real sprite bounds
 	int y_offset, x_offset; //for recalculating the hardness
 	int seq, frame; //our trusty sequence and frame in the ini
 	int width, height;
