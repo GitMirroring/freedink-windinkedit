@@ -69,7 +69,7 @@ public:
 	~Sprite();
 
 	void formatOutput(DUMMY_SPRITE &sprite_data);
-	BOOL getImageBounds(RECT &bounds);
+	/*BOOL*/int getImageBounds(RECT &bounds);
 
 	void setVision(int new_vision) {vision = new_vision;}
 	int getVision() {return vision;}

@@ -10,21 +10,21 @@
 /////////////////////////////////////////////////////////////////////////////
 // NewDmodDialog dialog
 
-class NewDmodDialog : public CDialog
+class NewDmodDialog : public wxDialog
 {
 // Construction
 public:
-	NewDmodDialog(CWnd* pParent = NULL);   // standard constructor
+	NewDmodDialog(wxWindow* pParent = NULL);   // standard constructor
 	void setDmodNamePtr(char *buffer);
 
 // Dialog Data
 	//{{AFX_DATA(NewDmodDialog)
 	enum { IDD = IDD_NEW_DMOD };
-	CString	m_description;
-	CString	m_directory;
-	CString	m_dmod_name;
-	CString	m_author;
-	CString	m_email_website;
+	wxString	m_description;
+	wxString	m_directory;
+	wxString	m_dmod_name;
+	wxString	m_author;
+	wxString	m_email_website;
 	//}}AFX_DATA
 
 
@@ -32,7 +32,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(NewDmodDialog)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -42,7 +42,7 @@ protected:
 	//{{AFX_MSG(NewDmodDialog)
 	virtual void OnOK();
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 
 private:
 	char *dmod_name;

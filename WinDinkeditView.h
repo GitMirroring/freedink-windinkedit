@@ -17,7 +17,7 @@ public:
 
 protected: // create from serialization only
 	CWinDinkeditView();
-	DECLARE_DYNCREATE(CWinDinkeditView)
+	DECLARE_DYNAMIC_CLASS(CWinDinkeditView)
 
 // Attributes
 public:
@@ -26,17 +26,17 @@ public:
 
 // Operations
 public:
-	afx_msg void OnAutoUpdateMinimap(CCmdUI* pCmdUI);
+	void OnAutoUpdateMinimap(CCmdUI* pCmdUI);
 
 // Overrides
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CWinDinkeditView)
 	public:
-	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
-	virtual BOOL OnScroll(UINT nScrollCode, UINT nPos, BOOL bDoScroll = TRUE);
+	virtual /*BOOL*/int PreCreateWindow(CREATESTRUCT& cs);
+	virtual /*BOOL*/int OnScroll(unsigned int nScrollCode, unsigned int nPos, /*BOOL*/int bDoScroll = /*TRUE*/1);
 	protected:
 	virtual void OnInitialUpdate(); // called first time after construct
-	virtual BOOL OnScrollBy(CSize sizeScroll, BOOL bDoScroll = TRUE);
+	virtual /*BOOL*/int OnScrollBy(wxSize sizeScroll, /*BOOL*/int bDoScroll = /*TRUE*/1);
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -52,60 +52,60 @@ protected:
 // Generated message map functions
 public:
 	//{{AFX_MSG(CWinDinkeditView)
-	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
-	afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-	afx_msg void OnSize(UINT nType, int cx, int cy);
-	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
-	afx_msg void OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags);
-	afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
-	afx_msg void OnMove(int x, int y);
-	afx_msg void OnLButtonDblClk(UINT nFlags, CPoint point);
-	afx_msg void OnScreenProperties();
-	afx_msg void OnDeleteScreen();
-	afx_msg void OnSpriteProperties();
-	afx_msg void OnVision();
-	afx_msg void OnNewScreen();
-	afx_msg void OnRButtonDown(UINT nFlags, CPoint point);
-	afx_msg void OnViewMinimap();
-	afx_msg void OnViewSpriteMode();
-	afx_msg void OnViewTileMode();
-	afx_msg void OnViewTileset1();
-	afx_msg void OnViewTileset10();
-	afx_msg void OnViewTileset11();
-	afx_msg void OnViewTileset3();
-	afx_msg void OnViewTileset4();
-	afx_msg void OnViewTileset5();
-	afx_msg void OnViewTileset6();
-	afx_msg void OnViewTileset7();
-	afx_msg void OnViewTileset8();
-	afx_msg void OnViewTileset9();
-	afx_msg void OnViewTileset2();
-	afx_msg void OnScreenMatch();
-	afx_msg void OnPaint();
-	afx_msg void OnSpriteHardness();
-	afx_msg void OnViewHardboxMode();
-	afx_msg void OnSetWarpBegin();
-	afx_msg void OnSetWarpEnd();
-	afx_msg void OnImportScreen();
-	afx_msg void OnAutoUpdateMinimap();
-	afx_msg void OnScreenShot();
-	afx_msg void OnStoreSprite();
-	afx_msg void OnFfcreate();
-	afx_msg void OnCopyScreen();
-	afx_msg void OnPasteScreen();
-	afx_msg void OnCompressScripts();
-	afx_msg void OnOptions();
-	afx_msg void OnEditUndo();
-	afx_msg void OnEditRedo();
-	afx_msg void OnRevertHardTile();
-	afx_msg void OnTransformHardnessNormal();
-	afx_msg void OnTransformHardnessLow();
-	afx_msg void OnTransformHardnessUnknown();
-	afx_msg void OnSetDefaultHardTile();
-	afx_msg void OnEditHardTile();
+	void OnLButtonDown(unsigned int nFlags, wxPoint point);
+	void OnKeyDown(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags);
+	void OnSize(unsigned int nType, int cx, int cy);
+	void OnMouseMove(unsigned int nFlags, wxPoint point);
+	void OnKeyUp(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags);
+	void OnLButtonUp(unsigned int nFlags, wxPoint point);
+	void OnMove(int x, int y);
+	void OnLButtonDblClk(unsigned int nFlags, wxPoint point);
+	void OnScreenProperties();
+	void OnDeleteScreen();
+	void OnSpriteProperties();
+	void OnVision();
+	void OnNewScreen();
+	void OnRButtonDown(unsigned int nFlags, wxPoint point);
+	void OnViewMinimap();
+	void OnViewSpriteMode();
+	void OnViewTileMode();
+	void OnViewTileset1();
+	void OnViewTileset10();
+	void OnViewTileset11();
+	void OnViewTileset3();
+	void OnViewTileset4();
+	void OnViewTileset5();
+	void OnViewTileset6();
+	void OnViewTileset7();
+	void OnViewTileset8();
+	void OnViewTileset9();
+	void OnViewTileset2();
+	void OnScreenMatch();
+	void OnPaint();
+	void OnSpriteHardness();
+	void OnViewHardboxMode();
+	void OnSetWarpBegin();
+	void OnSetWarpEnd();
+	void OnImportScreen();
+	void OnAutoUpdateMinimap();
+	void OnScreenShot();
+	void OnStoreSprite();
+	void OnFfcreate();
+	void OnCopyScreen();
+	void OnPasteScreen();
+	void OnCompressScripts();
+	void OnOptions();
+	void OnEditUndo();
+	void OnEditRedo();
+	void OnRevertHardTile();
+	void OnTransformHardnessNormal();
+	void OnTransformHardnessLow();
+	void OnTransformHardnessUnknown();
+	void OnSetDefaultHardTile();
+	void OnEditHardTile();
 	//}}AFX_MSG
-	afx_msg void OnStyleChanged(int nStyleType, LPSTYLESTRUCT lpStyleStruct);
-	DECLARE_MESSAGE_MAP()
+	void OnStyleChanged(int nStyleType, LPSTYLESTRUCT lpStyleStruct);
+	DECLARE_EVENT_TABLE()
 };
 
 #ifndef _DEBUG  // debug version in WinDinkeditView.cpp

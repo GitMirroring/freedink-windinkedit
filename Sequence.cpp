@@ -1,14 +1,20 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // INCLUDES ///////////////////////////////////////////////
 
-#include "StdAfx.h"
+
 
 #include <string.h>
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 #include <fstream.h>
 #include <iostream.h>
 
 #include "Sequence.h"
-#include "ddutil.h"
+
 #include "Globals.h"
 #include "Map.h"
 #include "Engine.h"
@@ -299,14 +305,14 @@ bool Sequence::loadFrame(int cur_frame)
 	else if (graphic_location == UNKNOWN_GRAPHIC)
 	{
 		// try the dmod directory first
-		wsprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, graphics_path, 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, graphics_path, 1);
 		if (loadFrame(0, bmp_file) == true)
 		{
 			graphic_location = DMOD_GRAPHIC;
 		}
 		else
 		{
-			wsprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, 1);
+			sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, 1);
 			if (loadFrame(0, bmp_file) == true)
 			{
 				graphic_location = DINK_GRAPHIC;
@@ -321,12 +327,12 @@ bool Sequence::loadFrame(int cur_frame)
 
 	if (graphic_location == DMOD_GRAPHIC)
 	{
-		wsprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, graphics_path, cur_frame + 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 	else if (graphic_location == DINK_GRAPHIC)
 	{
-		wsprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, cur_frame + 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 
@@ -587,15 +593,15 @@ int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int
 	drawFilledBox(fill_box, 0, false, lpddsback);
 
 	// draw script name
-	wsprintf(buffer, "%s", cur_sprite->script);
+	sprintf(buffer, "%s", cur_sprite->script);
 	Draw_Text_GDI(buffer, fill_box.left + 5, fill_box.top + 35, color_sprite_info_text, lpddsback);
 
 	// draw script brain	
-	wsprintf(buffer, "Brain: %d", cur_sprite->brain);
+	sprintf(buffer, "Brain: %d", cur_sprite->brain);
 	Draw_Text_GDI(buffer, fill_box.left + 5, fill_box.top + 18, color_sprite_info_text, lpddsback);
 
 	//draw sprite number
-	wsprintf(buffer, "Sprite: %d", sprite_num);
+	sprintf(buffer, "Sprite: %d", sprite_num);
 	Draw_Text_GDI(buffer, fill_box.left + 5, fill_box.top + 2, color_sprite_info_text, lpddsback);
 
 	return true;

@@ -1,10 +1,16 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
 
-#include <ddraw.h>
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
+
+#include "SDL.h"
+#include "rect.h"
 
 #include "Minimap.h"
 #include "Globals.h"
-#include "ddutil.h"
+
 #include "Map.h"
 #include "Engine.h"
 #include "Screen.h"
@@ -71,11 +77,11 @@ int Minimap::loadSquare(char *filename, int square_num)
 
 	int dummy = 0;
 	
-	wsprintf(bmp_file, "%sTiles\\%s", current_map->dmod_path, filename);
+	sprintf(bmp_file, "%sTiles\\%s", current_map->dmod_path, filename);
 	if ((mapSquareImage[square_num] = DDLoadBitmap(bmp_file, dummy, dummy)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		wsprintf(bmp_file, "%sTiles\\%s", dink_path, filename);
+		sprintf(bmp_file, "%sTiles\\%s", dink_path, filename);
 		if ((mapSquareImage[square_num] = DDLoadBitmap(bmp_file, dummy, dummy)) == NULL)
 			return false;
 	}

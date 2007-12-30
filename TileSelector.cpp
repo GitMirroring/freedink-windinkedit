@@ -1,12 +1,18 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
 
-#include <ddraw.h>
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
+
+#include "SDL.h"
+#include "rect.h"
 
 #include "TileSelector.h"
 #include "Tile.h"
 #include "Map.h"
 #include "Globals.h"
-#include "ddutil.h"
+
 #include "Engine.h"
 #include "Screen.h"
 #include "Colors.h"
@@ -217,7 +223,7 @@ int TileSelector::storeScreenTiles()
 {  
 	if (screen_first_x_tile == -1) 
 	{ 
-		MessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be copied.", "Cannot Place Tile(s)", MB_OK); 
+		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be copied.", "Cannot Place Tile(s)", wxOK); 
 		return false;  
 	} 
 	x_tiles_selected = 0; 
@@ -255,7 +261,7 @@ int TileSelector::placeTiles()
 	//is there any tiles selected?
 	if (screen_first_x_tile == -1)
 	{
-		MessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", MB_OK);
+		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", wxOK);
 		return false;
 	}
 	

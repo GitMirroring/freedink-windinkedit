@@ -1,6 +1,11 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // INCLUDES ///////////////////////////////////////////////
 
-#include "StdAfx.h"
+
 
 #include "Globals.h"
 #include "Sequence.h"
@@ -64,7 +69,7 @@ void SpriteLibrary::addSprite(Sprite* cur_sprite, char *new_name)
 	// make sure there isn't an entry with this name already
 	if (doesExist(new_name))
 	{
-		MessageBox(NULL, "Cannot change name, entry with that name already exists", "Error", MB_OK);
+		wxMessageBox(NULL, "Cannot change name, entry with that name already exists", "Error", wxOK);
 		return;
 	}
 
@@ -189,7 +194,7 @@ void SpriteLibrary::renameSprite(char* old_name, char* new_name)
 	// make sure there isn't an entry with this name already
 	if (doesExist(new_name))
 	{
-		MessageBox(NULL, "Cannot change name, entry with that name already exists", "Error", MB_OK);
+		wxMessageBox(NULL, "Cannot change name, entry with that name already exists", "Error", wxOK);
 		return;
 	}
 	
@@ -213,7 +218,7 @@ void SpriteLibrary::storeList()
 	FILE *stream;
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", current_map->dmod_path, "library.dat");
+	sprintf(filename, "%s%s", current_map->dmod_path, "library.dat");
 
 	if ((stream = fopen(filename, "wb")) == NULL)
 		return;
@@ -238,7 +243,7 @@ void SpriteLibrary::readList()
 	FILE *stream;
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", current_map->dmod_path, "library.dat");
+	sprintf(filename, "%s%s", current_map->dmod_path, "library.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return;

@@ -42,7 +42,7 @@ public:
 	void unloadAllBitmaps();
 	void SetDefaultHardTile();
 
-	UCHAR hardTile[NUM_HARD_TILES][TILEWIDTH][TILEHEIGHT];
+	unsigned char hardTile[NUM_HARD_TILES][TILEWIDTH][TILEHEIGHT];
 
 	int hard_tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2];
 
@@ -67,7 +67,7 @@ private:
 
 	int cur_hard_num, drag_hardness;
 	TILEDATA cur_tile;
-	UCHAR current_hardness[50][50];
+	unsigned char current_hardness[50][50];
 
 	bool anchorRight, anchorBottom;
 

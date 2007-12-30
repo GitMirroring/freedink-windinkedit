@@ -10,19 +10,19 @@
 /////////////////////////////////////////////////////////////////////////////
 // ImportScreen dialog
 
-class ImportScreen : public CDialog
+class ImportScreen : public wxDialog
 {
 public:
 	void makeDmodList();
 
 // Construction
 public:
-	ImportScreen(CWnd* pParent = NULL);   // standard constructor
+	ImportScreen(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(ImportScreen)
 	enum { IDD = IDD_IMPORT_SCREEN };
-	CListBox	m_dmod_list;
+	wxListBox	m_dmod_list;
 	//}}AFX_DATA
 
 
@@ -30,7 +30,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(ImportScreen)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -38,11 +38,11 @@ protected:
 
 	// Generated message map functions
 	//{{AFX_MSG(ImportScreen)
-	virtual BOOL OnInitDialog();
+	virtual /*BOOL*/int InitDialog();
 	virtual void OnOK();
-	afx_msg void OnDblclkDmodImportList();
+	void OnDblclkDmodImportList();
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 //{{AFX_INSERT_LOCATION}}

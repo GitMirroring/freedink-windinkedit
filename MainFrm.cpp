@@ -1,14 +1,19 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // MainFrm.cpp : implementation of the CMainFrame class
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 
 #include "MainFrm.h"
 #include "LeftView.h"
 #include "WinDinkeditView.h"
 #include "Engine.h"
-#include "interface.h"
+#include "Interface.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -25,9 +30,9 @@ CMainFrame* mainWnd;
 /////////////////////////////////////////////////////////////////////////////
 // CMainFrame
 
-IMPLEMENT_DYNCREATE(CMainFrame, CFrameWnd)
+IMPLEMENT_DYNAMIC_CLASS(CMainFrame, wxFrame)
 
-BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
+BEGIN_EVENT_TABLE(CMainFrame, wxFrame)
 	//{{AFX_MSG_MAP(CMainFrame)
 	ON_WM_CREATE()
 	ON_WM_MOVE()
@@ -44,9 +49,9 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	ON_COMMAND(ID_FILE_PLAYGAME, OnFilePlaygame)
 	ON_COMMAND(ID_SAVE_FIX, OnFileSave)
 	ON_UPDATE_COMMAND_UI(ID_FILE_PLAYGAME, OnUpdateFilePlaygame)
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
-static UINT indicators[] =
+static unsigned int indicators[] =
 {
 	ID_SEPARATOR,           // status line indicator
 	ID_INDICATOR_MOUSE,
@@ -88,7 +93,7 @@ int CMainFrame::updateMousePos(int screen, int x, int y)
 
 	char buffer[50];
 
-	wsprintf(buffer, "screen: %.3d, x: %.3d, y: %.3d", screen, x, y);
+	sprintf(buffer, "screen: %.3d, x: %.3d, y: %.3d", screen, x, y);
 
 //	m_wndStatusBar.SetPaneStyle(nIndex, SBPS_NOBORDERS);
 	m_wndStatusBar.SetPaneText(nIndex, buffer);
@@ -102,7 +107,7 @@ int CMainFrame::updateVision(int vision)
 
 	char buffer[20];
 
-	wsprintf(buffer, "vision: %.3d", vision);
+	sprintf(buffer, "vision: %.3d", vision);
 
 	m_wndStatusBar.SetPaneText(nIndex, buffer);
 
@@ -165,7 +170,7 @@ void CMainFrame::OnUpdateSpriteHard(CCmdUI* pCmdUI)
 	pCmdUI->Enable();
 }
 
-void CMainFrame::OnTimer(UINT_PTR nIDEvent)
+void CMainFrame::OnTimer(unsigned int nIDEvent)
 {
 	//kill timer, we will reset it later if needed
 	KillTimer(nIDEvent);
@@ -200,7 +205,7 @@ void CMainFrame::OnTimer(UINT_PTR nIDEvent)
 
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-	if (CFrameWnd::OnCreate(lpCreateStruct) == -1)
+	if (wxFrame::OnCreate(lpCreateStruct) == -1)
 		return -1;
 /*	
 	if (!m_wndToolBar.CreateEx(this) ||
@@ -226,7 +231,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	if (!m_wndStatusBar.Create(this) ||
 		!m_wndStatusBar.SetIndicators(indicators,
-		  sizeof(indicators)/sizeof(UINT)))
+		  sizeof(indicators)/sizeof(unsigned int)))
 	{
 		TRACE0("Failed to create status bar\n");
 		return -1;      // fail to create
@@ -247,7 +252,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	if (!m_wndStatusBar.Create(this) ||
 		!m_wndStatusBar.SetIndicators(indicators,
-		  sizeof(indicators)/sizeof(UINT)))
+		  sizeof(indicators)/sizeof(unsigned int)))
 	{
 		TRACE0("Failed to create status bar\n");
 		return -1;      // fail to create
@@ -266,31 +271,31 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
-BOOL CMainFrame::OnCreateClient(LPCREATESTRUCT /*lpcs*/,
+/*BOOL*/int CMainFrame::OnCreateClient(LPCREATESTRUCT /*lpcs*/,
 	CCreateContext* pContext)
 {
 	// create splitter window
 	if (!m_wndSplitter.CreateStatic(this, 1, 2))
-		return FALSE;
+		return /*FALSE*/0;
 
-	if (!m_wndSplitter.CreateView(0, 0, RUNTIME_CLASS(CLeftView), CSize(100, 100), pContext) ||
-		!m_wndSplitter.CreateView(0, 1, RUNTIME_CLASS(CWinDinkeditView), CSize(100, 100), pContext))
+	if (!m_wndSplitter.CreateView(0, 0, RUNTIME_CLASS(CLeftView), wxSize(100, 100), pContext) ||
+		!m_wndSplitter.CreateView(0, 1, RUNTIME_CLASS(CWinDinkeditView), wxSize(100, 100), pContext))
 	{
 		m_wndSplitter.DestroyWindow();
-		return FALSE;
+		return /*FALSE*/0;
 	}
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 
-BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
+/*BOOL*/int CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
-	if( !CFrameWnd::PreCreateWindow(cs) )
-		return FALSE;
+	if( !wxFrame::PreCreateWindow(cs) )
+		return /*FALSE*/0;
 	// TODO: Modify the Window class or styles here by modifying
 	//  the CREATESTRUCT cs
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -299,12 +304,12 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 #ifdef _DEBUG
 void CMainFrame::AssertValid() const
 {
-	CFrameWnd::AssertValid();
+	wxFrame::AssertValid();
 }
 
 void CMainFrame::Dump(CDumpContext& dc) const
 {
-	CFrameWnd::Dump(dc);
+	wxFrame::Dump(dc);
 }
 
 #endif //_DEBUG
@@ -314,14 +319,14 @@ void CMainFrame::Dump(CDumpContext& dc) const
 
 CWinDinkeditView* CMainFrame::GetRightPane()
 {
-	CWnd* pWnd = m_wndSplitter.GetPane(0, 1);
+	wxWindow* pWnd = m_wndSplitter.GetPane(0, 1);
 	CWinDinkeditView* pView = DYNAMIC_DOWNCAST(CWinDinkeditView, pWnd);
 	return pView;
 }
 
 CLeftView* CMainFrame::GetLeftPane()
 {
-	CWnd* pWnd = m_wndSplitter.GetPane(0, 0);
+	wxWindow* pWnd = m_wndSplitter.GetPane(0, 0);
 	CLeftView* pView = DYNAMIC_DOWNCAST(CLeftView, pWnd);
 	return pView;
 }
@@ -337,10 +342,10 @@ void CMainFrame::OnUpdateViewStyles(CCmdUI* pCmdUI)
 	// disable commands in our range
 
 	if (pView == NULL)
-		pCmdUI->Enable(FALSE);
+		pCmdUI->Enable(/*FALSE*/0);
 }
 
-void CMainFrame::OnViewStyle(UINT nCommandID)
+void CMainFrame::OnViewStyle(unsigned int nCommandID)
 {
 	// TODO: customize or extend this code to handle choices on the
 	// View menu.
@@ -349,7 +354,7 @@ void CMainFrame::OnViewStyle(UINT nCommandID)
 
 void CMainFrame::OnMove(int x, int y) 
 {
-	CFrameWnd::OnMove(x, y);
+	wxFrame::OnMove(x, y);
 	
 	// TODO: Add your message handler code here
 	if (current_map)
@@ -362,7 +367,7 @@ void CMainFrame::OnUpdateDmodProperties(CCmdUI* pCmdUI)
 	if (current_map)
 		pCmdUI->Enable();
 	else
-		pCmdUI->Enable(FALSE);
+		pCmdUI->Enable(/*FALSE*/0);
 }
 
 void CMainFrame::OnUpdateFileSave(CCmdUI* pCmdUI) 
@@ -370,7 +375,7 @@ void CMainFrame::OnUpdateFileSave(CCmdUI* pCmdUI)
 	if (current_map)
 		pCmdUI->Enable();
 	else
-		pCmdUI->Enable(FALSE);
+		pCmdUI->Enable(/*FALSE*/0);
 }
 
 void CMainFrame::OnFileSave()
@@ -381,7 +386,7 @@ void CMainFrame::OnFileSave()
 		current_map->save_dmod();
 		EndWaitCursor();
 
-		mainWnd->GetActiveDocument()->SetModifiedFlag(FALSE);
+		mainWnd->GetActiveDocument()->SetModifiedFlag(/*FALSE*/0);
 	}
 }
 
@@ -390,26 +395,26 @@ void CMainFrame::OnFileSave()
 
 void CMainFrame::OnFilePlaygame()
 {
-	int result = MessageBox("Warning, this will save you d-mod, and run dink, continue?", "WARNING: Save Confirmation", MB_YESNO);
+	int result = wxMessageBox("Warning, this will save you d-mod, and run dink, continue?", "WARNING: Save Confirmation", wxYES_NO);
 
-	if (result == IDNO)
+	if (result == wxNO)
 		return;
 
 	current_map->save_dmod();
-	mainWnd->GetActiveDocument()->SetModifiedFlag(FALSE);
+	mainWnd->GetActiveDocument()->SetModifiedFlag(/*FALSE*/0);
 
 	char openline[256];
 	char param[10];
-	wsprintf(openline, "%sdink.exe", main_dink_path.GetBuffer(0));
-	wsprintf(param, "-game %s", Dmod_Name.GetBuffer(0));
+	sprintf(openline, "%sdink.exe", main_dink_path.GetBuffer(0));
+	sprintf(param, "-game %s", Dmod_Name.GetBuffer(0));
 
 	HINSTANCE NEW = ShellExecute(NULL, "open", openline, param, NULL, SW_SHOWDEFAULT);
 
 	if (int(NEW) < 32)
 	{
 		char error[256];
-		wsprintf(error, "Error executing %s Error Code: %i", openline, int(NEW));
-		MessageBox(error, "ERROR: Running D-mod", MB_OK);
+		sprintf(error, "Error executing %s Error Code: %i", openline, int(NEW));
+		wxMessageBox(error, "ERROR: Running D-mod", wxOK);
 	}
 }
 
@@ -418,5 +423,30 @@ void CMainFrame::OnUpdateFilePlaygame(CCmdUI *pCmdUI)
 	if (current_map)
 		pCmdUI->Enable();
 	else
-		pCmdUI->Enable(FALSE);
+		pCmdUI->Enable(/*FALSE*/0);
+}
+
+
+// create the about box
+void CMainFrame::OnAppAbout()
+{
+	CAboutDlg aboutDlg;
+	aboutDlg.DoModal();
+}
+
+void CMainFrame::OnNewDmod() 
+{
+	char dmod_name[256];
+	
+	NewDmodDialog newdlg(NULL);
+
+	// give the dialog a pointer to the dmod_name buffer
+	newdlg.setDmodNamePtr(dmod_name);
+
+	int retcode = newdlg.DoModal();
+
+	if (retcode == wxOK)
+	{
+		OpenDocumentFile(dmod_name);
+	}
 }

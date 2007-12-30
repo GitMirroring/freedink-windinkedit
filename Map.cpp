@@ -1,6 +1,12 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
 
-#include <ddraw.h>
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
+
+#include "SDL.h"
+#include "rect.h"
 
 #include "Globals.h"
 #include "Map.h"
@@ -21,7 +27,7 @@ Map::Map()
 {
 }
 
-Map::Map(CString dmod_path)
+Map::Map(wxString dmod_path)
 {
 	undo_buffer = new Undo();
 	

@@ -1,4 +1,9 @@
-#include <StdAfx.h>
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include <fstream.h>
 #include <string.h>
@@ -11,7 +16,7 @@
 #include "Minimap.h"
 #include "Interface.h"
 #include "Sprite.h"
-#include "undo.h"
+#include "Undo.h"
 
 /////////////////// Functions
 
@@ -42,12 +47,12 @@ ImportMap::~ImportMap()
 
 }
 
-int ImportMap::loadMap(CString pathname)
+int ImportMap::loadMap(wxString pathname)
 {
 	FILE *stream;
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", pathname, "dink.dat");
+	sprintf(filename, "%s%s", pathname, "dink.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;
@@ -95,7 +100,7 @@ void ImportMap::tileClicked()
 
 		if (current_map->screen[dest_tile] != NULL)
 		{
-			MessageBox(NULL, "You cannot place a screen on an existing one, you must delete the target screen first", "Error", MB_OK);
+			wxMessageBox(NULL, "You cannot place a screen on an existing one, you must delete the target screen first", "Error", wxOK);
 			return;
 		}
 	
@@ -116,12 +121,12 @@ bool ImportMap::render()
 }
 
 // import the selected screen to the destination screen
-int ImportMap::importScreen(CString pathname, int src_screen, int dest_screen)
+int ImportMap::importScreen(wxString pathname, int src_screen, int dest_screen)
 {
 	FILE *stream;
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", pathname, "map.dat");
+	sprintf(filename, "%s%s", pathname, "map.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;

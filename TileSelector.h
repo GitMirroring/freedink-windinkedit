@@ -1,7 +1,8 @@
 #ifndef _TILE_SELECTOR_H_
 #define _TILE_SELECTOR_H_
 
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 
 #include "Globals.h"
 #include "Screen.h"

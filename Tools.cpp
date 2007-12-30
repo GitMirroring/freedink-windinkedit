@@ -1,13 +1,18 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
 
-#include <windows.h>
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
+
+
 #include <stdio.h>
 
 #include "Globals.h"
 #include "Map.h"
 #include "Tools.h"
-#include <io.h>
-#include <SYS\STAT.H>
+/* #include <io.h> */
+#include <sys/stat.h>
 
 // prints the destination screen to the specified .bmp file in 24 bit color
 int printScreen(char *filename, LPDIRECTDRAWSURFACE7 surface)
@@ -61,9 +66,9 @@ int printScreen(char *filename, LPDIRECTDRAWSURFACE7 surface)
 	int final_image_size = imageSize + height;
 
 	// allocate the image buffer
-	UCHAR *image = new UCHAR[image_buffer_size];
+	unsigned char *image = new unsigned char[image_buffer_size];
 	// allocate the secondary image buffer
-	UCHAR *buffer = new UCHAR[image_buffer_size];
+	unsigned char *buffer = new unsigned char[image_buffer_size];
 
 	// lock the display surface
 	surface->Lock(NULL,
@@ -72,8 +77,8 @@ int printScreen(char *filename, LPDIRECTDRAWSURFACE7 surface)
 				NULL);
 
 	// find the source bitmap pointer
-	UCHAR *source_ptr = (UCHAR *)ddsCaps2.lpSurface;
-	UCHAR *dest_ptr = image;
+	unsigned char *source_ptr = (unsigned char *)ddsCaps2.lpSurface;
+	unsigned char *dest_ptr = image;
 
 	// iterate thru each scanline and copy bitmap
 	for (int row = 0; row < height; row++)
@@ -213,7 +218,7 @@ void ffcreate(char* path, bool delete_file)
 {
 	HANDLE hFind;
 	WIN32_FIND_DATA dataFind;
-	BOOL bMoreFiles = TRUE;
+	/*BOOL*/int bMoreFiles = /*TRUE*/1;
 	int i;
 
 	int num_files = 0;
@@ -227,7 +232,7 @@ void ffcreate(char* path, bool delete_file)
 	FILENAME* file_list = NULL;
 
 	// get all the *.bmp files in the directory
-	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == TRUE)
+	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
 	{
 		if (strlen(dataFind.cFileName) < MAX_BMP_LENGTH)
 		{
@@ -248,10 +253,10 @@ void ffcreate(char* path, bool delete_file)
 	strcat(buffer, "*.*");
 
 	hFind = FindFirstFile(buffer, &dataFind);
-	bMoreFiles = TRUE;
+	bMoreFiles = /*TRUE*/1;
 
 	// get all the directories
-	while (hFind != INVALID_HANDLE_VALUE && bMoreFiles == TRUE)
+	while (hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
 	{
 		if ((dataFind.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && dataFind.cFileName[0] != '.')
 		{
@@ -294,7 +299,7 @@ void ffcreate(char* path, bool delete_file)
 	for (i = 0; i < num_files + 1; i++)
 		fwrite(&dummy, 17, 1, output);
 
-	UCHAR data_buffer[DATA_BUFFER_SIZE];
+	unsigned char data_buffer[DATA_BUFFER_SIZE];
 
 	int file_offset_location = 4 + (num_files + 1) * 17;
 
@@ -348,13 +353,13 @@ void ffcreate(char* path, bool delete_file)
 		delete [] file_list;
 }
 
-bool compact(char *file_name, BOOL remove_comments)
+bool compact(char *file_name, /*BOOL*/int remove_comments)
 {
 	int big_buffer[BIG_BUFFER_SIZE];
 	int mini_buffer[MINI_BUFFER_SIZE];
 	int i;
 
-	UCHAR left[TABLE_SIZE], right[TABLE_SIZE];
+	unsigned char left[TABLE_SIZE], right[TABLE_SIZE];
 
 // read in the file
 	FILE *stream;
@@ -365,14 +370,14 @@ bool compact(char *file_name, BOOL remove_comments)
 	}
 
 	int buf_size = 0;
-	UCHAR *buffer = NULL;
+	unsigned char *buffer = NULL;
 	int amount_read;
 	int total_amount_read = 0;
 
 	do
 	{
 		buf_size += MIN_BUFFER_SIZE;
-		buffer = (UCHAR*)realloc(buffer, buf_size);
+		buffer = (unsigned char*)realloc(buffer, buf_size);
 		amount_read = fread(buffer + total_amount_read, 1, MIN_BUFFER_SIZE, stream);
 		total_amount_read += amount_read;
 	} while (amount_read == MIN_BUFFER_SIZE);
@@ -421,12 +426,12 @@ bool compact(char *file_name, BOOL remove_comments)
 	int max_value_location;
 	int used_pairs = 0;
 
-	UCHAR left_char, right_char;
+	unsigned char left_char, right_char;
 
 	int location;
 	int* buf_ptr;
-	UCHAR* dest_ptr, *src_ptr;
-	UCHAR newchar;
+	unsigned char* dest_ptr, *src_ptr;
+	unsigned char newchar;
 	
 	// clear the big buffer
 	buf_ptr = big_buffer;
@@ -563,7 +568,7 @@ bool compact(char *file_name, BOOL remove_comments)
 		return false;
 	}
 
-	UCHAR num_pairs = used_pairs + TABLE_SIZE;
+	unsigned char num_pairs = used_pairs + TABLE_SIZE;
 
 	fwrite(&num_pairs, 1 , 1, stream);
 
@@ -583,26 +588,26 @@ bool compact(char *file_name, BOOL remove_comments)
 	return true;
 }
 
-void compressAll(BOOL delete_file, BOOL remove_comments)
+void compressAll(/*BOOL*/int delete_file, BOOL remove_comments)
 {
 	HANDLE hFind;
 	WIN32_FIND_DATA dataFind;
-	BOOL bMoreFiles = TRUE;
+	/*BOOL*/int bMoreFiles = /*TRUE*/1;
 
 	char buffer[250];
-	wsprintf(buffer, "%sstory\\*.c", current_map->dmod_path);
+	sprintf(buffer, "%sstory\\*.c", current_map->dmod_path);
 
 	hFind = FindFirstFile(buffer, &dataFind);
 
 	// get all the *.c files in the directory
-	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == TRUE)
+	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
 	{
-		wsprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
+		sprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
 		if (compact(buffer, remove_comments) == true)
 		{
 			if (delete_file)
 			{
-				wsprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
+				sprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
 				remove(buffer);
 			}
 		}

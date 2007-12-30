@@ -10,17 +10,17 @@
 /////////////////////////////////////////////////////////////////////////////
 // OpenDmod dialog
 
-class OpenDmod : public CDialog
+class OpenDmod : public wxDialog
 {
 // Construction
 public:
-	OpenDmod(CWnd* pParent = NULL);   // standard constructor
+	OpenDmod(wxWindow* pParent = NULL);   // standard constructor
 	void setDmodNamePtr(char *buffer);
 
 // Dialog Data
 	//{{AFX_DATA(OpenDmod)
 	enum { IDD = IDD_OPEN_DMOD };
-	CListBox	m_dmod_list;
+	wxListBox	m_dmod_list;
 	//}}AFX_DATA
 
 
@@ -28,7 +28,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(OpenDmod)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -37,9 +37,9 @@ protected:
 	// Generated message map functions
 	//{{AFX_MSG(OpenDmod)
 	virtual void OnOK();
-	afx_msg void OnDblclkDmodList();
+	void OnDblclkDmodList();
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 private:
 	char *dmod_selected;
 };

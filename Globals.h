@@ -1,7 +1,8 @@
 #ifndef _GLOBALS_H_
 #define _GLOBALS_H_
 
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 #include "GraphicsManager.h"
 
 //#define new DEBUG_NEW
@@ -100,18 +101,18 @@ class SpriteEditor;
 
 // GLOBALS ////////////////////////////////////////////////
 
-extern HWND main_window_handle; // save the window handle
+/* extern HWND main_window_handle; // save the window handle */
 
-extern LPDIRECTDRAW7			lpdd7;			// dd4 object
+/* extern LPDIRECTDRAW7			lpdd7;			// dd4 object */
 extern LPDIRECTDRAWSURFACE7		lpddsprimary;	// dd primary surface
 extern LPDIRECTDRAWSURFACE7		lpddsback;		// dd back surface
 extern LPDIRECTDRAWSURFACE7		lpddshidden;    // dd hidden surface
 extern LPDIRECTDRAWCLIPPER		lpddclipper;	// dd clipper
 extern LPDIRECTDRAWCLIPPER		lpddclipperprimary;	// dd clipper
-extern DDSURFACEDESC2			ddsdback;		// a direct draw surface description struct
-extern DDSURFACEDESC2			ddsdhidden;
+/* extern DDSURFACEDESC2			ddsdback;		// a direct draw surface description struct */
+/* extern DDSURFACEDESC2			ddsdhidden; */
 
-extern DDBLTFX hardFill;	// used for sequences
+/* extern DDBLTFX hardFill;	// used for sequences */
 
 extern RECT mapRect;	// location of the map on the screen
 
@@ -123,8 +124,8 @@ extern SpriteEditor* spriteeditor;
 
 extern GraphicsManager graphics_manager;
 
-extern UCHAR vision_used[VISIONS_TRACKED];
-extern UCHAR new_vision_used[VISIONS_TRACKED];
+extern unsigned char vision_used[VISIONS_TRACKED];
+extern unsigned char new_vision_used[VISIONS_TRACKED];
 
 extern bool need_resizing;
 extern bool sprite_hard;
@@ -145,9 +146,9 @@ extern int help_text_color;
 
 extern bool update_minimap;
 
-extern CString main_dink_path;	// pathname to dink directory
-extern CString dink_path;	// pathname to dink dmod directory
-extern CString Dmod_Name;	// used for bypassing crappy mfc document structures
-extern CString WDE_path;	// path to the windinkedit directory
+extern wxString main_dink_path;	// pathname to dink directory
+extern wxString dink_path;	// pathname to dink dmod directory
+extern wxString Dmod_Name;	// used for bypassing crappy mfc document structures
+extern wxString WDE_path;	// path to the windinkedit directory
 
 #endif

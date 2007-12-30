@@ -34,8 +34,8 @@ class Sprite;
 struct UNDO_HARD_TILE_EDIT
 {
 	int hard_tile_num;
-	UCHAR old_tile_data[50][50];
-	UCHAR new_tile_data[50][50];
+	unsigned char old_tile_data[50][50];
+	unsigned char new_tile_data[50][50];
 };
 
 struct UNDO_TRANSFORM_HARD_TILE

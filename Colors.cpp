@@ -1,8 +1,23 @@
-#include <StdAfx.h>
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include "Colors.h"
 #include "Globals.h"
-#include "ddutil.h"
+
 #include "Engine.h"
 
 #define COLOR_TILE_GRID						RGB(255, 200, 0)
@@ -25,24 +40,24 @@
 
 #define COLOR_POLYGON_FILL_HARDNESS			RGB(255, 0, 0)
 
-UINT color_tile_grid;
-UINT color_mouse_box;
-UINT color_blank_screen_fill;
-UINT color_tile_grid_in_boundary;
-UINT color_tile_grid_out_boundary;
-UINT color_map_screen_grid;
-UINT color_minimap_screen_selected;
-UINT color_screen_selected_box;
-UINT color_sprite_info_text;
-UINT color_sprite_hover_box;
+unsigned int color_tile_grid;
+unsigned int color_mouse_box;
+unsigned int color_blank_screen_fill;
+unsigned int color_tile_grid_in_boundary;
+unsigned int color_tile_grid_out_boundary;
+unsigned int color_map_screen_grid;
+unsigned int color_minimap_screen_selected;
+unsigned int color_screen_selected_box;
+unsigned int color_sprite_info_text;
+unsigned int color_sprite_hover_box;
 
-UINT color_sprite_hardness;
-UINT color_warp_sprite_hardness;
-UINT color_normal_tile_hardness;
-UINT color_low_tile_hardness;
-UINT color_other_tile_hardness;
+unsigned int color_sprite_hardness;
+unsigned int color_warp_sprite_hardness;
+unsigned int color_normal_tile_hardness;
+unsigned int color_low_tile_hardness;
+unsigned int color_other_tile_hardness;
 
-UINT color_polygon_fill_hardness;
+unsigned int color_polygon_fill_hardness;
 
 int colorformat;
 int pixelformat;
@@ -99,7 +114,7 @@ int setColors()
 	{
 		colorformat = 5;
 
-		MessageBox(NULL, "Invalid Color Depth, please use either 16, 24, or 32 bit color depth.", "Error: Invalid Color Depth", MB_OK);
+		wxMessageBox(NULL, "Invalid Color Depth, please use either 16, 24, or 32 bit color depth.", "Error: Invalid Color Depth", wxOK);
 
 		// incompatible color mode, quit
 		Game_Shutdown();
@@ -115,7 +130,7 @@ int setColors()
 //       We do this by letting GDI SetPixel() do the color matching
 //       then we lock the memory and see what it got mapped to.
 //-----------------------------------------------------------------------------
-UINT DDColorMatch(IDirectDrawSurface7 * pdds, COLORREF rgb)
+unsigned int DDColorMatch(IDirectDrawSurface7 * pdds, COLORREF rgb)
 {
     COLORREF                rgbT;
     HDC                     hdc;

@@ -1,7 +1,8 @@
 #ifndef _TILE_H_
 #define _TILE_H_
 
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 #include "Globals.h"
 
 // DEFINES ////////////////////////////////////////////////

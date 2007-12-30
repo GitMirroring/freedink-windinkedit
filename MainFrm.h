@@ -5,12 +5,14 @@
 #ifndef MAINFRM_H
 #define MAINFRM_H
 
+#include <wx/splitter.h>
+
 #include "StatusBar.h"
 
 class CWinDinkeditView;
 class CLeftView;
 
-class CMainFrame : public CFrameWnd
+class CMainFrame : public wxFrame
 {
 
 public:
@@ -22,27 +24,32 @@ public:
 	
 protected: // create from serialization only
 	CMainFrame();
-	DECLARE_DYNCREATE(CMainFrame)
+	DECLARE_CLASS(CMainFrame)
 
 // Attributes
 protected:
-	CSplitterWnd m_wndSplitter;
+	wxSplitterWindow m_wndSplitter;
 public:
 
 // Operations
 public:
-	afx_msg void OnUpdateMousePos(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateVision(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateScreenMatch(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateSpriteHard(CCmdUI* pCmdUI);
-	afx_msg void OnTimer(UINT_PTR nIdEvent);
+	void OnUpdateMousePos(CCmdUI* pCmdUI);
+	void OnUpdateVision(CCmdUI* pCmdUI);
+	void OnUpdateScreenMatch(CCmdUI* pCmdUI);
+	void OnUpdateSpriteHard(CCmdUI* pCmdUI);
+	void OnTimer(unsigned int nIdEvent);
 // Overrides
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CMainFrame)
 	public:
-	virtual BOOL OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext);
-	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
+	virtual /*BOOL*/int OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext);
+	virtual /*BOOL*/int PreCreateWindow(CREATESTRUCT& cs);
 	//}}AFX_VIRTUAL
+
+
+	void OnAppAbout();
+	void OnNewDmod();
+
 
 // Implementation
 public:
@@ -56,26 +63,26 @@ public:
 
 public:  // control bar embedded members
 	CProgStatusBar  m_wndStatusBar;
-	CToolBar    m_wndToolBar;
+	wxToolBar    m_wndToolBar;
 	CReBar      m_wndReBar;
-	CProgressCtrl m_wndProgress;
-	CDialogBar      m_wndDlgBar;
+	wxGauge m_wndProgress;
+	wxDialogBar      m_wndDlgBar;
 
 // Generated message map functions
 protected:
 	//{{AFX_MSG(CMainFrame)
-	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-	afx_msg void OnMove(int x, int y);
-	afx_msg void OnUpdateDmodProperties(CCmdUI* pCmdUI);
-	afx_msg void OnUpdateFileSave(CCmdUI* pCmdUI);
+	int OnCreate(LPCREATESTRUCT lpCreateStruct);
+	void OnMove(int x, int y);
+	void OnUpdateDmodProperties(CCmdUI* pCmdUI);
+	void OnUpdateFileSave(CCmdUI* pCmdUI);
 	//}}AFX_MSG
-	afx_msg void OnUpdateViewStyles(CCmdUI* pCmdUI);
-	afx_msg void OnViewStyle(UINT nCommandID);
-	DECLARE_MESSAGE_MAP()
+	void OnUpdateViewStyles(CCmdUI* pCmdUI);
+	void OnViewStyle(unsigned int nCommandID);
+	DECLARE_EVENT_TABLE()
 public:
-	afx_msg void OnFileSave();
-	afx_msg void OnFilePlaygame();
-	afx_msg void OnUpdateFilePlaygame(CCmdUI *pCmdUI);
+	void OnFileSave();
+	void OnFilePlaygame();
+	void OnUpdateFilePlaygame(CCmdUI *pCmdUI);
 };
 
 /////////////////////////////////////////////////////////////////////////////

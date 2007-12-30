@@ -11,7 +11,7 @@ class CLeftView : public CTreeView
 {
 protected: // create from serialization only
 	CLeftView();
-	DECLARE_DYNCREATE(CLeftView)
+	DECLARE_DYNAMIC_CLASS(CLeftView)
 
 // Attributes
 public:
@@ -33,8 +33,8 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CLeftView)
 	public:
-	virtual void OnDraw(CDC* pDC);  // overridden to draw this view
-	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
+	virtual void OnDraw(wxDC* pDC);  // overridden to draw this view
+	virtual /*BOOL*/int PreCreateWindow(CREATESTRUCT& cs);
 	protected:
 	virtual void OnInitialUpdate(); // called first time after construct
 	//}}AFX_VIRTUAL
@@ -52,15 +52,15 @@ protected:
 // Generated message map functions
 protected:
 	//{{AFX_MSG(CLeftView)
-	afx_msg void OnLButtonDblClk(UINT nFlags, CPoint point);
-	afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-	afx_msg void OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags);
-	afx_msg void OnRefreshList();
-	afx_msg void OnRButtonDown(UINT nFlags, CPoint point);
-	afx_msg void OnDeleteSpriteEntry();
-	afx_msg void OnRenameSpriteEntry();
+	void OnLButtonDblClk(unsigned int nFlags, wxPoint point);
+	void OnKeyDown(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags);
+	void OnKeyUp(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags);
+	void OnRefreshList();
+	void OnRButtonDown(unsigned int nFlags, wxPoint point);
+	void OnDeleteSpriteEntry();
+	void OnRenameSpriteEntry();
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 #ifndef _DEBUG  // debug version in LeftView.cpp

@@ -1,25 +1,25 @@
 #pragma once
 
-#include <afxpriv.h>
+
 
 //////////////////
 // Status bar with progress control.
 //
-class CProgStatusBar : public CStatusBar {
+class CProgStatusBar : public wxStatusBar {
 public:
 	CProgStatusBar();
 	virtual ~CProgStatusBar();
-	CProgressCtrl& GetProgressCtrl() {
+	wxGauge& GetProgressCtrl() {
 		return m_wndProgBar;
 	}
-	void OnProgress(UINT pct);
+	void OnProgress(unsigned int pct);
 	void SetRange(int min, int max);
 
 protected:
-	CProgressCtrl m_wndProgBar;			 // the progress bar
-	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-	afx_msg void OnSize(UINT nType, int cx, int cy);
-	DECLARE_MESSAGE_MAP()
-	DECLARE_DYNAMIC(CProgStatusBar)
+	wxGauge m_wndProgBar;			 // the progress bar
+	int OnCreate(LPCREATESTRUCT lpCreateStruct);
+	void OnSize(unsigned int nType, int cx, int cy);
+	DECLARE_EVENT_TABLE()
+	DECLARE_CLASS(CProgStatusBar)
 };
 

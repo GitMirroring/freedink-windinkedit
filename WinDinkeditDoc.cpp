@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // WinDinkeditDoc.cpp : implementation of the CWinDinkeditDoc class
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 
 #include "WinDinkeditDoc.h"
@@ -19,13 +24,13 @@ static char THIS_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditDoc
 
-IMPLEMENT_DYNCREATE(CWinDinkeditDoc, CDocument)
+IMPLEMENT_DYNAMIC_CLASS(CWinDinkeditDoc, wxDocument)
 
-BEGIN_MESSAGE_MAP(CWinDinkeditDoc, CDocument)
+BEGIN_EVENT_TABLE(CWinDinkeditDoc, wxDocument)
 	//{{AFX_MSG_MAP(CWinDinkeditDoc)
 	ON_COMMAND(ID_DMOD_PROPERTIES, OnDmodProperties)
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditDoc construction/destruction
@@ -40,15 +45,15 @@ CWinDinkeditDoc::~CWinDinkeditDoc()
 {
 }
 
-BOOL CWinDinkeditDoc::OnNewDocument()
+/*BOOL*/int CWinDinkeditDoc::OnNewDocument()
 {
-	if (!CDocument::OnNewDocument())
-		return FALSE;
+	if (!wxDocument::OnNewDocument())
+		return /*FALSE*/0;
 
 	// TODO: add reinitialization code here
 	// (SDI documents will reuse this document)
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -57,19 +62,19 @@ BOOL CWinDinkeditDoc::OnNewDocument()
 #ifdef _DEBUG
 void CWinDinkeditDoc::AssertValid() const
 {
-	CDocument::AssertValid();
+	wxDocument::AssertValid();
 }
 
 void CWinDinkeditDoc::Dump(CDumpContext& dc) const
 {
-	CDocument::Dump(dc);
+	wxDocument::Dump(dc);
 }
 #endif //_DEBUG
 
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditDoc commands
 
-BOOL CWinDinkeditDoc::OnOpenDocument(LPCTSTR dmod_name) 
+/*BOOL*/int CWinDinkeditDoc::OnOpenDocument(char* dmod_name) 
 {	
 	// check if a map exists already and kill it if one does
 	if (current_map)
@@ -79,18 +84,18 @@ BOOL CWinDinkeditDoc::OnOpenDocument(LPCTSTR dmod_name)
 	}
 
 	// dmod being opened has not been modified yet
-	SetModifiedFlag(FALSE);
+	SetModifiedFlag(/*FALSE*/0);
 
-	CString dmod_path = main_dink_path + Dmod_Name;
+	wxString dmod_path = main_dink_path + Dmod_Name;
 
 	// pass filename to dink game
 	current_map = new Map(dmod_path.GetBuffer(0));
 	current_map->finishLoading();
 	
-	return TRUE;
+	return /*TRUE*/1;
 }
 
-/*BOOL CWinDinkeditDoc::OnSaveDocument(LPCTSTR lpszPathName) 
+/*/\*BOOL*\/int CWinDinkeditDoc::OnSaveDocument(char* lpszPathName) 
 {
 	if (current_map)
 	{
@@ -98,10 +103,10 @@ BOOL CWinDinkeditDoc::OnOpenDocument(LPCTSTR dmod_name)
 		current_map->save_dmod();
 		EndWaitCursor();
 
-		SetModifiedFlag(FALSE);
+		SetModifiedFlag(/\*FALSE*\/0);
 	}
 	
-	return TRUE;
+	return /\*TRUE*\/1;
 }*/
 
 void CWinDinkeditDoc::OnCloseDocument() 
@@ -112,30 +117,30 @@ void CWinDinkeditDoc::OnCloseDocument()
 		current_map = NULL;
 	}
 	
-	CDocument::OnCloseDocument();
+	wxDocument::OnCloseDocument();
 }
 
-BOOL CWinDinkeditDoc::CanCloseFrame(CFrameWnd* pFrame) 
+/*BOOL*/int CWinDinkeditDoc::CanCloseFrame(wxFrame* pFrame) 
 {
 	// now close the dmod
 	if (current_map && IsModified())
 	{
-		int result = MessageBox(NULL, "Save changes to dmod?", "Save Dmod?", MB_YESNOCANCEL | MB_ICONWARNING);
+		int result = wxMessageBox(NULL, "Save changes to dmod?", "Save Dmod?", wxYES_NOCANCEL | MB_ICONWARNING);
 
-		if (result == IDYES)
+		if (result == wxYES)
 		{
 			current_map->save_dmod();
 		}
-		else if (result == IDNO)
+		else if (result == wxNO)
 		{
 		}
-		else if (result == IDCANCEL)
+		else if (result == wxCANCEL)
 		{
-			return FALSE;
+			return /*FALSE*/0;
 		}
 	}
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 
 void CWinDinkeditDoc::OnDmodProperties() 
@@ -145,7 +150,7 @@ void CWinDinkeditDoc::OnDmodProperties()
 	newdlg.DoModal();
 }
 
-BOOL CWinDinkeditDoc::SaveModified() 
+/*BOOL*/int CWinDinkeditDoc::SaveModified() 
 {
-	return CDocument::SaveModified();
+	return wxDocument::SaveModified();
 }

@@ -1,4 +1,9 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 #include "StatusBar.h"
 
 #ifdef _DEBUG
@@ -7,11 +12,11 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-IMPLEMENT_DYNAMIC(CProgStatusBar, CStatusBar)
-BEGIN_MESSAGE_MAP(CProgStatusBar, CStatusBar)
+IMPLEMENT_DYNAMIC(CProgStatusBar, wxStatusBar)
+BEGIN_EVENT_TABLE(CProgStatusBar, wxStatusBar)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 CProgStatusBar::CProgStatusBar()
 {
@@ -27,8 +32,8 @@ CProgStatusBar::~CProgStatusBar()
 int CProgStatusBar::OnCreate(LPCREATESTRUCT lpcs)
 {
 	lpcs->style |= WS_CLIPCHILDREN;
-	VERIFY(CStatusBar::OnCreate(lpcs)==0);
-	VERIFY(m_wndProgBar.Create(WS_CHILD, CRect(), this, 1));
+	VERIFY(wxStatusBar::OnCreate(lpcs)==0);
+	VERIFY(m_wndProgBar.Create(WS_CHILD, wxRect(), this, 1));
 	m_wndProgBar.SetRange(0,100);
 	return 0;
 }
@@ -38,12 +43,12 @@ int CProgStatusBar::OnCreate(LPCREATESTRUCT lpcs)
 // pane (ready message). Note that the progress bar may or may not be
 // visible.
 //
-void CProgStatusBar::OnSize(UINT nType, int cx, int cy)
+void CProgStatusBar::OnSize(unsigned int nType, int cx, int cy)
 {
-	CStatusBar::OnSize(nType, cx, cy); // call base class
-	CRect rc;								  // rectangle 
+	wxStatusBar::OnSize(nType, cx, cy); // call base class
+	wxRect rc;								  // rectangle 
 	GetItemRect(0, &rc);					  // item 0 = first pane, "ready" message
-	m_wndProgBar.MoveWindow(&rc,FALSE);// move progress bar
+	m_wndProgBar.MoveWindow(&rc,/*FALSE*/0);// move progress bar
 }
 
 //////////////////
@@ -55,9 +60,9 @@ void CProgStatusBar::OnSize(UINT nType, int cx, int cy)
 // You should call this from your main frame to update progress.
 // (See Mainfrm.cpp)
 //
-void CProgStatusBar::OnProgress(UINT pct)
+void CProgStatusBar::OnProgress(unsigned int pct)
 {
-	CProgressCtrl& pc = m_wndProgBar;
+	wxGauge& pc = m_wndProgBar;
 	DWORD dwOldStyle = pc.GetStyle();
 	DWORD dwNewStyle = dwOldStyle;
 	if (pct>0)

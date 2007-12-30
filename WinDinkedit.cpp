@@ -1,7 +1,13 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
+#include <wx/docview.h>
 // WinDinkedit.cpp : Defines the class behaviors for the application.
 //
 
-#include "stdafx.h"
 #include "WinDinkedit.h"
 
 #include "MainFrm.h"
@@ -19,15 +25,20 @@ CWinDinkeditApp* dinkedit_app;
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditApp
 
-BEGIN_MESSAGE_MAP(CWinDinkeditApp, CWinApp)
+enum
+  {
+    ID_NEW_DMOD = wxID_HIGHEST+1
+  };
+
+BEGIN_EVENT_TABLE(CWinDinkeditApp, wxApp)
 	//{{AFX_MSG_MAP(CWinDinkeditApp)
-	ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
+	ON_COMMAND(wxID_ABOUT, OnAppAbout)
 	ON_COMMAND(ID_NEW_DMOD, OnNewDmod)
 	//}}AFX_MSG_MAP
 	// Standard file based document commands
 	ON_COMMAND(ID_FILE_NEW, CWinDinkeditApp::OnFileNew)
 	ON_COMMAND(ID_FILE_OPEN, CWinDinkeditApp::OnFileOpen)
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditApp construction
@@ -45,15 +56,9 @@ CWinDinkeditApp theApp;
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditApp initialization
 
-BOOL CWinDinkeditApp::InitInstance()
+bool CWinDinkeditApp::OnInit()
 {
-	AfxEnableControlContainer();
-
-#ifdef _AFXDLL
-	Enable3dControls();			// Call this when using MFC in a shared DLL
-#else
-	Enable3dControlsStatic();	// Call this when linking to MFC statically
-#endif
+	m_docManager = new wxDocManager();
 
 	char app_path[256];
 
@@ -90,18 +95,18 @@ BOOL CWinDinkeditApp::InitInstance()
 
 	char buffer[MAX_PATH];
 
-	wsprintf(buffer, "%sdink.exe", app_path);
+	sprintf(buffer, "%sdink.exe", app_path);
 
 	while ((stream = fopen(buffer, "rb")) == NULL)
 	{
-		MessageBox(NULL, "The Dink.exe program was unable to be located. Please locate the file.", NULL,NULL);
+		wxMessageBox(NULL, "The Dink.exe program was unable to be located. Please locate the file.", NULL,NULL);
 		// failed to open dink.exe, path is wrong
 		CGetFolderDlg newdlg;
 		int retcode = newdlg.DoModal();
 
-		if (retcode == IDCANCEL)
+		if (retcode == wxCANCEL)
 		{
-			MessageBox(NULL, "Please run the dink game to restore the path.", "Error", MB_OK);
+			wxMessageBox(NULL, "Please run the dink game to restore the path.", "Error", wxOK);
 			exit(1);
 			break;
 		} else {
@@ -117,7 +122,7 @@ BOOL CWinDinkeditApp::InitInstance()
 			dink_path = main_dink_path = buffer;
 			dink_path += "dink\\";
 
-			wsprintf(buffer, "%sdink.exe", app_path);
+			sprintf(buffer, "%sdink.exe", app_path);
 		}
 		
 	}
@@ -135,12 +140,11 @@ BOOL CWinDinkeditApp::InitInstance()
 	// Register the application's document templates.  Document templates
 	//  serve as the connection between documents, frame windows and views.
 
-	CSingleDocTemplate* pDocTemplate;
-	pDocTemplate = new CSingleDocTemplate(
-		IDR_MAINFRAME,
-		RUNTIME_CLASS(CWinDinkeditDoc),
-		RUNTIME_CLASS(CMainFrame),       // main SDI frame window
-		RUNTIME_CLASS(CLeftView));
+	wxDocTemplate* pDocTemplate;
+	pDocTemplate = new wxDocTemplate(
+		m_docManager, "D-Mod", "*", "", "", "Name-for-Doc", "Name-for-View",
+		CLASSINFO(CWinDinkeditDoc),
+		CLASSINFO(CLeftView));
 	AddDocTemplate(pDocTemplate);
 
 	// Parse command line for standard shell commands, DDE, file open
@@ -158,7 +162,7 @@ BOOL CWinDinkeditApp::InitInstance()
 
 	// Dispatch commands specified on the command line
 	if (!ProcessShellCommand(cmdInfo))
-		return FALSE;
+		return /*FALSE*/0;
 
 	// The one and only window has been initialized, so show and update it.
 	m_pMainWnd->ShowWindow(SW_SHOW);
@@ -169,14 +173,19 @@ BOOL CWinDinkeditApp::InitInstance()
 		OpenDocumentFile(buffer);
 	}
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 
+int CWinDinkeditApp::OnExit()
+{
+	delete wxDocManager;
+	return 0;
+}
 
 /////////////////////////////////////////////////////////////////////////////
 // CAboutDlg dialog used for App About
 
-class CAboutDlg : public CDialog
+class CAboutDlg : public wxDialog
 {
 public:
 	CAboutDlg();
@@ -189,7 +198,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CAboutDlg)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -197,37 +206,31 @@ protected:
 	//{{AFX_MSG(CAboutDlg)
 		// No message handlers
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 public:
-	afx_msg void OnFileRund();
-	afx_msg void OnFileRundinkedit();
+	void OnFileRund();
+	void OnFileRundinkedit();
 };
 
-CAboutDlg::CAboutDlg() : CDialog(CAboutDlg::IDD)
+CAboutDlg::CAboutDlg() : wxDialog(CAboutDlg::IDD)
 {
 	//{{AFX_DATA_INIT(CAboutDlg)
 	//}}AFX_DATA_INIT
 }
 
-void CAboutDlg::DoDataExchange(CDataExchange* pDX)
+void CAboutDlg::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(CAboutDlg)
 	//}}AFX_DATA_MAP
 }
 
-BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
+BEGIN_EVENT_TABLE(CAboutDlg, wxDialog)
 	//{{AFX_MSG_MAP(CAboutDlg)
 		// No message handlers
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
-// create the about box
-void CWinDinkeditApp::OnAppAbout()
-{
-	CAboutDlg aboutDlg;
-	aboutDlg.DoModal();
-}
 
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditApp message handlers
@@ -244,36 +247,20 @@ void CWinDinkeditApp::OnFileOpen()
 
 	int retcode = newdlg.DoModal();
 
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		OpenDocumentFile(dmod_name);
 	}
 }
 
-CDocument* CWinDinkeditApp::OpenDocumentFile(LPCTSTR file_name) 
+wxDocument* CWinDinkeditApp::OpenDocumentFile(char* file_name) 
 {
 	char buffer[MAX_PATH];
 	strcpy(buffer, file_name);
 	
 	Dmod_Name = getDmodName(buffer);
 
-	return CWinApp::OpenDocumentFile(Dmod_Name.GetBuffer(0));
+	return wxApp::OpenDocumentFile(Dmod_Name.GetBuffer(0));
 }
 
-
-void CWinDinkeditApp::OnNewDmod() 
-{
-	char dmod_name[256];
-	
-	NewDmodDialog newdlg(NULL);
-
-	// give the dialog a pointer to the dmod_name buffer
-	newdlg.setDmodNamePtr(dmod_name);
-
-	int retcode = newdlg.DoModal();
-
-	if (retcode == IDOK)
-	{
-		OpenDocumentFile(dmod_name);
-	}
-}
+IMPLEMENT_APP(CWinDinkEdit)

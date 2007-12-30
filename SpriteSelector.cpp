@@ -1,9 +1,14 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include "SpriteSelector.h"
 #include "Map.h"
 #include "Globals.h"
-#include "ddutil.h"
+
 #include "Engine.h"
 #include "Sequence.h"
 #include "MainFrm.h"
@@ -150,7 +155,7 @@ int SpriteSelector::drawGrid(int x, int y)
 	}
 
 	char buffer[50];
-	wsprintf(buffer, "Sequence: %d, Frame: %d", currentSequence, currentFrame + 1);
+	sprintf(buffer, "Sequence: %d, Frame: %d", currentSequence, currentFrame + 1);
 	mainWnd->setStatusText(buffer);
 
 	return true;

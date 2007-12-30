@@ -1,13 +1,19 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 //#include "WinDinkeditView.h"
 
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 
 #include "Globals.h"
 #include "Map.h"
 #include "Engine.h"
-#include "ddutil.h"
+
 #include "Colors.h"
 
 // GLOBALS ////////////////////////////////////////////////
@@ -33,8 +39,8 @@ SpriteEditor* spriteeditor;
 
 GraphicsManager graphics_manager;
 
-UCHAR vision_used[VISIONS_TRACKED];
-UCHAR new_vision_used[VISIONS_TRACKED];
+unsigned char vision_used[VISIONS_TRACKED];
+unsigned char new_vision_used[VISIONS_TRACKED];
 
 bool need_resizing = true;
 bool displayhardness = false;
@@ -55,7 +61,7 @@ int max_undo_level = 50;
 int auto_save_time = 0;
 int tile_brush_size = 0;
 
-CString main_dink_path;	// pathname to dink directory
-CString dink_path;	// pathname to dink dmod directory
-CString Dmod_Name;
-CString WDE_path;
+wxString main_dink_path;	// pathname to dink directory
+wxString dink_path;	// pathname to dink dmod directory
+wxString Dmod_Name;
+wxString WDE_path;

@@ -1,14 +1,19 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include "Globals.h"
-#include "ddutil.h"
+
 #include "Map.h"
 #include "Engine.h"
 #include "Screen.h"
 #include "MainFrm.h"
 #include "Colors.h"
 #include "Common.h"
-#include "sprite.h"
+#include "Sprite.h"
 #include "SpriteEditor.h"
 #include <fstream.h>
 
@@ -107,14 +112,14 @@ void SpriteEditor::Save()
 {
 	if (edited)
 	{
-		mainWnd->GetActiveDocument()->SetModifiedFlag(TRUE);
+		mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
 		edited = false;
 		current_map->sequence[seq]->addFrameInfo(frame-1, depth_x, depth_y, x1, y1, x2, y2);
 
 		if (!optimize_dink_ini)
 		{
 			char buffer[255];
-			wsprintf(buffer, "%s%s", current_map->dmod_path, "dink.ini");
+			sprintf(buffer, "%s%s", current_map->dmod_path, "dink.ini");
 			ofstream fout(buffer, ios::app);
 			sprintf(buffer, "\nset_sprite_info %i %i %i %i %i %i %i %i\n", seq, frame, depth_x, depth_y, x1, y1, x2, y2);
 				

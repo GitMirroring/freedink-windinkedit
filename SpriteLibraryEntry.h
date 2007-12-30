@@ -10,16 +10,16 @@
 /////////////////////////////////////////////////////////////////////////////
 // SpriteLibraryEntry dialog
 
-class SpriteLibraryEntry : public CDialog
+class SpriteLibraryEntry : public wxDialog
 {
 // Construction
 public:
-	SpriteLibraryEntry(CWnd* pParent = NULL);   // standard constructor
+	SpriteLibraryEntry(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(SpriteLibraryEntry)
 	enum { IDD = IDD_SPRITE_LIBRARY };
-	CString	m_sprite_name;
+	wxString	m_sprite_name;
 	//}}AFX_DATA
 
 
@@ -27,7 +27,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(SpriteLibraryEntry)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -37,7 +37,7 @@ protected:
 	//{{AFX_MSG(SpriteLibraryEntry)
 		// NOTE: the ClassWizard will add member functions here
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 //{{AFX_INSERT_LOCATION}}

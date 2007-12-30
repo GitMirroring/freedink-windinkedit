@@ -10,11 +10,11 @@
 /////////////////////////////////////////////////////////////////////////////
 // VisionChange dialog
 
-class VisionChange : public CDialog
+class VisionChange : public wxDialog
 {
 // Construction
 public:
-	VisionChange(CWnd* pParent = NULL);   // standard constructor
+	VisionChange(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(VisionChange)
@@ -27,7 +27,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(VisionChange)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -37,7 +37,7 @@ protected:
 	//{{AFX_MSG(VisionChange)
 		// NOTE: the ClassWizard will add member functions here
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 //{{AFX_INSERT_LOCATION}}

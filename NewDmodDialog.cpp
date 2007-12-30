@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // NewDmodDialog.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "NewDmodDialog.h"
 #include "Common.h"
@@ -16,8 +21,8 @@ static char THIS_FILE[] = __FILE__;
 // NewDmodDialog dialog
 
 
-NewDmodDialog::NewDmodDialog(CWnd* pParent /*=NULL*/)
-	: CDialog(NewDmodDialog::IDD, pParent)
+NewDmodDialog::NewDmodDialog(wxWindow* pParent /*=NULL*/)
+	: wxDialog(NewDmodDialog::IDD, pParent)
 {
 	//{{AFX_DATA_INIT(NewDmodDialog)
 	m_description = _T("");
@@ -29,9 +34,9 @@ NewDmodDialog::NewDmodDialog(CWnd* pParent /*=NULL*/)
 }
 
 
-void NewDmodDialog::DoDataExchange(CDataExchange* pDX)
+void NewDmodDialog::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(NewDmodDialog)
 	DDX_Text(pDX, IDC_DMOD_DESCRIPTION, m_description);
 	DDX_Text(pDX, IDC_DMOD_DIRECTORY_NAME, m_directory);
@@ -47,10 +52,10 @@ void NewDmodDialog::setDmodNamePtr(char *buffer)
 }
 
 
-BEGIN_MESSAGE_MAP(NewDmodDialog, CDialog)
+BEGIN_EVENT_TABLE(NewDmodDialog, wxDialog)
 	//{{AFX_MSG_MAP(NewDmodDialog)
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // NewDmodDialog message handlers
@@ -61,18 +66,18 @@ void NewDmodDialog::OnOK()
 	
 	if (strlen(m_directory.GetBuffer(0)) == 0)
 	{
-		MessageBox("You must specify a dmod directory name before continuing", "Must specify name", MB_OK);
+		wxMessageBox("You must specify a dmod directory name before continuing", "Must specify name", wxOK);
 		return;
 	}
 	
 	if (createDmod(m_directory.GetBuffer(0), m_dmod_name.GetBuffer(0), 
 		m_author.GetBuffer(0), m_email_website.GetBuffer(0), m_description.GetBuffer(0)) == false)
 	{
-		CDialog::OnCancel();
+		wxDialog::OnCancel();
 	}
 	else
 	{
 		strcpy(dmod_name, m_directory.GetBuffer(0));
-		CDialog::OnOK();
+		wxDialog::OnOK();
 	}
 }

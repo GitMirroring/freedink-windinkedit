@@ -10,17 +10,17 @@
 /////////////////////////////////////////////////////////////////////////////
 // ScriptCompressor dialog
 
-class ScriptCompressor : public CDialog
+class ScriptCompressor : public wxDialog
 {
 // Construction
 public:
-	ScriptCompressor(CWnd* pParent = NULL);   // standard constructor
+	ScriptCompressor(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(ScriptCompressor)
 	enum { IDD = IDD_COMPRESS_SCRIPTS };
-	BOOL	m_delete_c_files;
-	BOOL	m_remove_comments;
+	/*BOOL*/int	m_delete_c_files;
+	/*BOOL*/int	m_remove_comments;
 	//}}AFX_DATA
 
 
@@ -28,7 +28,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(ScriptCompressor)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -38,7 +38,7 @@ protected:
 	//{{AFX_MSG(ScriptCompressor)
 		// NOTE: the ClassWizard will add member functions here
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 //{{AFX_INSERT_LOCATION}}

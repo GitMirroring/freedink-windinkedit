@@ -8,7 +8,7 @@
 #define TABLE_SIZE			128
 #define MINI_BUFFER_SIZE	(1 << 12)
 
-void compressAll(BOOL delete_file, BOOL remove_comments);
+void compressAll(/*BOOL*/int delete_file, BOOL remove_comments);
 
 
 // ffcreate stuff

@@ -1,22 +1,27 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // INCLUDES ///////////////////////////////////////////////
 
-#include "StdAfx.h"
+
 
 #include "Common.h"
 #include "Globals.h"
 #include "Map.h"
 #include "Colors.h"
-#include "minimap.h"
+#include "Minimap.h"
 
-#include "mainfrm.h"
-#include "GEtFolderDlg.h"
+#include "MainFrm.h"
+#include "GetFolderDlg.h"
 
 #include <fstream>
 using namespace std;
 
 #define MAX_DMOD_NAME_LENGTH	20
 
-CString getDmodName(CString dmod_path)
+wxString getDmodName(wxString dmod_path)
 {
 	char* dmod_name;
 	char* next_token = dmod_name = strtok(dmod_path.GetBuffer(0), "\\");
@@ -43,10 +48,10 @@ bool readWDEIni()
 	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
 		return false;
 
-	wsprintf(file_path, "%s\\prefs.ini", windows_path);
+	sprintf(file_path, "%s\\prefs.ini", windows_path);
 
 	// screen gap
-	wsprintf(default_string, "%d", DEFAULT_SCREEN_GAP);
+	sprintf(default_string, "%d", DEFAULT_SCREEN_GAP);
 	if( GetPrivateProfileString("Display_Settings",
 		"screen_gap", default_string, return_string, 256, file_path) <= 0)
 		return false;
@@ -54,7 +59,7 @@ bool readWDEIni()
 	screen_gap = atoi(return_string);
 
 	//auto update minimap
-	wsprintf(default_string, "%d", 0);
+	sprintf(default_string, "%d", 0);
 	if( GetPrivateProfileString("Display_Settings",
 		"update_minimap", default_string, return_string, 256, file_path) <= 0)
 		return false;
@@ -62,7 +67,7 @@ bool readWDEIni()
 	update_minimap = atoi(return_string);
 
 	// max undo level
-	wsprintf(default_string, "%d", DEFAULT_MAX_UNDO_LEVEL);
+	sprintf(default_string, "%d", DEFAULT_MAX_UNDO_LEVEL);
 	if( GetPrivateProfileString("General_Settings",
 		"Max_Undo_Level", default_string, return_string, 256, file_path) <= 0)
 		return false;
@@ -70,7 +75,7 @@ bool readWDEIni()
 	max_undo_level = atoi(return_string);
 
 	// auto save time
-	wsprintf(default_string, "%d", DEFAULT_AUTOSAVE_TIME);
+	sprintf(default_string, "%d", DEFAULT_AUTOSAVE_TIME);
 	if( GetPrivateProfileString("General_Settings",
 		"Auto_Save_Time", default_string, return_string, 256, file_path) <= 0)
 		return false;
@@ -78,49 +83,49 @@ bool readWDEIni()
 	auto_save_time = atoi(return_string);
 
 	//Display Settings
-	wsprintf(default_string, "%d", true);
+	sprintf(default_string, "%d", true);
 	if( GetPrivateProfileString("Display_Settings",
 		"show_minimap_progress", default_string, return_string, 256, file_path) <= 0)
 		return false;
 
 	show_minimap_progress = atoi(return_string);
 
-	wsprintf(default_string, "%d", false);
+	sprintf(default_string, "%d", false);
 	if(GetPrivateProfileString("General_Settings",
 		"Optimize_Dink_Ini", default_string, return_string, 256, file_path) <= 0)
 		return false;
 
 	optimize_dink_ini = atoi(return_string);
 
-	wsprintf(default_string, "%i", 1);
+	sprintf(default_string, "%i", 1);
 	if(GetPrivateProfileString("General_Settings",
 		"Tile_Brush_Size", default_string, return_string, 256, file_path) <= 0)
 		return false;
 
 	tile_brush_size = atoi(return_string);
 
-	wsprintf(default_string, "%i", fast_minimap_update);
+	sprintf(default_string, "%i", fast_minimap_update);
 	if(GetPrivateProfileString("Display_Settings",
 		"Fast_Minimap_Update", default_string, return_string, 256, file_path) <= 0)
 		return false;
 
 	fast_minimap_update = atoi(return_string);
 
-	wsprintf(default_string, "%i", hover_sprite_info);
+	sprintf(default_string, "%i", hover_sprite_info);
 	if(GetPrivateProfileString("General_Settings",
 		"Hover_Sprite_Info", default_string, return_string, 256, file_path) <= 0)
 		return false;
 
 	hover_sprite_info = atoi(return_string);
 
-	wsprintf(default_string, "%i", hover_sprite_hardness);
+	sprintf(default_string, "%i", hover_sprite_hardness);
 	if(GetPrivateProfileString("General_Settings",
 		"Hover_Sprite_Hardness", default_string, return_string, 256, file_path) <= 0)
 		return false;
 
 	hover_sprite_hardness = atoi(return_string);
 
-	wsprintf(default_string, "%i", help_text);
+	sprintf(default_string, "%i", help_text);
 	if (GetPrivateProfileString("General_Settings",
 		"Show_Help_Text", default_string, return_string, 256, file_path) <= 0)
 		return false;
@@ -140,67 +145,67 @@ bool writeWDEIni()
 	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
 		return false;
 
-	wsprintf(file_path, "%s\\prefs.ini", windows_path);
+	sprintf(file_path, "%s\\prefs.ini", windows_path);
 
 	// screen gap
-	wsprintf(default_string, "%d", screen_gap);
+	sprintf(default_string, "%d", screen_gap);
 	if (WritePrivateProfileString("Display_Settings", 
 		"screen_gap", default_string, file_path) == NULL)
 		return false;
 	
 	//auto update minimap
-	wsprintf(default_string, "%d", update_minimap);
+	sprintf(default_string, "%d", update_minimap);
 	if (WritePrivateProfileString("Display_Settings", 
 		"update_minimap", default_string, file_path) == NULL)
 		return false;
 
 	//display minimap update progress
-	wsprintf(default_string, "%d", show_minimap_progress);
+	sprintf(default_string, "%d", show_minimap_progress);
 	if (WritePrivateProfileString("Display_Settings",
 		"show_minimap_progress", default_string, file_path) == NULL)
 		return false;
 
 	// max undo level
-	wsprintf(default_string, "%d", max_undo_level);
+	sprintf(default_string, "%d", max_undo_level);
 	if (WritePrivateProfileString("General_Settings", 
 		"Max_Undo_Level", default_string, file_path) == NULL)
 		return false;
 
 	// max undo level
-	wsprintf(default_string, "%d", auto_save_time);
+	sprintf(default_string, "%d", auto_save_time);
 	if (WritePrivateProfileString("General_Settings", 
 		"Auto_Save_Time", default_string, file_path) == NULL)
 		return false;
 
 	//optimize dink ini
-	wsprintf(default_string, "%d", optimize_dink_ini);
+	sprintf(default_string, "%d", optimize_dink_ini);
 	if (WritePrivateProfileString("General_Settings",
 		"Optimize_Dink_Ini", default_string, file_path) == NULL)
 		return false;
 
 	//Brush size for hard tiles
-	wsprintf(default_string, "%i", tile_brush_size);
+	sprintf(default_string, "%i", tile_brush_size);
 	if (WritePrivateProfileString("General_Settings",
 		"Tile_Brush_Size", default_string, file_path) == NULL)
 		return false;
 
 	//fast minimap updater
-	wsprintf(default_string, "%i", fast_minimap_update);
+	sprintf(default_string, "%i", fast_minimap_update);
 	if (WritePrivateProfileString("Display_Settings",
 		"Fast_Minimap_Update", default_string, file_path) == NULL)
 		return false;
 
-	wsprintf(default_string, "%i", hover_sprite_info);
+	sprintf(default_string, "%i", hover_sprite_info);
 	if (WritePrivateProfileString("General_Settings",
 		"Hover_Sprite_Info", default_string, file_path) == NULL)
 		return false;
 
-	wsprintf(default_string, "%i", hover_sprite_hardness);
+	sprintf(default_string, "%i", hover_sprite_hardness);
 	if (WritePrivateProfileString("General_Settings",
 		"Hover_Sprite_Hardness", default_string, file_path) == NULL)
 		return false;
 
-	wsprintf(default_string, "%i", help_text);
+	sprintf(default_string, "%i", help_text);
 	if (WritePrivateProfileString("General_Settings",
 		"Show_Help_Text", default_string, file_path) == NULL)
 		return false;
@@ -217,7 +222,7 @@ bool writeDinkIni(char *path)
 	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
 		return false;
 
-	wsprintf(dink_ini_path, "%s\\dinksmallwood.ini", windows_path);
+	sprintf(dink_ini_path, "%s\\dinksmallwood.ini", windows_path);
 
 	// open the dink.ini file
 	ofstream dink_ini(dink_ini_path);
@@ -227,7 +232,7 @@ bool writeDinkIni(char *path)
 
 	dink_ini << "[Dink Smallwood Directory Information for the CD to read]\n" 
 		<< path 
-		<< "FALSE\n";
+		<< "/*FALSE*/0\n";
 
 	dink_ini.close();
 
@@ -245,7 +250,7 @@ bool readDinkIni(char* path)
 	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
 		return false;
 
-	wsprintf(dink_ini_path, "%s\\dinksmallwood.ini", windows_path);
+	sprintf(dink_ini_path, "%s\\dinksmallwood.ini", windows_path);
 
 	// open the dink.ini file
 	ifstream dink_ini(dink_ini_path);
@@ -267,19 +272,19 @@ bool readDinkIni(char* path)
 
 	//if not slash on the end, we shall add it.
 	if (dink_pathname[strlen(dink_pathname)-1] != '\\')
-		wsprintf(path, "%s\\", dink_pathname);
+		sprintf(path, "%s\\", dink_pathname);
 	else
 		strcpy(path, dink_pathname);
 
 	return true;
 }
 
-bool readDmodDiz(char* path, CString &dmod_title, CString &copyright1, 
-				 CString &copyright2, CString &description)
+bool readDmodDiz(char* path, wxString &dmod_title, wxString &copyright1, 
+				 wxString &copyright2, wxString &description)
 {
 	char dmod_diz_path[256];
 
-	wsprintf(dmod_diz_path, "%s\\dmod.diz", path);
+	sprintf(dmod_diz_path, "%s\\dmod.diz", path);
 
 	// open the dink.diz file
 	ifstream dmod_diz(dmod_diz_path);
@@ -290,13 +295,13 @@ bool readDmodDiz(char* path, CString &dmod_title, CString &copyright1,
 	char buffer[1024];
 	
 	dmod_diz.getline(buffer, 1024);
-	dmod_title = buffer;
+	dmod_title = wxString::FromAscii(buffer);
 
 	dmod_diz.getline(buffer, 1024);
-	copyright1 = buffer;
+	copyright1 = wxString::FromAscii(buffer);
 
 	dmod_diz.getline(buffer, 1024);
-	copyright2 = buffer;
+	copyright2 = wxString::FromAscii(buffer);
 
 	description = "";
 	while (dmod_diz.eof() == false)
@@ -314,7 +319,7 @@ bool writeDmodDiz(char* path, char* dmod_title, char* copyright1, char* copyrigh
 {
 	char dmod_diz_path[256];
 
-	wsprintf(dmod_diz_path, "%s\\dmod.diz", path);
+	sprintf(dmod_diz_path, "%s\\dmod.diz", path);
 
 	// open the dink.diz file
 	ofstream dmod_diz(dmod_diz_path);
@@ -361,7 +366,7 @@ void CopyAllFiles(char path_in[MAX_PATH], char path_out[MAX_PATH], char sub_path
 		sprintf(in_temp, "%s%s%s", path_in, sub_path, dataFind.cFileName);
 		sprintf(out_temp, "%s%s%s", path_out, sub_path, dataFind.cFileName);
 
-		CopyFile(in_temp, out_temp, TRUE);
+		CopyFile(in_temp, out_temp, /*TRUE*/1);
 		bMoreFiles = FindNextFile(hFind, &dataFind);
 	}
 
@@ -402,14 +407,14 @@ bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* c
 	FILE *stream;
 
 	
-	wsprintf(dmod_path, "%s%s", main_dink_path.GetBuffer(0), dmod_dir_name);
+	sprintf(dmod_path, "%s%s", main_dink_path.GetBuffer(0), dmod_dir_name);
 
 	// create the main dmod directory
-	if (CreateDirectory(dmod_path, NULL) == FALSE)
+	if (CreateDirectory(dmod_path, NULL) == /*FALSE*/0)
 	{
 		char error_message[1024];
-		wsprintf(error_message, "Could not create dmod %s, bad dmod name or dmod with that name already exists", dmod_dir_name);
-		MessageBox(NULL, error_message, "Could not create dmod", MB_OK);
+		sprintf(error_message, "Could not create dmod %s, bad dmod name or dmod with that name already exists", dmod_dir_name);
+		wxMessageBox(NULL, error_message, "Could not create dmod", wxOK);
 		return false;
 	}
 
@@ -421,8 +426,8 @@ bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* c
 	while ((stream = fopen(buffer, "rb")) == NULL)
 	{
 		//propmt user we could not find it.
-		MessageBox(mainWnd->GetSafeHwnd(), 
-			"Skeleton directory not found. Please select.", NULL, MB_OK);
+		wxMessageBox(mainWnd->GetSafeHwnd(), 
+			"Skeleton directory not found. Please select.", NULL, wxOK);
 
 		//make it look pretty for the user
 		sprintf(buffer, "%s\\skeleton", main_dink_path.GetBuffer(0));
@@ -433,10 +438,10 @@ bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* c
 		int retcode = newdlg.DoModal(); //display the box. (draw it)
 
 		//what did the click.
-		if (retcode == IDCANCEL)
+		if (retcode == wxCANCEL)
 		{
 			//cancel. Notify user d-mod was not created.
-			MessageBox(mainWnd->GetSafeHwnd(), "D-mod was not created.", NULL, NULL);
+			wxMessageBox(mainWnd->GetSafeHwnd(), "D-mod was not created.", NULL, NULL);
 			return false;
 		} else {
 			//they clicked ok. Lets do it all over again.
@@ -502,7 +507,7 @@ bool verifyDirectory(char *directory)
 	strcpy(full_path, directory);
 	strcat(full_path, "\\dink.dat");
 
-	wsprintf(full_path, "%s%s\\dink.dat", main_dink_path.GetBuffer(0), directory);
+	sprintf(full_path, "%s%s\\dink.dat", main_dink_path.GetBuffer(0), directory);
 
 	FILE* input = fopen(full_path, "rb");
 
@@ -517,11 +522,11 @@ bool verifyDirectory(char *directory)
 	}
 }
 
-bool createDmodList(char* dink_path, CListBox *dmod_list)
+bool createDmodList(char* dink_path, wxListBox *dmod_list)
 {
 	HANDLE hFind;
 	WIN32_FIND_DATA dataFind;
-	BOOL bMoreFiles = TRUE;
+	/*BOOL*/int bMoreFiles = /*TRUE*/1;
 	int i;
 
 	dmod_list->ResetContent();
@@ -529,12 +534,12 @@ bool createDmodList(char* dink_path, CListBox *dmod_list)
 	char dmod_path[256];
 	char filename[MAX_DMOD_NAME_LENGTH];
 
-	wsprintf(dmod_path, "%s*.*", main_dink_path);
+	sprintf(dmod_path, "%s*.*", main_dink_path);
 
 	hFind = FindFirstFile(dmod_path, &dataFind);
 
 	// get all the *.c files in the directory
-	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == TRUE)
+	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
 	{
 		if ((dataFind.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) > 0 &&
 			dataFind.cFileName[0] != '.')
@@ -845,7 +850,7 @@ void drawLine(int x1, int y1, int x2, int y2, int color)
 
 	// find the dest bitmap pointer
 
-	UCHAR *dest_ptr = (UCHAR *)ddsdback.lpSurface;
+	unsigned char *dest_ptr = (unsigned char *)ddsdback.lpSurface;
 
 	dest_ptr += colorformat * x1 + ddsdback.lPitch * y1;
 

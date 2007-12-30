@@ -5,11 +5,11 @@
 #ifndef WINDINKEDITDOC_H
 #define WINDINKEDITDOC_H
 
-class CWinDinkeditDoc : public CDocument
+class CWinDinkeditDoc : public wxDocument
 {
 protected: // create from serialization only
 	CWinDinkeditDoc();
-	DECLARE_DYNCREATE(CWinDinkeditDoc)
+	DECLARE_DYNAMIC_CLASS(CWinDinkeditDoc)
 
 // Attributes
 public:
@@ -21,12 +21,12 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(CWinDinkeditDoc)
 	public:
-	virtual BOOL OnNewDocument();
-	virtual BOOL OnOpenDocument(LPCTSTR lpszPathName);
-	virtual void OnCloseDocument();
-	virtual BOOL CanCloseFrame(CFrameWnd* pFrame);
+	virtual bool OnNewDocument();
+	virtual /*BOOL*/int OnOpenDocument(char* lpszPathName);
+	virtual bool OnCloseDocument();
+	virtual /*BOOL*/int CanCloseFrame(wxFrame* pFrame);
 	protected:
-	virtual BOOL SaveModified();
+	virtual /*BOOL*/int SaveModified();
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -42,9 +42,9 @@ protected:
 // Generated message map functions
 protected:
 	//{{AFX_MSG(CWinDinkeditDoc)
-	afx_msg void OnDmodProperties();
+	void OnDmodProperties();
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 /////////////////////////////////////////////////////////////////////////////

@@ -1,7 +1,8 @@
 #ifndef _SEQUENCE_H_
 #define _SEQUENCE_H_
 
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 
 #include "Globals.h"
 

@@ -1,4 +1,9 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include "Sprite.h"
 #include "Sequence.h"
@@ -94,7 +99,7 @@ void Sprite::formatOutput(DUMMY_SPRITE &sprite_data)
 	memcpy(sprite_data.script, script, MAX_SCRIPT_NAME_LENGTH);
 }
 
-BOOL Sprite::getImageBounds(RECT &bounds)
+/*BOOL*/int Sprite::getImageBounds(RECT &bounds)
 {
 	Sequence* cur_seq = current_map->sequence[sequence];
 	int cur_frame = frame - 1;
@@ -103,16 +108,16 @@ BOOL Sprite::getImageBounds(RECT &bounds)
 
 	// make sure the sequence is valid
 	if (cur_seq == NULL)
-		return FALSE;
+		return /*FALSE*/0;
 
 	// fill in the destination rect
 	if (cur_seq->getBounds(cur_frame, size, bounds) == false)
-		return FALSE;
+		return /*FALSE*/0;
 
 	bounds.left += x - SIDEBAR_WIDTH;
 	bounds.right += x - SIDEBAR_WIDTH;
 	bounds.top += y;
 	bounds.bottom += y;
 
-	return TRUE;
+	return /*TRUE*/1;
 }

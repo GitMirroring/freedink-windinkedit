@@ -1,5 +1,10 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // this is part of the Map class and includes the I/O functionality
-#include "StdAfx.h"
+
 
 #include <fstream>
 using namespace std;
@@ -20,7 +25,7 @@ using namespace std;
 
 struct DUMMY_HARD_TILE
 {
-	UCHAR data[TILEWIDTH][TILEHEIGHT + 1];	// 1 extra garbage bit
+	unsigned char data[TILEWIDTH][TILEHEIGHT + 1];	// 1 extra garbage bit
 };
 
 struct DUMMY_TILE_HARDNESS
@@ -134,15 +139,15 @@ int Map::save_hard_dat(void)
 	FILE *stream; 
   
 	char filename[MAX_PATH]; 
-	wsprintf(filename, "%s%s", dmod_path, "hard.dat"); 
+	sprintf(filename, "%s%s", dmod_path, "hard.dat"); 
  
 	if ((stream = fopen(filename, "wb")) == NULL) 
 	{ 
-		MessageBox(NULL, "Could not open hard.dat", "Error", MB_OK);  
+		wxMessageBox(NULL, "Could not open hard.dat", "Error", wxOK);  
 		return false; 
 	} 
 
-	UCHAR garbage[58]; 
+	unsigned char garbage[58]; 
 	memset(garbage, 0, 58); 
  
 	DUMMY_HARD_TILE hard_tile; 
@@ -197,22 +202,22 @@ int Map::parse_hard_dat(void)
 	s is 3, ??? hardness
 	*/
 
-	//UCHAR data[TILEWIDTH][TILEHEIGHT + 1];	// 1 extra garbage bit
+	//unsigned char data[TILEWIDTH][TILEHEIGHT + 1];	// 1 extra garbage bit
 
 	FILE *stream;
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", dmod_path, "hard.dat");
+	sprintf(filename, "%s%s", dmod_path, "hard.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 	{
-		MessageBox(NULL, "Could not open hard.dat", "Error", MB_OK);
+		wxMessageBox(NULL, "Could not open hard.dat", "Error", wxOK);
 		return false;
 	}
 
 	DUMMY_HARD_TILE hard_tile;
 
-	UCHAR *dest_ptr;
+	unsigned char *dest_ptr;
 	
 	for (int i = 0; i < NUM_HARD_TILES; i++)
 	{
@@ -256,7 +261,7 @@ int Map::parse_dink_dat(void)
 	int screen_order[NUM_SCREENS];
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", dmod_path, "dink.dat");
+	sprintf(filename, "%s%s", dmod_path, "dink.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 	{
@@ -306,11 +311,11 @@ int Map::parse_map_dat(int screen_order[NUM_SCREENS])
 	int i;
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", dmod_path, "map.dat");
+	sprintf(filename, "%s%s", dmod_path, "map.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 	{
-		MessageBox(NULL, "Could not open map.dat", "Error", MB_OK);
+		wxMessageBox(NULL, "Could not open map.dat", "Error", wxOK);
 		return false;
 	}
 
@@ -393,7 +398,7 @@ int Map::save_dink_ini()
 {
 	char buffer[MAX_PATH];
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", dmod_path, "dink.ini");
+	sprintf(filename, "%s%s", dmod_path, "dink.ini");
 
 	// open the dink.ini file
 	ofstream dink_ini(filename);
@@ -509,7 +514,7 @@ int Map::save_dink_ini()
 int Map::parse_dink_ini()
 {
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", dmod_path, "dink.ini");
+	sprintf(filename, "%s%s", dmod_path, "dink.ini");
 
 	// open the dink.ini file
 	ifstream dink_ini(filename);
@@ -666,8 +671,8 @@ int Map::parse_dink_ini()
 	if (num_special_frames >= MAX_FRAME_INFOS)
 	{
 		char warning_message[1024];
-		wsprintf(warning_message, "Note that you have exceeded the maximum number of \"set_sprite_info\" commands by %d. These will still work in WinDinkedit but will be ignored by Dinkedit and the Dink engine. Enable Optimize Dink.ini in the options menu and WDE will attempt to fix this on the next save.", num_special_frames - MAX_FRAME_INFOS + 1);
-		MessageBox(NULL, warning_message, "Warning: Too many set_sprite_info commands", MB_OK);
+		sprintf(warning_message, "Note that you have exceeded the maximum number of \"set_sprite_info\" commands by %d. These will still work in WinDinkedit but will be ignored by Dinkedit and the Dink engine. Enable Optimize Dink.ini in the options menu and WDE will attempt to fix this on the next save.", num_special_frames - MAX_FRAME_INFOS + 1);
+		wxMessageBox(NULL, warning_message, "Warning: Too many set_sprite_info commands", wxOK);
 	}
 
 	return true;
@@ -676,11 +681,11 @@ int Map::parse_dink_ini()
 int Map::save_dink_dat()
 {
 	FILE *stream;
-	UCHAR dummy_array[2240];
+	unsigned char dummy_array[2240];
 	memset(dummy_array, 0, 2240);
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", dmod_path, "dink.dat");
+	sprintf(filename, "%s%s", dmod_path, "dink.dat");
 
 	if ((stream = fopen(filename, "wb")) == NULL)
 		return false;
@@ -744,11 +749,11 @@ int Map::save_map_dat()
 {
 	DUMMY_SPRITE sprite_data;
 
-	UCHAR dummy_array[1024];
+	unsigned char dummy_array[1024];
 	memset(dummy_array, 0, 1024);
 
 	char filename[MAX_PATH];
-	wsprintf(filename, "%s%s", dmod_path, "map.dat");
+	sprintf(filename, "%s%s", dmod_path, "map.dat");
 
 	//DUMMY_SPRITE sprite_data[MAX_SPRITES];
 	DUMMY_TILE tile_data[SCREEN_TILE_HEIGHT][SCREEN_TILE_WIDTH];

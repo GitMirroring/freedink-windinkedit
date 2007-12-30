@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // Fastfile.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "Fastfile.h"
 
@@ -15,29 +20,29 @@ static char THIS_FILE[] = __FILE__;
 // Fastfile dialog
 
 
-Fastfile::Fastfile(CWnd* pParent /*=NULL*/)
-	: CDialog(Fastfile::IDD, pParent)
+Fastfile::Fastfile(wxWindow* pParent /*=NULL*/)
+	: wxDialog(Fastfile::IDD, pParent)
 {
 	//{{AFX_DATA_INIT(Fastfile)
-	m_delete_graphics = FALSE;
+	m_delete_graphics = /*FALSE*/0;
 	//}}AFX_DATA_INIT
 }
 
 
-void Fastfile::DoDataExchange(CDataExchange* pDX)
+void Fastfile::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(Fastfile)
 	DDX_Check(pDX, IDC_DELETE_GRAPHICS, m_delete_graphics);
 	//}}AFX_DATA_MAP
 }
 
 
-BEGIN_MESSAGE_MAP(Fastfile, CDialog)
+BEGIN_EVENT_TABLE(Fastfile, wxDialog)
 	//{{AFX_MSG_MAP(Fastfile)
 		// NOTE: the ClassWizard will add message map macros here
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // Fastfile message handlers

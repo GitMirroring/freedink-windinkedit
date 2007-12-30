@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // Options.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "Options.h"
 
@@ -15,15 +20,15 @@ static char THIS_FILE[] = __FILE__;
 // Options dialog
 
 
-Options::Options(CWnd* pParent /*=NULL*/)
-	: CDialog(Options::IDD, pParent)
-	, m_show_progress(FALSE)
-	, m_dink_ini(FALSE)
+Options::Options(wxWindow* pParent /*=NULL*/)
+	: wxDialog(Options::IDD, pParent)
+	, m_show_progress(/*FALSE*/0)
+	, m_dink_ini(/*FALSE*/0)
 	, m_brush_size(0)
-	, m_fast_minimap(FALSE)
-	, m_hover_sprite_info(FALSE)
-	, m_hover_sprite_hardness(FALSE)
-	, m_help_text(FALSE)
+	, m_fast_minimap(/*FALSE*/0)
+	, m_hover_sprite_info(/*FALSE*/0)
+	, m_hover_sprite_hardness(/*FALSE*/0)
+	, m_help_text(/*FALSE*/0)
 {
 	//{{AFX_DATA_INIT(Options)
 	m_screen_gap = 0;
@@ -34,9 +39,9 @@ Options::Options(CWnd* pParent /*=NULL*/)
 }
 
 
-void Options::DoDataExchange(CDataExchange* pDX)
+void Options::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(Options)
 	DDX_Text(pDX, IDC_SCREEN_GAP, m_screen_gap);
 	DDV_MinMaxUInt(pDX, m_screen_gap, 0, 20);
@@ -56,11 +61,11 @@ void Options::DoDataExchange(CDataExchange* pDX)
 }
 
 
-BEGIN_MESSAGE_MAP(Options, CDialog)
+BEGIN_EVENT_TABLE(Options, wxDialog)
 	//{{AFX_MSG_MAP(Options)
 		// NOTE: the ClassWizard will add message map macros here
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // Options message handlers

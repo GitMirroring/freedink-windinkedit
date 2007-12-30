@@ -10,16 +10,16 @@
 /////////////////////////////////////////////////////////////////////////////
 // Fastfile dialog
 
-class Fastfile : public CDialog
+class Fastfile : public wxDialog
 {
 // Construction
 public:
-	Fastfile(CWnd* pParent = NULL);   // standard constructor
+	Fastfile(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(Fastfile)
 	enum { IDD = IDD_FFCREATE };
-	BOOL	m_delete_graphics;
+	/*BOOL*/int	m_delete_graphics;
 	//}}AFX_DATA
 
 
@@ -27,7 +27,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(Fastfile)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -37,7 +37,7 @@ protected:
 	//{{AFX_MSG(Fastfile)
 		// NOTE: the ClassWizard will add member functions here
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 //{{AFX_INSERT_LOCATION}}

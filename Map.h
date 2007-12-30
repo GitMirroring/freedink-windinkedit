@@ -9,7 +9,7 @@
 #include "SpriteLibrary.h"
 #include "Structs.h"
 #include "Sprite.h"
-#include "sequence.h"
+#include "Sequence.h"
 
 #define MAX_MAP_X (MAP_COLUMNS * (SCREEN_WIDTH + screen_gap) - screen_gap)
 #define MAX_MAP_Y (MAP_ROWS * (SCREEN_HEIGHT + screen_gap) - screen_gap)
@@ -31,7 +31,7 @@ class Map
 {
 public:
 	Map();
-	Map(CString dmod_path);
+	Map(wxString dmod_path);
 	~Map();
 
 	int drawScreens();
@@ -109,10 +109,10 @@ public:
 	void lock_screen() {if (screen[screen_hover] != NULL) locked_screen = screen_hover;}
 	void unlock_screen() {locked_screen = -1;}
 
-	CString dmod_path;	// pathname to dmod directory
-	CString import_dmod_path;
+	wxString dmod_path;	// pathname to dmod directory
+	wxString import_dmod_path;
 
-	DDBLTFX	blankscreen;	// used for drawing a blank screen
+/* 	DDBLTFX	blankscreen;	// used for drawing a blank screen */
 
 	Minimap* minimap;
 

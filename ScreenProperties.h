@@ -10,18 +10,18 @@
 /////////////////////////////////////////////////////////////////////////////
 // ScreenProperties dialog
 
-class ScreenProperties : public CDialog
+class ScreenProperties : public wxDialog
 {
 // Construction
 public:
-	ScreenProperties(CWnd* pParent = NULL);   // standard constructor
+	ScreenProperties(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(ScreenProperties)
 	enum { IDD = IDD_SCREEN_PROPERTIES };
-	BOOL	m_inside;
+	/*BOOL*/int	m_inside;
 	int		m_midi;
-	CString	m_script;
+	wxString	m_script;
 	//}}AFX_DATA
 
 
@@ -29,7 +29,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(ScreenProperties)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -39,9 +39,9 @@ protected:
 	//{{AFX_MSG(ScreenProperties)
 		// NOTE: the ClassWizard will add member functions here
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 public:
-	afx_msg void OnBnClickedOk();
+	void OnBnClickedOk();
 };
 
 //{{AFX_INSERT_LOCATION}}

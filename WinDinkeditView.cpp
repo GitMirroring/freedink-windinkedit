@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // WinDinkeditView.cpp : implementation of the CWinDinkeditView class
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 
 #include "WinDinkeditDoc.h"
@@ -36,9 +41,9 @@ static char THIS_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditView
 
-IMPLEMENT_DYNCREATE(CWinDinkeditView, CView)
+IMPLEMENT_DYNAMIC_CLASS(CWinDinkeditView, CView)
 
-BEGIN_MESSAGE_MAP(CWinDinkeditView, CView)
+BEGIN_EVENT_TABLE(CWinDinkeditView, CView)
 	//{{AFX_MSG_MAP(CWinDinkeditView)
 	ON_WM_LBUTTONDOWN()
 	ON_WM_KEYDOWN()
@@ -94,7 +99,7 @@ BEGIN_MESSAGE_MAP(CWinDinkeditView, CView)
 	ON_COMMAND(IDM_EDIT_HARDNESS, OnEditHardTile)
 	//}}AFX_MSG_MAP
 	ON_UPDATE_COMMAND_UI(IDM_AUTO_UPDATE_MINIMAP, OnAutoUpdateMinimap)
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // CWinDinkeditView construction/destruction
@@ -113,7 +118,7 @@ CWinDinkeditView::~CWinDinkeditView()
 	}
 }
 
-BOOL CWinDinkeditView::PreCreateWindow(CREATESTRUCT& cs)
+/*BOOL*/int CWinDinkeditView::PreCreateWindow(CREATESTRUCT& cs)
 {
 	// TODO: Modify the Window class or styles here by modifying
 	//  the CREATESTRUCT cs
@@ -168,7 +173,7 @@ void CWinDinkeditView::OnStyleChanged(int nStyleType, LPSTYLESTRUCT lpStyleStruc
 
 // MOUSE COMMANDS ///////////////////////////////////////////////
 
-void CWinDinkeditView::OnLButtonDown(UINT nFlags, CPoint point) 
+void CWinDinkeditView::OnLButtonDown(unsigned int nFlags, wxPoint point) 
 {
 	// TODO: Add your message handler code here and/or call default
 	mouseLeftPressed(point.x, point.y);
@@ -176,7 +181,7 @@ void CWinDinkeditView::OnLButtonDown(UINT nFlags, CPoint point)
 	CView::OnLButtonDown(nFlags, point);
 }
 
-void CWinDinkeditView::OnLButtonUp(UINT nFlags, CPoint point) 
+void CWinDinkeditView::OnLButtonUp(unsigned int nFlags, wxPoint point) 
 {
 	// TODO: Add your message handler code here and/or call default
 	mouseLeftReleased(point.x, point.y);
@@ -184,7 +189,7 @@ void CWinDinkeditView::OnLButtonUp(UINT nFlags, CPoint point)
 	CView::OnLButtonUp(nFlags, point);
 }
 
-void CWinDinkeditView::OnLButtonDblClk(UINT nFlags, CPoint point) 
+void CWinDinkeditView::OnLButtonDblClk(unsigned int nFlags, wxPoint point) 
 {
 	// TODO: Add your message handler code here and/or call default
 	mouseLeftDoubleClick(point.x, point.y);
@@ -192,14 +197,14 @@ void CWinDinkeditView::OnLButtonDblClk(UINT nFlags, CPoint point)
 	CView::OnLButtonDblClk(nFlags, point);
 }
 
-void CWinDinkeditView::OnRButtonDown(UINT nFlags, CPoint point) 
+void CWinDinkeditView::OnRButtonDown(unsigned int nFlags, wxPoint point) 
 {
 	// TODO: Add your message handler code here and/or call default
 	mouseRightPressed(point.x, point.y, this);
 	CView::OnRButtonDown(nFlags, point);
 }
 
-void CWinDinkeditView::OnMouseMove(UINT nFlags, CPoint point) 
+void CWinDinkeditView::OnMouseMove(unsigned int nFlags, wxPoint point) 
 {
 	// TODO: Add your message handler code here and/or call default
 	mouseMove(point.x, point.y);
@@ -209,25 +214,25 @@ void CWinDinkeditView::OnMouseMove(UINT nFlags, CPoint point)
 
 // KEYBOARD COMMANDS ////////////////////////////////////////////////
 
-void CWinDinkeditView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags) 
+void CWinDinkeditView::OnKeyDown(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags) 
 {
 	// TODO: Add your message handler code here and/or call default
-	keyPressed((UCHAR)nChar);
+	keyPressed((unsigned char)nChar);
 
 	CView::OnKeyDown(nChar, nRepCnt, nFlags);
 }
 
-void CWinDinkeditView::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags) 
+void CWinDinkeditView::OnKeyUp(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags) 
 {
 	// TODO: Add your message handler code here and/or call default
-	keyReleased((UCHAR)nChar);
+	keyReleased((unsigned char)nChar);
 
 	CView::OnKeyUp(nChar, nRepCnt, nFlags);
 }
 
 // WINDOW CHANGES //////////////////////////////////////////////////
 
-void CWinDinkeditView::OnSize(UINT nType, int cx, int cy) 
+void CWinDinkeditView::OnSize(unsigned int nType, int cx, int cy) 
 {
 	CView::OnSize(nType, cx, cy);
 	
@@ -379,7 +384,7 @@ void CWinDinkeditView::OnSpriteProperties()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		// ok was pressed, copy the data back over
 		newdlg.saveSpriteData();
@@ -406,7 +411,7 @@ void CWinDinkeditView::OnVision()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		setVision(newdlg.m_vision);
 	}
@@ -421,10 +426,10 @@ void CWinDinkeditView::OnStoreSprite()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		char buffer[MAX_SPRITE_NAME_LENGTH];
-		strcpy(buffer, newdlg.m_sprite_name.operator LPCTSTR());
+		strcpy(buffer, newdlg.m_sprite_name.operator char*());
 
 		current_map->sprite_library.addSprite(sprite_clicked, buffer);
 	}
@@ -604,7 +609,7 @@ void CWinDinkeditView::OnSetWarpEnd()
 }
 
 
-BOOL CWinDinkeditView::OnScrollBy(CSize sizeScroll, BOOL bDoScroll) 
+/*BOOL*/int CWinDinkeditView::OnScrollBy(wxSize sizeScroll, BOOL bDoScroll) 
 {
 	if (sizeScroll.cy > 0)
 	{
@@ -621,11 +626,11 @@ BOOL CWinDinkeditView::OnScrollBy(CSize sizeScroll, BOOL bDoScroll)
 	return CView::OnScrollBy(sizeScroll, bDoScroll);
 }
 
-BOOL CWinDinkeditView::OnScroll(UINT nScrollCode, UINT nPos, BOOL bDoScroll) 
+/*BOOL*/int CWinDinkeditView::OnScroll(unsigned int nScrollCode, unsigned int nPos, BOOL bDoScroll) 
 {
 	// TODO: Add your specialized code here and/or call the base class 
 	
-	return CView::OnScroll(SB_LINEDOWN | SB_LINEUP , nPos, TRUE);
+	return CView::OnScroll(SB_LINEDOWN | SB_LINEUP , nPos, /*TRUE*/1);
 }
 
 void CWinDinkeditView::OnAutoUpdateMinimap() 
@@ -652,7 +657,7 @@ void CWinDinkeditView::OnScreenShot()
 	for (int i = 1; i < 1000; i++)
 	{
 		//copy it all over to the file name
-		wsprintf(filename, "%sScreen%.3d.bmp", current_map->dmod_path, i);
+		sprintf(filename, "%sScreen%.3d.bmp", current_map->dmod_path, i);
 		
 		//try to open the file but don't create a file. If it fails, then
 		//there is no image, and we will use this file! If not, continue
@@ -665,7 +670,7 @@ void CWinDinkeditView::OnScreenShot()
 		}
 	}
 	//uh oh, the user used all the files. Lets tell them.
-	MessageBox("Too many Screen shots. Please Delete some and try again.", NULL, NULL);
+	wxMessageBox("Too many Screen shots. Please Delete some and try again.", NULL, NULL);
 }
 
 void CWinDinkeditView::OnFfcreate() 
@@ -677,17 +682,17 @@ void CWinDinkeditView::OnFfcreate()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		bool delete_graphics = bool(newdlg.m_delete_graphics);
 
 		char buffer[250];
-		wsprintf(buffer, "%sGraphics\\", current_map->dmod_path);
+		sprintf(buffer, "%sGraphics\\", current_map->dmod_path);
 
 		ffcreate(buffer, delete_graphics);
 	}
 
-//	MessageBox("This feature has been disabled due to incompatibilites", "Disabled", MB_OK);
+//	wxMessageBox("This feature has been disabled due to incompatibilites", "Disabled", wxOK);
 }
 
 void CWinDinkeditView::OnCompressScripts() 
@@ -699,9 +704,9 @@ void CWinDinkeditView::OnCompressScripts()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
-		compressAll((BOOL)newdlg.m_delete_c_files, (BOOL)newdlg.m_remove_comments);
+		compressAll((/*BOOL*/int)newdlg.m_delete_c_files, (BOOL)newdlg.m_remove_comments);
 	}	
 }
 
@@ -730,10 +735,10 @@ void CWinDinkeditView::OnScreenProperties()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		current_map->changeScreenProperties(screen_num_clicked, 
-			newdlg.m_script.operator LPCTSTR(), newdlg.m_midi, newdlg.m_inside);
+			newdlg.m_script.operator char*(), newdlg.m_midi, newdlg.m_inside);
 	}
 }
 
@@ -772,7 +777,7 @@ void CWinDinkeditView::OnOptions()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		screen_gap = newdlg.m_screen_gap;
 		max_undo_level = newdlg.m_max_undos;
@@ -785,10 +790,10 @@ void CWinDinkeditView::OnOptions()
 
 		if(update_minimap && !newdlg.m_fast_minimap && fast_minimap_update)
 		{
-			int retcode = MessageBox("Note: Disabling Fast Minimap Update can slow the program while update minimap is on, do you wish to continue?", 
-				"Alert: Optimization Change", MB_YESNO);
+			int retcode = wxMessageBox("Note: Disabling Fast Minimap Update can slow the program while update minimap is on, do you wish to continue?", 
+				"Alert: Optimization Change", wxYES_NO);
 
-			if (retcode == IDYES)
+			if (retcode == wxYES)
 			{
 				fast_minimap_update = newdlg.m_fast_minimap;
 			}
@@ -800,10 +805,10 @@ void CWinDinkeditView::OnOptions()
 
 		if ((!optimize_dink_ini) && newdlg.m_dink_ini)
 		{
-			int retcode = MessageBox("Note: Optimize Dink Ini feature will remove all comments, redundant commands, and sort you Dink.ini file for fast loading. Do you wish to continue?", 
-				"Alert: Optimization Change", MB_YESNO);
+			int retcode = wxMessageBox("Note: Optimize Dink Ini feature will remove all comments, redundant commands, and sort you Dink.ini file for fast loading. Do you wish to continue?", 
+				"Alert: Optimization Change", wxYES_NO);
 
-			if (retcode == IDYES)
+			if (retcode == wxYES)
 			{
 				optimize_dink_ini = newdlg.m_dink_ini;
 			}

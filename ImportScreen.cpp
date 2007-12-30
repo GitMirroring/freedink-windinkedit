@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // ImportScreen.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "ImportScreen.h"
 #include "Globals.h"
@@ -19,8 +24,8 @@ static char THIS_FILE[] = __FILE__;
 // ImportScreen dialog
 
 
-ImportScreen::ImportScreen(CWnd* pParent /*=NULL*/)
-	: CDialog(ImportScreen::IDD, pParent)
+ImportScreen::ImportScreen(wxWindow* pParent /*=NULL*/)
+	: wxDialog(ImportScreen::IDD, pParent)
 {
 	//{{AFX_DATA_INIT(ImportScreen)
 	//}}AFX_DATA_INIT
@@ -29,9 +34,9 @@ ImportScreen::ImportScreen(CWnd* pParent /*=NULL*/)
 }
 
 
-void ImportScreen::DoDataExchange(CDataExchange* pDX)
+void ImportScreen::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(ImportScreen)
 	DDX_Control(pDX, IDC_DMOD_IMPORT_LIST, m_dmod_list);
 	//}}AFX_DATA_MAP
@@ -52,25 +57,25 @@ void ImportScreen::makeDmodList()
 }
 
 
-BEGIN_MESSAGE_MAP(ImportScreen, CDialog)
+BEGIN_EVENT_TABLE(ImportScreen, wxDialog)
 	//{{AFX_MSG_MAP(ImportScreen)
 	ON_LBN_DBLCLK(IDC_DMOD_IMPORT_LIST, OnDblclkDmodImportList)
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // ImportScreen message handlers
 
-BOOL ImportScreen::OnInitDialog() 
+/*BOOL*/int ImportScreen::InitDialog() 
 {
-	CDialog::OnInitDialog();
+	wxDialog::InitDialog();
 
 	makeDmodList();
 	
 	// TODO: Add extra initialization here
 	
-	return TRUE;  // return TRUE unless you set the focus to a control
-	              // EXCEPTION: OCX Property Pages should return FALSE
+	return /*TRUE*/1;  // return TRUE unless you set the focus to a control
+	              // EXCEPTION: OCX Property Pages should return /*FALSE*/0
 }
 
 // load the dmod import screen
@@ -81,14 +86,14 @@ void ImportScreen::OnOK()
 	// return if an invalid dmod name is selected
 	if ((index = m_dmod_list.GetCurSel()) == CB_ERR)
 	{
-		MessageBox("Please select a dmod from the list", "Error", MB_OK);
+		wxMessageBox("Please select a dmod from the list", "Error", wxOK);
 		return;
 	}
 
-	CString dmod_name_entered;
+	wxString dmod_name_entered;
 	m_dmod_list.GetText(index, dmod_name_entered);
 
-	current_map->import_dmod_path = main_dink_path + dmod_name_entered + CString("\\");
+	current_map->import_dmod_path = main_dink_path + dmod_name_entered + wxString("\\");
 
 
 	current_map->render_state = SHOW_SCREEN_IMPORTER;
@@ -96,7 +101,7 @@ void ImportScreen::OnOK()
 	if (current_map->import_map == NULL)
 		current_map->import_map = new ImportMap();
 	
-	CDialog::OnOK();
+	wxDialog::OnOK();
 }
 
 void ImportScreen::OnDblclkDmodImportList() 

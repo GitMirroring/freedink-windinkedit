@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // LeftView.cpp : implementation of the CLeftView class
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 
 #include "WinDinkeditDoc.h"
@@ -23,9 +28,9 @@ static char THIS_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////
 // CLeftView
 
-IMPLEMENT_DYNCREATE(CLeftView, CTreeView)
+IMPLEMENT_DYNAMIC_CLASS(CLeftView, CTreeView)
 
-BEGIN_MESSAGE_MAP(CLeftView, CTreeView)
+BEGIN_EVENT_TABLE(CLeftView, CTreeView)
 	//{{AFX_MSG_MAP(CLeftView)
 	ON_WM_LBUTTONDBLCLK()
 	ON_WM_KEYUP()
@@ -35,7 +40,7 @@ BEGIN_MESSAGE_MAP(CLeftView, CTreeView)
 	ON_COMMAND(IDM_DELETE_SPRITE_ENTRY, OnDeleteSpriteEntry)
 	ON_COMMAND(IDM_RENAME_SPRITE_ENTRY, OnRenameSpriteEntry)
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // CLeftView construction/destruction
@@ -48,7 +53,7 @@ CLeftView::~CLeftView()
 {
 }
 
-BOOL CLeftView::PreCreateWindow(CREATESTRUCT& cs)
+/*BOOL*/int CLeftView::PreCreateWindow(CREATESTRUCT& cs)
 {
 	// TODO: Modify the Window class or styles here by modifying
 	//  the CREATESTRUCT cs
@@ -59,7 +64,7 @@ BOOL CLeftView::PreCreateWindow(CREATESTRUCT& cs)
 /////////////////////////////////////////////////////////////////////////////
 // CLeftView drawing
 
-void CLeftView::OnDraw(CDC* pDC)
+void CLeftView::OnDraw(wxDC* pDC)
 {
 	CWinDinkeditDoc* pDoc = GetDocument();
 	ASSERT_VALID(pDoc);
@@ -102,7 +107,7 @@ CWinDinkeditDoc* CLeftView::GetDocument() // non-debug version is inline
 
 void CLeftView::UpdateVisionTree()
 {
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 
 	HTREEITEM vision_num;
 
@@ -115,7 +120,7 @@ void CLeftView::UpdateVisionTree()
 	char buffer[5];
 
 	// always add 0
-	wsprintf(buffer, "%d", 0);
+	sprintf(buffer, "%d", 0);
 	tree.InsertItem(buffer, visions_root);
 
 	// add back the rest
@@ -123,27 +128,27 @@ void CLeftView::UpdateVisionTree()
 	{
 		if (vision_used[i] != 0)
 		{
-			wsprintf(buffer, "%d", i);
+			sprintf(buffer, "%d", i);
 			tree.InsertItem(buffer, visions_root);
 		}
 	}
 }
 
-void CLeftView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags) 
+void CLeftView::OnKeyDown(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags) 
 {
 	// TODO: Add your message handler code here and/or call default
-	keyPressed((UCHAR)nChar);
+	keyPressed((unsigned char)nChar);
 }
 
-void CLeftView::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags) 
+void CLeftView::OnKeyUp(unsigned int nChar, unsigned int nRepCnt, unsigned int nFlags) 
 {
 	// TODO: Add your message handler code here and/or call default
-	keyReleased((UCHAR)nChar);
+	keyReleased((unsigned char)nChar);
 }
 
 void CLeftView::UpdateSpriteLibraryTree()
 {
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 
 	HTREEITEM sprite_node;
 
@@ -170,19 +175,19 @@ void CLeftView::UpdateScriptTree()
 {
 	HANDLE hFind;
 	WIN32_FIND_DATA dataFind;
-	BOOL bMoreFiles = TRUE;
+	/*BOOL*/int bMoreFiles = /*TRUE*/1;
 
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 
 	char full_path[250];
-	wsprintf(full_path, "%sstory\\*.c", current_map->dmod_path);
+	sprintf(full_path, "%sstory\\*.c", current_map->dmod_path);
 
 	char filename[MAX_C_FILENAME_LENGTH];
 
 	hFind = FindFirstFile(full_path, &dataFind);
 
 	// get all the *.c files in the directory
-	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == TRUE)
+	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
 	{
 		int length = strlen(dataFind.cFileName) - 2;
 
@@ -208,7 +213,7 @@ void CLeftView::UpdateScriptTree()
 
 int CLeftView::PopulateTree()
 {
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 
 	tree.DeleteAllItems();
 
@@ -231,13 +236,13 @@ int CLeftView::PopulateTree()
 	return true;
 }
 
-void CLeftView::OnLButtonDblClk(UINT nFlags, CPoint point) 
+void CLeftView::OnLButtonDblClk(unsigned int nFlags, wxPoint point) 
 {
 	if (!current_map)
 		return;
 
 	// need to get selected item
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 	HTREEITEM filename = tree.GetSelectedItem();
 
 	if (filename == NULL)
@@ -245,7 +250,7 @@ void CLeftView::OnLButtonDblClk(UINT nFlags, CPoint point)
 
 	char buffer[250];
 	
-	strcpy(buffer, tree.GetItemText(filename).operator LPCTSTR());
+	strcpy(buffer, tree.GetItemText(filename).operator char*());
 
 	if (script_root == tree.GetParentItem(filename))
 	{
@@ -268,7 +273,7 @@ void CLeftView::OnRefreshList()
 	PopulateTree();
 }
 
-void CLeftView::OnRButtonDown(UINT nFlags, CPoint point) 
+void CLeftView::OnRButtonDown(unsigned int nFlags, wxPoint point) 
 {
 	if (!current_map)
 		return;
@@ -278,7 +283,7 @@ void CLeftView::OnRButtonDown(UINT nFlags, CPoint point)
 	GetWindowRect(&location);
 
 	// need to get selected item
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 	HTREEITEM filename = tree.GetSelectedItem();
 
 	if (filename == NULL)
@@ -286,7 +291,7 @@ void CLeftView::OnRButtonDown(UINT nFlags, CPoint point)
 
 	char buffer[250];
 	
-	strcpy(buffer, tree.GetItemText(filename).operator LPCTSTR());
+	strcpy(buffer, tree.GetItemText(filename).operator char*());
 
 	if (sprite_library_root == tree.GetParentItem(filename))
 	{
@@ -309,7 +314,7 @@ void CLeftView::OnRButtonDown(UINT nFlags, CPoint point)
 void CLeftView::OnDeleteSpriteEntry() 
 {
 	// need to get selected item
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 	HTREEITEM filename = tree.GetSelectedItem();
 
 	if (filename == NULL)
@@ -317,7 +322,7 @@ void CLeftView::OnDeleteSpriteEntry()
 
 	char buffer[250];
 	
-	strcpy(buffer, tree.GetItemText(filename).operator LPCTSTR());
+	strcpy(buffer, tree.GetItemText(filename).operator char*());
 
 	current_map->sprite_library.removeSprite(buffer);	
 }
@@ -326,7 +331,7 @@ void CLeftView::OnRenameSpriteEntry()
 {
 	// TODO: Add your command handler code here
 	// need to get selected item
-	CTreeCtrl& tree = GetTreeCtrl();
+	wxTreeCtrl& tree = GetTreeCtrl();
 	HTREEITEM filename = tree.GetSelectedItem();
 
 	if (filename == NULL)
@@ -334,7 +339,7 @@ void CLeftView::OnRenameSpriteEntry()
 
 	char old_name[250];
 	
-	strcpy(old_name, tree.GetItemText(filename).operator LPCTSTR());
+	strcpy(old_name, tree.GetItemText(filename).operator char*());
 
 
 	// create the dialog box
@@ -344,7 +349,7 @@ void CLeftView::OnRenameSpriteEntry()
 
 	// set the title of the dialog box
 	char title_buffer[300];
-	wsprintf(title_buffer, "Rename sprite entry %s", old_name);
+	sprintf(title_buffer, "Rename sprite entry %s", old_name);
 	//newdlg.SetWindowText(title_buffer);
 
 	// now show the dialog box
@@ -352,10 +357,10 @@ void CLeftView::OnRenameSpriteEntry()
 	int retcode = newdlg.DoModal();
 
 	// check if ok or cancel was pressed
-	if (retcode == IDOK)
+	if (retcode == wxOK)
 	{
 		char new_name[MAX_SPRITE_NAME_LENGTH];
-		strcpy(new_name, newdlg.m_sprite_name.operator LPCTSTR());
+		strcpy(new_name, newdlg.m_sprite_name.operator char*());
 
 		current_map->sprite_library.renameSprite(old_name, new_name);
 	}

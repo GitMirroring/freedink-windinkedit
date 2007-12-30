@@ -1,18 +1,24 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // INCLUDES ///////////////////////////////////////////////
 
-#include "StdAfx.h"
+
 
 #include "WinDinkeditView.h"
 #include "MainFrm.h"
 
-#include <ddraw.h>  // include directdraw
+#include "SDL.h"
+#include "rect.h"  // include directdraw
 
 #include "Globals.h"
 #include "Engine.h"
 #include "Sequence.h"
 #include "Minimap.h"
 #include "Screen.h"
-#include "ddutil.h"
+
 #include "Map.h"
 #include "SpriteSelector.h"
 #include "SpriteEditor.h"
@@ -51,11 +57,11 @@ int Game_Init()
 	readWDEIni();
 	
 	if (FAILED(DirectDrawCreateEx(NULL, (VOID**)&lpdd7, IID_IDirectDraw7, NULL)))
-		return FALSE;
+		return /*FALSE*/0;
 
 	// set cooperation to normal since this will be a windowed app
 	if (FAILED(lpdd7->SetCooperativeLevel(AfxGetMainWnd()->GetSafeHwnd(), DDSCL_NORMAL)))
-		return FALSE;
+		return /*FALSE*/0;
 
 	// clear ddsd and set size
 	DDSURFACEDESC2 ddsd;
@@ -66,7 +72,7 @@ int Game_Init()
 
 	// create the primary surface
 	if (FAILED(lpdd7->CreateSurface(&ddsd, &lpddsprimary, NULL)))
-		return FALSE;
+		return /*FALSE*/0;
 
 	setColors();
 
@@ -80,13 +86,13 @@ int Game_Init()
 
 	// Attach a clipper to the primary surface
     if (lpdd7->CreateClipper(0, &lpddclipperprimary, NULL) != DD_OK)
-        return FALSE;
+        return /*FALSE*/0;
 
     if (lpddclipperprimary->SetHWnd(0, AfxGetMainWnd()->GetSafeHwnd()) != DD_OK)
-        return FALSE;
+        return /*FALSE*/0;
 
     if (lpddsprimary->SetClipper(lpddclipperprimary) != DD_OK)
-        return FALSE;
+        return /*FALSE*/0;
 
 	
 	memset(&ddsdhidden,0,sizeof(ddsdhidden));	// clear out the structure first
@@ -106,11 +112,11 @@ int Game_Init()
 		{
 			if (graphics_manager.videoCardOnlyMemory)
 			{
-				while (TRUE)
+				while (/*TRUE*/1)
 				{
 					// delete graphics in increments of 500k until there is enough
 					// video memory for the backbuffer
-					if (graphics_manager.removeGraphics(500000) == TRUE)
+					if (graphics_manager.removeGraphics(500000) == /*TRUE*/1)
 					{
 						if ((hr = lpdd7->CreateSurface(&ddsdhidden, &lpddshidden, NULL)) == DD_OK)
 						{
@@ -119,7 +125,7 @@ int Game_Init()
 					}
 					else
 					{
-						graphics_manager.videoCardOnlyMemory = FALSE;
+						graphics_manager.videoCardOnlyMemory = /*FALSE*/0;
 						ddsdhidden.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
 						break;
 					}
@@ -164,7 +170,7 @@ int Game_Init()
 	if (auto_save_time)
 		SetTimer(mainWnd->GetSafeHwnd(), TIMER_AUTO_SAVE, auto_save_time * 60000, NULL);
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 
 
@@ -202,7 +208,7 @@ int RestoreSurfaces()
 
 	current_map->minimap->restoreSurfaces();
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 
 // resizes backbuffer whenever window size is changed
@@ -242,11 +248,11 @@ int resize_map_window(int new_width, int new_height)
 		{
 			if (graphics_manager.videoCardOnlyMemory)
 			{
-				while (TRUE)
+				while (/*TRUE*/1)
 				{
 					// delete graphics in increments of 500k until there is enough
 					// video memory for the backbuffer
-					if (graphics_manager.removeGraphics(500000) == TRUE)
+					if (graphics_manager.removeGraphics(500000) == /*TRUE*/1)
 					{
 						if ((hr = lpdd7->CreateSurface(&ddsdback, &lpddsback, NULL)) == DD_OK)
 						{
@@ -255,7 +261,7 @@ int resize_map_window(int new_width, int new_height)
 					}
 					else
 					{
-						graphics_manager.videoCardOnlyMemory = FALSE;DDSCAPS_SYSTEMMEMORY;
+						graphics_manager.videoCardOnlyMemory = /*FALSE*/0;DDSCAPS_SYSTEMMEMORY;
 						break;
 					}
 				}
@@ -288,7 +294,7 @@ int resize_map_window(int new_width, int new_height)
 
 		// create the surface
 		if (FAILED(hr = lpdd7->CreateSurface(&ddsdback, &lpddsback, NULL)))
-			return FALSE;
+			return /*FALSE*/0;
 	}
 
 	// set clipping rectangle to screen extents so objects dont
@@ -305,7 +311,7 @@ int resize_map_window(int new_width, int new_height)
 	current_map->hard_tile_selector.resizeScreen();
 	current_map->minimap->resizeScreen();
 
-	return TRUE;
+	return /*TRUE*/1;
 }
 ///////////////////////////////////////////////////////////
 

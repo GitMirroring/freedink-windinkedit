@@ -1,9 +1,14 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include "HardTileSelector.h"
 #include "Map.h"
 #include "Globals.h"
-#include "ddutil.h"
+
 #include "Engine.h"
 #include "Screen.h"
 #include "Tile.h"
@@ -37,7 +42,7 @@ void HardTileSelector::SetDefaultHardTile()
 {
 	if (x_tiles_selected < 1 || y_tiles_selected < 1)
 	{
-		MessageBox(mainWnd->GetSafeHwnd(), "Please copy a tile onto the clip board before attempting to set a default hard tile.", "Error: Clipboard empty", NULL);
+		wxMessageBox(mainWnd->GetSafeHwnd(), "Please copy a tile onto the clip board before attempting to set a default hard tile.", "Error: Clipboard empty", NULL);
 		return;
 	}
 
@@ -101,7 +106,7 @@ int HardTileSelector::revertTile()
 	//is there any tiles selected?
 	if (screen_first_x_tile == -1)
 	{
-		MessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", MB_OK);
+		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", wxOK);
 		return false;
 	}
 
@@ -297,7 +302,7 @@ int HardTileSelector::drawGrid(int x, int y)
 	drawBox(dest, color_tile_grid, HARD_TILE_SELECTOR_BMP_GAP);
 
 	char buffer[50];
-	wsprintf(buffer, "Current Hard Tile: %d", pic_selected);
+	sprintf(buffer, "Current Hard Tile: %d", pic_selected);
 	mainWnd->setStatusText(buffer);
 
 	return true;
@@ -309,7 +314,7 @@ int HardTileSelector::LoadEditor()
 	current_map->render_state = SHOW_TILE_HARDNESS_EDITOR;
 	if (screen_first_x_tile < 1 || screen_first_y_tile < 1)
 	{
-		MessageBox(mainWnd->GetSafeHwnd(), "Please Select a tile before trying to edit it.", NULL, NULL);
+		wxMessageBox(mainWnd->GetSafeHwnd(), "Please Select a tile before trying to edit it.", NULL, NULL);
 		current_map->render_state = SHOW_SCREEN;
 		return false;
 	}
@@ -444,7 +449,7 @@ int HardTileSelector::displayEditor(int x, int y)
 					}
 				}
 				
-				current_hardness[y_tile+y][x_tile+x] = UCHAR(drag_hardness);
+				current_hardness[y_tile+y][x_tile+x] = unsigned char(drag_hardness);
 			}
 		}
 		DrawEditor();
@@ -619,11 +624,11 @@ int HardTileSelector::loadSurface(int hard_tile_num)
 	graphic_que_location[hard_tile_num] = graphics_manager.addGraphic(&hardTileSurface[hard_tile_num]);
 
 
-	UCHAR *buffer = new UCHAR[TILEHEIGHT * TILEWIDTH * colorformat];
+	unsigned char *buffer = new unsigned char[TILEHEIGHT * TILEWIDTH * colorformat];
 
 	int y;
 
-	UCHAR *buf_ptr = hardTile[hard_tile_num][0];
+	unsigned char *buf_ptr = hardTile[hard_tile_num][0];
 
 	int color_index[4];
 	color_index[0] = 0;
@@ -631,7 +636,7 @@ int HardTileSelector::loadSurface(int hard_tile_num)
 	color_index[2] = color_low_tile_hardness;
 	color_index[3] = color_other_tile_hardness;
 
-	UCHAR *dest_ptr = buffer;
+	unsigned char *dest_ptr = buffer;
 
 	if (colorformat == 2)
 	{
@@ -648,9 +653,9 @@ int HardTileSelector::loadSurface(int hard_tile_num)
 	}
 	else if (colorformat == 3)
 	{
-		UCHAR *dest_ptr2 = buffer;
-		UCHAR* src_ptr2 = (UCHAR*)color_index;
-		UCHAR* tmp_ptr;
+		unsigned char *dest_ptr2 = buffer;
+		unsigned char* src_ptr2 = (unsigned char*)color_index;
+		unsigned char* tmp_ptr;
 
 		for (int i = 0; i < TILEHEIGHT * TILEWIDTH; i++)
 		{
@@ -681,13 +686,13 @@ int HardTileSelector::loadSurface(int hard_tile_num)
 		}
 	}
 
-	UCHAR *source_ptr = buffer;
+	unsigned char *source_ptr = buffer;
 
 	// lock the display surface
 	hardTileSurface[hard_tile_num]->Lock(NULL, &ddsd, (DDLOCK_WAIT | DDLOCK_SURFACEMEMORYPTR), NULL);
 
 	// find the destination bitmap pointer
-	dest_ptr = (UCHAR *)ddsd.lpSurface;
+	dest_ptr = (unsigned char *)ddsd.lpSurface;
 
 	// iterate thru each scanline and copy bitmap
 	for (y = 0; y < TILEHEIGHT; y++)
@@ -724,7 +729,7 @@ void HardTileSelector::placeTileBoxPoint(int x, int y)
 	}
 }
 
-void fillTriangle(UCHAR* matrix, int x1, int y1, int x2, int y2, int x3, int y3, 
+void fillTriangle(unsigned char* matrix, int x1, int y1, int x2, int y2, int x3, int y3, 
 				  int tile_width, int tile_height)
 {
 	int new_x[3] = {x1, x2, x3};
@@ -761,7 +766,7 @@ void fillTriangle(UCHAR* matrix, int x1, int y1, int x2, int y2, int x3, int y3,
 	double start_x;
 	double end_x = start_x = double(new_x[0]);
 
-	UCHAR* dest_ptr;// = tile_width * new_y[0];
+	unsigned char* dest_ptr;// = tile_width * new_y[0];
 
 	for (int y = new_y[0]; y < new_y[1]; y++)
 	{
@@ -802,7 +807,7 @@ void fillTriangle(UCHAR* matrix, int x1, int y1, int x2, int y2, int x3, int y3,
 	}
 }
 // stores the general structure of the hard tiles used for filling in tile boxes
-UCHAR tile_hard_data[25][2] = 
+unsigned char tile_hard_data[25][2] = 
 {
 // 775
 {4, 4},
@@ -896,7 +901,7 @@ void HardTileSelector::placeTileBox()
 
 	struct HARD_TILE
 	{
-		UCHAR hard[TILEHEIGHT][TILEWIDTH];
+		unsigned char hard[TILEHEIGHT][TILEWIDTH];
 	};
 
 	struct MINI_HARD_TILE
@@ -904,7 +909,7 @@ void HardTileSelector::placeTileBox()
 		short hard[2][2];
 	};
 
-	UCHAR* matrix = new UCHAR[y_tiles * TILEHEIGHT * x_tiles * TILEWIDTH];
+	unsigned char* matrix = new unsigned char[y_tiles * TILEHEIGHT * x_tiles * TILEWIDTH];
 	memset(matrix, 0, y_tiles * TILEHEIGHT * x_tiles * TILEWIDTH);
 
 	for (i = 2; i < MAX_TILE_BOX_POINTS; i++)
@@ -921,7 +926,7 @@ void HardTileSelector::placeTileBox()
 
 	HARD_TILE temp_tile;
 
-	UCHAR *tmp_tile_ptr;
+	unsigned char *tmp_tile_ptr;
 
 	for (int y = 0; y < y_tiles; y++)
 	{
@@ -956,7 +961,7 @@ void HardTileSelector::placeTileBox()
 
 	int current_screen;
 
-	UCHAR new_tile[2];
+	unsigned char new_tile[2];
 
 	// create an action for this command
 	UNDO_ACTION* action = new UNDO_ACTION;
@@ -1192,7 +1197,7 @@ int HardTileSelector::placeTiles()
 	//is there any tiles selected?
 	if (screen_first_x_tile == -1)
 	{
-		MessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", MB_OK);
+		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", wxOK);
 		return false;
 	}
 	
@@ -1293,7 +1298,7 @@ int HardTileSelector::storeScreenTiles()
 {  
 	if (screen_first_x_tile == -1) 
 	{ 
-		MessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be copied.", "Cannot Place Tile(s)", MB_OK); 
+		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be copied.", "Cannot Place Tile(s)", wxOK); 
 		return false;  
 	} 
 	x_tiles_selected = 0; 

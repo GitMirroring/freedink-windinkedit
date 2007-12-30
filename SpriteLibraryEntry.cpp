@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // SpriteLibraryEntry.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "SpriteLibraryEntry.h"
 
@@ -15,8 +20,8 @@ static char THIS_FILE[] = __FILE__;
 // SpriteLibraryEntry dialog
 
 
-SpriteLibraryEntry::SpriteLibraryEntry(CWnd* pParent /*=NULL*/)
-	: CDialog(SpriteLibraryEntry::IDD, pParent)
+SpriteLibraryEntry::SpriteLibraryEntry(wxWindow* pParent /*=NULL*/)
+	: wxDialog(SpriteLibraryEntry::IDD, pParent)
 {
 	//{{AFX_DATA_INIT(SpriteLibraryEntry)
 	m_sprite_name = _T("");
@@ -24,9 +29,9 @@ SpriteLibraryEntry::SpriteLibraryEntry(CWnd* pParent /*=NULL*/)
 }
 
 
-void SpriteLibraryEntry::DoDataExchange(CDataExchange* pDX)
+void SpriteLibraryEntry::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(SpriteLibraryEntry)
 	DDX_Text(pDX, IDC_Name, m_sprite_name);
 	DDV_MaxChars(pDX, m_sprite_name, 19);
@@ -34,11 +39,11 @@ void SpriteLibraryEntry::DoDataExchange(CDataExchange* pDX)
 }
 
 
-BEGIN_MESSAGE_MAP(SpriteLibraryEntry, CDialog)
+BEGIN_EVENT_TABLE(SpriteLibraryEntry, wxDialog)
 	//{{AFX_MSG_MAP(SpriteLibraryEntry)
 		// NOTE: the ClassWizard will add message map macros here
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // SpriteLibraryEntry message handlers

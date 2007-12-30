@@ -12,11 +12,11 @@
 
 class Sprite;
 
-class SpriteProperties : public CDialog
+class SpriteProperties : public wxDialog
 {
 // Construction
 public:
-	SpriteProperties(CWnd* pParent = NULL);   // standard constructor
+	SpriteProperties(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(SpriteProperties)
@@ -25,29 +25,29 @@ public:
 	int		m_y;
 	int		m_vision;
 	int		m_touch_damage;
-	CString	m_script;
-	BOOL	m_nohit;
-	BOOL	m_hard;
-	BOOL	m_enable_warp;
+	wxString	m_script;
+	/*BOOL*/int	m_nohit;
+	/*BOOL*/int	m_hard;
+	/*BOOL*/int	m_enable_warp;
 	int		m_base_walk;
 	int		m_base_death;
 	int		m_base_attack;
 	int		m_depth_que;
 	int		m_base_idle;
 	int		m_type;
-	UINT	m_experience;
-	UINT	m_defense;
-	UINT	m_hitpoints;
-	UINT	m_sequence;
-	UINT	m_size;
-	UINT	m_sound;
-	UINT	m_speed;
-	UINT	m_frame;
-	UINT	m_timing;
-	UINT	m_touch_sequence;
-	UINT	m_warp_screen;
-	UINT	m_warp_x;
-	UINT	m_warp_y;
+	unsigned int	m_experience;
+	unsigned int	m_defense;
+	unsigned int	m_hitpoints;
+	unsigned int	m_sequence;
+	unsigned int	m_size;
+	unsigned int	m_sound;
+	unsigned int	m_speed;
+	unsigned int	m_frame;
+	unsigned int	m_timing;
+	unsigned int	m_touch_sequence;
+	unsigned int	m_warp_screen;
+	unsigned int	m_warp_x;
+	unsigned int	m_warp_y;
 	int		m_brain;
 	//}}AFX_DATA
 
@@ -55,7 +55,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(SpriteProperties)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 public:
@@ -70,9 +70,9 @@ protected:
 
 	// Generated message map functions
 	//{{AFX_MSG(SpriteProperties)
-	afx_msg void OnEditSpriteScript();
+	void OnEditSpriteScript();
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 //{{AFX_INSERT_LOCATION}}

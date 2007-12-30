@@ -1,12 +1,17 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // INCLUDES ///////////////////////////////////////////////
 
-#include "StdAfx.h"
+
 
 #include "WinDinkeditView.h"
 #include "MainFrm.h"
 
 #include "Globals.h"
-#include "common.h"
+#include "Common.h"
 #include "Engine.h"
 #include "ImportMap.h"
 #include "Sequence.h"
@@ -48,7 +53,7 @@ void initializeInput()
 	memset(keys_pressed, 0, sizeof(keys_pressed));
 }
 
-void keyPressed(UCHAR key)
+void keyPressed(unsigned char key)
 {
 	if (!current_map)
 		return;
@@ -452,7 +457,7 @@ void keyPressed(UCHAR key)
 	return;
 }
 
-void keyReleased(UCHAR key)
+void keyReleased(unsigned char key)
 {
 	if (!current_map)
 		return;
@@ -791,10 +796,10 @@ int setVision(int new_vision)
 }
 
 // opens up the default editor for a script
-bool editScript(CString filename)
+bool editScript(wxString filename)
 {
 	char full_path[250];
-	wsprintf(full_path, "%sstory\\%s.c", current_map->dmod_path, filename);
+	sprintf(full_path, "%sstory\\%s.c", current_map->dmod_path, filename);
 
 	HINSTANCE temp = ShellExecute(NULL, "open", full_path , NULL, NULL, SW_SHOWNORMAL);
 

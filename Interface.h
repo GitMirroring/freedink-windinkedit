@@ -43,8 +43,8 @@ class CWinDinkeditView;
 
 void initializeInput();
 
-void keyPressed(UCHAR key);
-void keyReleased(UCHAR key);
+void keyPressed(unsigned char key);
+void keyReleased(unsigned char key);
 
 int mouseLeftPressed(int x, int y);
 int mouseLeftReleased(int x, int y);
@@ -53,6 +53,6 @@ int mouseLeftDoubleClick(int x, int y);
 int mouseMove(int x, int y);
 
 int setVision(int new_vision);
-bool editScript(CString filename);
+bool editScript(wxString filename);
 
 #endif

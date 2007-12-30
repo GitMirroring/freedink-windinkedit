@@ -1,8 +1,13 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include "Tile.h"
 #include "Globals.h"
-#include "ddutil.h"
+
 #include "Map.h"
 #include "Engine.h"
 #include "GraphicsManager.h"
@@ -28,12 +33,12 @@ int Tile::loadSurface()
 {
 	char bmp_file[MAX_PATH];
 	
-	wsprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", current_map->dmod_path, file_location);
+	sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", current_map->dmod_path, file_location);
 	
 	if ((image = DDLoadBitmap(bmp_file, width, height)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		wsprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", dink_path, file_location);
+		sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", dink_path, file_location);
 		if ((image = DDLoadBitmap(bmp_file, width, height)) == NULL)
 			return false;
 	}

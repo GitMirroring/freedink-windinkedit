@@ -17,8 +17,8 @@ class ImportMap
 public:
 	ImportMap();
 	~ImportMap();
-	int loadMap(CString pathname);
-	int importScreen(CString pathname, int cur_screen, int new_screen);
+	int loadMap(wxString pathname);
+	int importScreen(wxString pathname, int cur_screen, int new_screen);
 	bool render();
 	void tileClicked();
 
@@ -29,7 +29,7 @@ public:
 private:
 	int source_tile;
 	int dest_tile;
-	CString src_dmod_path;
+	wxString src_dmod_path;
 };
 
 #endif

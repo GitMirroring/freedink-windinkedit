@@ -1,0 +1,147 @@
+Base wxWidgets + SDL skeleton:
+http://code.technoplaza.net/wx-sdl/part1/
+
+Porting examples and tips:
+http://www.wxwidgets.org/wiki/index.php/WxWidgets_For_MFC_Programmers
+http://www.ibm.com/developerworks/linux/library/l-mfc/
+http://priyank.co.in/readarticle.php?article_id=1
+
+Understanding WDE's DX initialization
+(Section "A few details" -> "2. Running Windowed"):
+http://www.gamedev.net/reference/articles/article608.asp
+
+Temporary files that can be removed:
+*.ncb *.opt *.plg *.suo # per-user VC++ settings
+*.aps # "MSVC .res"
+Files that are of no use outside of VC++:
+*.clw # "CLW file contains information for the MFC ClassWizard"
+*.dsp # "Microsoft Developer Studio Project File"
+*.dsw # "Microsoft Developer Studio Workspace File"
+*.sln # "Microsoft Visual Studio Solution File"
+*.vcproj # VC++>=7 project file
+
+
+ChangeLogs (see "What's new.txt" in the latest _binary_ release)
+http://www.dinknetwork.com/news/view/windinkedit_v0_9/ # 0.9 - GH
+http://www.dinknetwork.com/news/view/updated_dev_file_windinkedit_0_92/ # 0.92 - WC
+http://www.dinknetwork.com/news/view/updated_dev_file_windinkedit_0_93/ # 0.93 - WC
+http://www.dinknetwork.com/forum.cgi?MID=1668 # 0.95a - WC
+http://www.dinknetwork.com/news/view/updated_dev_files_windinkedit/ # 0.95b - WC
+http://www.dinknetwork.com/news/view/updated_dev_file_windinkedit/ # 1.0 Final - WC, redink1
+http://www.dinknetwork.com/forum.cgi?MID=73681 # 1.2 - WC
+http://www.dinknetwork.com/news/view/updated_dev_file_windinkedit_1_2_font_colorffff00updatefont/ # alias
+http://www.dinknetwork.com/news/view/updated_dev_file_windinkedit_1_3_final/ - WC
+http://www.dinknetwork.com/forum.cgi?MID=15856 # 1.4b2 - WC
+http://www.dinknetwork.com/news/view/updated_file_windinkedit_1_4_beta_2_with_source_code/ # alias
+
+Sources:
+http://files.dinknetwork.com/develop/src_wde_09.zip
+http://files.dinknetwork.com/develop/src_wde_095.zip
+http://files.dinknetwork.com/develop/src_wde_10.zip # 1.4b1 (not b2?)
+# Unreleased 1.4b3 - I had a copy of it from WC
+
+Releases
+http://files.dinknetwork.com/develop/windinkedit09.zip
+http://files.dinknetwork.com/develop/windinkedit091.zip
+http://files.dinknetwork.com/develop/windinkedit0911.zip
+http://files.dinknetwork.com/develop/windinkedit092.zip
+http://files.dinknetwork.com/develop/windinkedit093.zip
+http://files.dinknetwork.com/develop/windinkedit095.zip
+http://files.dinknetwork.com/develop/windinkedit10.zip # 1.4b2
+
+
+WinDinkEdit Plus
+http://www.dinknetwork.com/forum.cgi?MID=57509 # January 8th 2006 - announcement 
+http://www.dinknetwork.com/forum.cgi?MID=58111 # January 18th 2006 - first release
+http://www.dinknetwork.com/news/view/updated_dev_file_windinkedit_plus_1_0_final/ # May 13th 2006
+http://www.dinknetwork.com/forum.cgi?MID=72054 # December 11th 2006 - 1.1
+http://www.dinknetwork.com/forum.cgi?MID=73646 # February 20th - 1.2
+
+Sources:
+http://files.dinknetwork.com/windinkedit_plus_source-v1_2.rar
+
+Releases:
+http://files.dinknetwork.com/windinkedit_plus-1_2.zip
+http://files.dinknetwork.com/develop/windinkeditplus.zip #?
+
+
+rm -f StdAfx.cpp StdAfx.h
+sed -i -e 's/#include .stdafx.h.//i' *.cpp *.h
+sed -i -e 's/#include <afxpriv.h>//' *.cpp *.h
+sed -i -e 's/#include .ddutil.h.//' *.cpp *.h
+sed -i -e 's/#include <windows.h>//' *.cpp *.h
+sed -i -e 's/#include <ddraw.h>/#include "SDL.h"/' *.cpp *.h
+sed -i -e 's/#include <windows.h>//' *.cpp *.h
+sed -i -e 's,#include <io.h>,/* #include <io.h> */,' \
+       -e 's,<SYS\\STAT.H>,<sys/stat.h>,' Tools.cpp
+sed -i -e 's,#include "afxwin.h",/* #include "afxwin.h" */,' Options.h
+sed -i -e 's/#include "sequence.h"/#include "Sequence.h"/' Map.h
+sed -i -e 's/#include "minimap.h"/#include "Minimap.h"/' \
+       -e 's/#include "mainfrm.h"/#include "MainFrm.h"/' \
+       -e 's/#include "GEtFolderDlg.h"/#include "GetFolderDlg.h"/' Common.cpp
+sed -i -e 's/#include "undo.h"/#include "Undo.h"/' ImportMap.cpp
+sed -i -e 's/#include "tile.h"/#include "Tile.h"/' Undo.cpp
+sed -i -e 's/#include "common.h"/#include "Common.h"/' Interface.cpp
+sed -i -e 's/#include "interface.h"/#include "Interface.h"/' MainFrm.cpp
+sed -i -e 's/#include "sprite.h"/#include "Sprite.h"/' SpriteEditor.cpp
+
+# http://www.wxwidgets.org/wiki/index.php/Helpers_For_Automated_Rescue_From_MFC
+sed -i -f replacements *.cpp *.h
+
+sed -i -e 's/CWinApp/wxApp/g' *.cpp *.h
+sed -i -e 's/CString/wxString/g' *.cpp *.h
+sed -i -e 's/CProgressCtrl/wxGauge/g' *.cpp *.h
+sed -i -e 's/CFrameWnd/wxFrame/g' *.cpp *.h
+sed -i -e 's/CDataExchange/wxValidator/g' *.cpp *.h
+sed -i -e 's/CSplitterWnd/wxSplitterWindow/g' *.cpp *.h
+sed -i -e 's/DECLARE_DYNAMIC(/DECLARE_CLASS(/g' *.cpp *.h
+sed -i -e 's/ID_APP_ABOUT/wxID_ABOUT/g' *.cpp *.h
+sed -i -e 's/MessageBox/wxMessageBox/g' *.cpp *.h
+sed -i -e 's/wsprintf/sprintf/g' *.cpp *.h
+sed -i -e 's,BOOL,/*BOOL*/int,g' *.cpp *.h
+sed -i -e 's,TRUE,/*TRUE*/1,g' *.cpp *.h
+sed -i -e 's,FALSE,/*FALSE*/0,g' *.cpp *.h
+sed -i -e 's/UINT/unsigned int/g' *.cpp *.h
+sed -i -e 's/UCHAR/unsigned char/g' *.cpp *.h
+sed -i -e 's/LPCTSTR/char*/g' *.cpp *.h
+sed -i -e 's/int_PTR/int/g' *.cpp *.h
+sed -i -e 's/afx_msg //g' *.cpp *.h
+
+function prepend
+{
+	file="$1"
+cat <<EOF > t
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+EOF
+	cat $file >> t
+	\mv t $file
+}
+for i in *.cpp; do prepend $i; done
+
+# "warning: no newline at end of file"
+for i in Colors.cpp Common.cpp Common.h Engine.cpp Engine.h Globals.h GraphicsManager.cpp GraphicsManager.h HardTileSelector.cpp HardTileSelector.h ImportMap.h Interface.cpp Map.cpp Map.h Minimap.cpp Minimap.h Screen.cpp Screen.h Sequence.cpp Sprite.cpp SpriteEditor.cpp SpriteEditor.h Sprite.h SpriteLibrary.h SpriteSelector.cpp SpriteSelector.h Structs.h Tile.cpp Tile.h TileSelector.cpp TileSelector.h Tools.cpp Tools.h Undo.h; do
+    echo >> $i
+done
+
+
+Renamed:
+  CWinDinkEdit::InitInstance -> CWinDinkEdit::OnInit
+Added:
+  CWinDinkEdit::OnExit
+  CWinDinkEdit::m_docManager
+
+IMPLEMENT_APP(CWinDinkEdit)
+DECLARE_APP(CWinDinkEdit)
+
+Create a wxDocTemplate in OnInit, along with the wxDocManager.
+
+Move OnAppAbout and OnNewDmod to CMainFrame.
+
+
+
+
+sed -i -e 's/#include "SDL.h"/#include "SDL.h"\n#include "rect.h"/' *.cpp *.h

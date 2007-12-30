@@ -2,7 +2,8 @@
 #define _GRAPHICS_MANAGER_H_
 
 #include "Globals.h"
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 
 #define MIN_VIDEO_RAM_FOR_USING_ONLY_VIDEO_MEMORY	3000000
 

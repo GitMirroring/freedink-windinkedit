@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // SpriteProperties.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "SpriteProperties.h"
 #include "Interface.h"
@@ -80,14 +85,14 @@ void SpriteProperties::saveSpriteData()
 	sprite_selected->size				= m_size;
 	sprite_selected->type				= m_type;
 	sprite_selected->experience			= m_experience;
-	strcpy(sprite_selected->script, m_script.operator LPCTSTR());
+	strcpy(sprite_selected->script, m_script.operator char*());
 
 	// sets the world vision to the sprite's new vision
 	//setVision(m_vision);
 }
 
-SpriteProperties::SpriteProperties(CWnd* pParent /*=NULL*/)
-	: CDialog(SpriteProperties::IDD, pParent)
+SpriteProperties::SpriteProperties(wxWindow* pParent /*=NULL*/)
+	: wxDialog(SpriteProperties::IDD, pParent)
 {
 	//{{AFX_DATA_INIT(SpriteProperties)
 	m_x = 0;
@@ -95,9 +100,9 @@ SpriteProperties::SpriteProperties(CWnd* pParent /*=NULL*/)
 	m_vision = 0;
 	m_touch_damage = 0;
 	m_script = _T("");
-	m_nohit = FALSE;
-	m_hard = FALSE;
-	m_enable_warp = FALSE;
+	m_nohit = /*FALSE*/0;
+	m_hard = /*FALSE*/0;
+	m_enable_warp = /*FALSE*/0;
 	m_base_walk = 0;
 	m_base_death = 0;
 	m_base_attack = 0;
@@ -122,9 +127,9 @@ SpriteProperties::SpriteProperties(CWnd* pParent /*=NULL*/)
 }
 
 
-void SpriteProperties::DoDataExchange(CDataExchange* pDX)
+void SpriteProperties::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(SpriteProperties)
 	DDX_Text(pDX, IDC_X, m_x);
 	DDX_Text(pDX, IDC_Y, m_y);
@@ -166,11 +171,11 @@ void SpriteProperties::DoDataExchange(CDataExchange* pDX)
 }
 
 
-BEGIN_MESSAGE_MAP(SpriteProperties, CDialog)
+BEGIN_EVENT_TABLE(SpriteProperties, wxDialog)
 	//{{AFX_MSG_MAP(SpriteProperties)
-	ON_BN_CLICKED(IDC_EDIT_SPRITE_SCRIPT, OnEditSpriteScript)
+	EVT_BUTTON(IDC_EDIT_SPRITE_SCRIPT, OnEditSpriteScript)
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // SpriteProperties message handlers

@@ -10,19 +10,19 @@
 /////////////////////////////////////////////////////////////////////////////
 // DmodPropertiesDialog dialog
 
-class DmodPropertiesDialog : public CDialog
+class DmodPropertiesDialog : public wxDialog
 {
 // Construction
 public:
-	DmodPropertiesDialog(CWnd* pParent = NULL);   // standard constructor
+	DmodPropertiesDialog(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(DmodPropertiesDialog)
 	enum { IDD = IDD_DMOD_PROPERTIES };
-	CString	m_author;
-	CString	m_description;
-	CString	m_dmod_title;
-	CString	m_email_website;
+	wxString	m_author;
+	wxString	m_description;
+	wxString	m_dmod_title;
+	wxString	m_email_website;
 	//}}AFX_DATA
 
 
@@ -30,7 +30,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(DmodPropertiesDialog)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -40,7 +40,7 @@ protected:
 	//{{AFX_MSG(DmodPropertiesDialog)
 	virtual void OnOK();
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 };
 
 //{{AFX_INSERT_LOCATION}}

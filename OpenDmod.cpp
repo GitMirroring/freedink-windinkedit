@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // OpenDmod.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "OpenDmod.h"
 #include "Common.h"
@@ -17,17 +22,17 @@ static char THIS_FILE[] = __FILE__;
 // OpenDmod dialog
 
 
-OpenDmod::OpenDmod(CWnd* pParent /*=NULL*/)
-	: CDialog(OpenDmod::IDD, NULL)
+OpenDmod::OpenDmod(wxWindow* pParent /*=NULL*/)
+	: wxDialog(OpenDmod::IDD, NULL)
 {
 	//{{AFX_DATA_INIT(OpenDmod)
 	//}}AFX_DATA_INIT
 }
 
 
-void OpenDmod::DoDataExchange(CDataExchange* pDX)
+void OpenDmod::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(OpenDmod)
 	DDX_Control(pDX, IDC_DMOD_LIST, m_dmod_list);
 	//}}AFX_DATA_MAP
@@ -36,11 +41,11 @@ void OpenDmod::DoDataExchange(CDataExchange* pDX)
 }
 
 
-BEGIN_MESSAGE_MAP(OpenDmod, CDialog)
+BEGIN_EVENT_TABLE(OpenDmod, wxDialog)
 	//{{AFX_MSG_MAP(OpenDmod)
 	ON_LBN_DBLCLK(IDC_DMOD_LIST, OnDblclkDmodList)
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // OpenDmod message handlers
@@ -58,17 +63,17 @@ void OpenDmod::OnOK()
 	// return if an invalid dmod name is selected
 	if ((index = m_dmod_list.GetCurSel()) == CB_ERR)
 	{
-		MessageBox("Please select a dmod from the list", "Error", MB_OK);
+		wxMessageBox("Please select a dmod from the list", "Error", wxOK);
 		return;
 	}
 
-	CString dmod_name_entered;
+	wxString dmod_name_entered;
 	m_dmod_list.GetText(index, dmod_name_entered);
 	
 	strcpy(dmod_selected, dmod_name_entered);
 
 	// TODO: Add extra validation here
-	CDialog::OnOK();
+	wxDialog::OnOK();
 }
 
 // open the dmod

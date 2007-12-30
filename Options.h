@@ -1,4 +1,4 @@
-#include "afxwin.h"
+/* #include "afxwin.h" */
 #if !defined(AFX_OPTIONS_H__1D08AEDA_D1C6_4EE0_9745_C564C3F20867__INCLUDED_)
 #define AFX_OPTIONS_H__1D08AEDA_D1C6_4EE0_9745_C564C3F20867__INCLUDED_
 
@@ -11,18 +11,18 @@
 /////////////////////////////////////////////////////////////////////////////
 // Options dialog
 
-class Options : public CDialog
+class Options : public wxDialog
 {
 // Construction
 public:
-	Options(CWnd* pParent = NULL);   // standard constructor
+	Options(wxWindow* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(Options)
 	enum { IDD = IDD_OPTIONS };
-	UINT	m_screen_gap;
-	UINT	m_max_undos;
-	UINT    m_autosave_time;
+	unsigned int	m_screen_gap;
+	unsigned int	m_max_undos;
+	unsigned int    m_autosave_time;
 	//}}AFX_DATA
 
 
@@ -30,7 +30,7 @@ public:
 	// ClassWizard generated virtual function overrides
 	//{{AFX_VIRTUAL(Options)
 	protected:
-	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
+	virtual void DoDataExchange(wxValidator* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
 
 // Implementation
@@ -40,15 +40,15 @@ protected:
 	//{{AFX_MSG(Options)
 		// NOTE: the ClassWizard will add member functions here
 	//}}AFX_MSG
-	DECLARE_MESSAGE_MAP()
+	DECLARE_EVENT_TABLE()
 public:
-	BOOL m_show_progress;
-	BOOL m_dink_ini;
+	/*BOOL*/int m_show_progress;
+	/*BOOL*/int m_dink_ini;
 	int m_brush_size;
-	BOOL m_fast_minimap;
-	BOOL m_hover_sprite_info;
-	BOOL m_hover_sprite_hardness;
-	BOOL m_help_text;
+	/*BOOL*/int m_fast_minimap;
+	/*BOOL*/int m_hover_sprite_info;
+	/*BOOL*/int m_hover_sprite_hardness;
+	/*BOOL*/int m_help_text;
 };
 
 //{{AFX_INSERT_LOCATION}}

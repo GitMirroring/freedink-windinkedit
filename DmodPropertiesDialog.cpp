@@ -1,7 +1,12 @@
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
 // DmodPropertiesDialog.cpp : implementation file
 //
 
-#include "stdafx.h"
+
 #include "WinDinkedit.h"
 #include "DmodPropertiesDialog.h"
 #include "Common.h"
@@ -18,8 +23,8 @@ static char THIS_FILE[] = __FILE__;
 // DmodPropertiesDialog dialog
 
 
-DmodPropertiesDialog::DmodPropertiesDialog(CWnd* pParent /*=NULL*/)
-	: CDialog(DmodPropertiesDialog::IDD, pParent)
+DmodPropertiesDialog::DmodPropertiesDialog(wxWindow* pParent /*=NULL*/)
+	: wxDialog(DmodPropertiesDialog::IDD, pParent)
 {
 	//{{AFX_DATA_INIT(DmodPropertiesDialog)
 	m_author = _T("");
@@ -32,9 +37,9 @@ DmodPropertiesDialog::DmodPropertiesDialog(CWnd* pParent /*=NULL*/)
 }
 
 
-void DmodPropertiesDialog::DoDataExchange(CDataExchange* pDX)
+void DmodPropertiesDialog::DoDataExchange(wxValidator* pDX)
 {
-	CDialog::DoDataExchange(pDX);
+	wxDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(DmodPropertiesDialog)
 	DDX_Text(pDX, IDC_AUTHOR, m_author);
 	DDX_Text(pDX, IDC_DMOD_DESCRIPTION, m_description);
@@ -44,10 +49,10 @@ void DmodPropertiesDialog::DoDataExchange(CDataExchange* pDX)
 }
 
 
-BEGIN_MESSAGE_MAP(DmodPropertiesDialog, CDialog)
+BEGIN_EVENT_TABLE(DmodPropertiesDialog, wxDialog)
 	//{{AFX_MSG_MAP(DmodPropertiesDialog)
 	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
+END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
 // DmodPropertiesDialog message handlers
@@ -59,5 +64,5 @@ void DmodPropertiesDialog::OnOK()
 	writeDmodDiz(current_map->dmod_path.GetBuffer(0), m_dmod_title.GetBuffer(0), 
 		m_author.GetBuffer(0), m_email_website.GetBuffer(0), m_description.GetBuffer(0));
 	
-	CDialog::OnOK();
+	wxDialog::OnOK();
 }

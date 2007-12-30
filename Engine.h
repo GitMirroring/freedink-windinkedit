@@ -3,7 +3,8 @@
 
 #include "WinDinkeditView.h"
 
-#include <ddraw.h>
+#include "SDL.h"
+#include "rect.h"
 
 // PROTOTYPES /////////////////////////////////////////////
 
@@ -19,7 +20,7 @@ LPDIRECTDRAWCLIPPER DD_Attach_Clipper(LPDIRECTDRAWSURFACE7 lpdds, RECT clip_list
 class SpriteSelector;
 class TileSelector;
 
-extern DDBLTFX ddbltfx;	// used to fill backbuffer
+/* extern DDBLTFX ddbltfx;	// used to fill backbuffer */
 
 extern bool draw_box;
 extern int mouse_x_position, mouse_y_position;

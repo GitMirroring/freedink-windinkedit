@@ -1,6 +1,12 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
 
-#include <ddraw.h>
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
+
+#include "SDL.h"
+#include "rect.h"
 
 #include "Screen.h"
 #include "Globals.h"
@@ -323,7 +329,7 @@ Sprite* Screen::getSprite(int x, int y, int &sprite_num)
          if (sprite[i] != NULL && (sprite[i]->getVision() == 0 ||  
               sprite[i]->getVision() == current_map->cur_vision)) 
          { 
-              if (sprite[i]->getImageBounds(bounds) == TRUE) 
+              if (sprite[i]->getImageBounds(bounds) == /*TRUE*/1) 
               { 
                    // check bounds 
                    if ((y > bounds.top) & (y < bounds.bottom) & (x > bounds.left) & (x < bounds.right)) 
@@ -363,7 +369,7 @@ int Screen::addSprite(int sprite_num, Sprite *new_sprite)
 
 	if (available_slot == MAX_SPRITES-1)
 	{
-		MessageBox(NULL, "Dink only allows 100 sprites per screen. Please delete some and try again.", "Error too many sprites", NULL);
+		wxMessageBox(NULL, "Dink only allows 100 sprites per screen. Please delete some and try again.", "Error too many sprites", NULL);
 		return false;
 	}
 

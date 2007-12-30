@@ -1,4 +1,9 @@
-#include "StdAfx.h"
+#include <wx/wxprec.h>
+
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
 
 #include "Undo.h"
 #include "Globals.h"
@@ -8,7 +13,7 @@
 #include "Engine.h"
 #include "SpriteSelector.h"
 #include "Sprite.h"
-#include "tile.h"
+#include "Tile.h"
 
 #include "MainFrm.h"
 
@@ -407,7 +412,7 @@ void Undo::undoAction()
 
 	if (undo_list.size() == 0 && overflowed_undo_stack == false)
 	{
-		mainWnd->GetActiveDocument()->SetModifiedFlag(FALSE);
+		mainWnd->GetActiveDocument()->SetModifiedFlag(/*FALSE*/0);
 	}
 
 	// change the vision to the vision that was used during the action
@@ -709,7 +714,7 @@ void Undo::redoAction()
 	// update the map position to the spot the action took place
 	current_map->updateMapPosition(action->x_coord, action->y_coord);
 
-	mainWnd->GetActiveDocument()->SetModifiedFlag(TRUE);
+	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
 }
 
 // adds an action to the undo buffer
@@ -738,5 +743,5 @@ void Undo::addUndo(UNDO_ACTION *undo_action)
 
 	int size = undo_list.size();
 	
-	mainWnd->GetActiveDocument()->SetModifiedFlag(TRUE);
+	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
 }
