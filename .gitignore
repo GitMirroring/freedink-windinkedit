@@ -1,1 +1,5 @@
 *~
+*.o
+MainFrame_Base.h
+OpenDmod_Base.h
+WinDinkedit

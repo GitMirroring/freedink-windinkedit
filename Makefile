@@ -3,7 +3,8 @@ CXXFLAGS := -Wall -O0 -g -c `sdl-config --cflags` `wx-config --cxxflags`
 LDLIBS := `sdl-config --libs` `wx-config --libs`
 
 all: WinDinkedit
-OBJS=WinDinkedit.o Globals.o OpenDmod_Base.o OpenDmod.o
+OBJS=WinDinkedit.o Globals.o OpenDmod_Base.o OpenDmod.o	\
+	MainFrame_Base.o
 
 # WinDinkedit: Colors.o Common.o DmodPropertiesDialog.o Engine.o		\
 # 	Fastfile.o \ GetFolderDlg.o Globals.o GraphicsManager.o		\
@@ -17,6 +18,8 @@ OBJS=WinDinkedit.o Globals.o OpenDmod_Base.o OpenDmod.o
 # 	WinDinkeditView.o
 
 WinDinkedit: $(OBJS)
+# Compile resources first
+WinDinkedit.cpp: OpenDmod_Base.cpp
 
 %.cpp: %.xrc
 	wxrc -c -e -o $@ -n Init$* $<
@@ -26,4 +29,4 @@ WinDinkedit: $(OBJS)
 	wxglade -g XRC -o $@ $<
 
 clean:
-	rm -f $(OBJS) WinDinkedit OpenDmod_Base.h
+	rm -f $(OBJS) WinDinkedit OpenDmod_Base.h MainFrame_Base.h

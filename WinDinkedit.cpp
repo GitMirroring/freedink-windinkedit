@@ -9,6 +9,7 @@
 // #include "NewDmodDialog.h"
 
 #include "OpenDmod.h"
+#include "MainFrame_Base.h"
 
 bool CWinDinkeditApp::OnInit()
 {
@@ -120,13 +121,18 @@ bool CWinDinkeditApp::OnInit()
 
 	
 	wxXmlResource::Get()->InitAllHandlers();
+	// Note: the following line takes several seconds to execute
 	InitOpenDmod_Base();
+	InitMainFrame_Base();
 //	CMainFrame* frame = new CMainFrame();
 //	wxFrame* frame = new wxFrame(NULL, -1, wxT("Hello World"), wxPoint(50,50), wxSize(450,340) );
 	OpenDmod* frame = new OpenDmod();
  	frame->Centre(wxBOTH);
  	frame->Show(true);
  	SetTopWindow(frame);
+
+	MainFrame_Base* frame2 = new MainFrame_Base();
+ 	frame2->Show(true);
 
 	wxString choices[3];
 	choices[0] = wxT("dink");
