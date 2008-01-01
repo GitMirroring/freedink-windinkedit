@@ -138,7 +138,7 @@ int Map::save_hard_dat(void)
 {
 	FILE *stream; 
   
-	char filename[MAX_PATH]; 
+	char filename[PATH_MAX]; 
 	sprintf(filename, "%s%s", dmod_path, "hard.dat"); 
  
 	if ((stream = fopen(filename, "wb")) == NULL) 
@@ -206,7 +206,7 @@ int Map::parse_hard_dat(void)
 
 	FILE *stream;
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", dmod_path, "hard.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
@@ -260,7 +260,7 @@ int Map::parse_dink_dat(void)
 	FILE *stream;
 	int screen_order[NUM_SCREENS];
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", dmod_path, "dink.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
@@ -310,7 +310,7 @@ int Map::parse_map_dat(int screen_order[NUM_SCREENS])
 	FILE *stream;
 	int i;
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", dmod_path, "map.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
@@ -396,8 +396,8 @@ int Map::parse_map_dat(int screen_order[NUM_SCREENS])
 
 int Map::save_dink_ini()
 {
-	char buffer[MAX_PATH];
-	char filename[MAX_PATH];
+	char buffer[PATH_MAX];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", dmod_path, "dink.ini");
 
 	// open the dink.ini file
@@ -513,7 +513,7 @@ int Map::save_dink_ini()
 
 int Map::parse_dink_ini()
 {
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", dmod_path, "dink.ini");
 
 	// open the dink.ini file
@@ -684,7 +684,7 @@ int Map::save_dink_dat()
 	unsigned char dummy_array[2240];
 	memset(dummy_array, 0, 2240);
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", dmod_path, "dink.dat");
 
 	if ((stream = fopen(filename, "wb")) == NULL)
@@ -752,7 +752,7 @@ int Map::save_map_dat()
 	unsigned char dummy_array[1024];
 	memset(dummy_array, 0, 1024);
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", dmod_path, "map.dat");
 
 	//DUMMY_SPRITE sprite_data[MAX_SPRITES];

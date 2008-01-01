@@ -107,8 +107,8 @@ class SpriteEditor;
 extern SDL_Surface*		lpddsprimary;	// dd primary surface
 extern SDL_Surface*		lpddsback;		// dd back surface
 extern SDL_Surface*		lpddshidden;    // dd hidden surface
-extern LPDIRECTDRAWCLIPPER		lpddclipper;	// dd clipper
-extern LPDIRECTDRAWCLIPPER		lpddclipperprimary;	// dd clipper
+/* extern LPDIRECTDRAWCLIPPER		lpddclipper;	// dd clipper */
+/* extern LPDIRECTDRAWCLIPPER		lpddclipperprimary;	// dd clipper */
 /* extern DDSURFACEDESC2			ddsdback;		// a direct draw surface description struct */
 /* extern DDSURFACEDESC2			ddsdhidden; */
 

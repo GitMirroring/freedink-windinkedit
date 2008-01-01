@@ -7,7 +7,7 @@
 // PROTOTYPES /////////////////////////////////////////////
 
 int setColors();
-unsigned int DDColorMatch(IDirectDrawSurface7 * pdds, COLORREF rgb);
+unsigned int DDColorMatch(SDL_Surface * pdds, COLORREF rgb);
 
 // COLORS
 

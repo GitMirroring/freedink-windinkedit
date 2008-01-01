@@ -105,6 +105,7 @@ sed -i -e 's,FALSE,/*FALSE*/0,g' *.cpp *.h
 sed -i -e 's/UINT/unsigned int/g' *.cpp *.h
 sed -i -e 's/UCHAR/unsigned char/g' *.cpp *.h
 sed -i -e 's/LPCTSTR/char*/g' *.cpp *.h
+sed -i -e 's/MAX_PATH/PATH_MAX/g' *.cpp *.h
 sed -i -e 's/int_PTR/int/g' *.cpp *.h
 sed -i -e 's/afx_msg //g' *.cpp *.h
 
@@ -148,3 +149,27 @@ Move OnAppAbout and OnNewDmod to CMainFrame.
 sed -i -e 's/#include "SDL.h"/#include "SDL.h"\n#include "rect.h"/' *.cpp *.h
 sed -i -e 's/RECT /struct rect /g' *.cpp *.h
 sed -i -e 's/LPDIRECTDRAWSURFACE7/SDL_Surface*/g' *.cpp *.h
+sed -i -e 's/IDirectDrawSurface7/SDL_Surface/g' *.cpp *.h
+
+
+
+# Attempt at resources conversion
+cd wxGTK-2.6.4/contrib/utils/convertrc/
+cat <<EOF > test.cpp
+#include <wx/wx.h>
+#include "rc2xml.h"
+
+int main(void)
+{
+  rc2xml trans;
+  trans.Convert(wxT("WinDinkedit.rc"), wxT("WinDinkedit.xml"));
+  return 0;
+}
+EOF
+gcc test.cpp rc2xml.cpp `wx-config --cflags --libs` -o rc2xml
+# replace '\\' by '/'
+./rc2xml
+=> segfault :[
+
+You still can have a look at the rc2xml.cpp source code (e.g. look for
+"DIALOG" and see what kind of XML keywords are used instead).

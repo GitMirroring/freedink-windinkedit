@@ -295,7 +295,7 @@ bool Sequence::loadFrame(int cur_frame)
 	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
 		return false;
 
-	char bmp_file[MAX_PATH];
+	char bmp_file[PATH_MAX];
 
 	if (graphic_location == GRAPHIC_NOT_FOUND)
 	{

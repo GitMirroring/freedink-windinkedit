@@ -31,7 +31,7 @@ Tile::~Tile()
 
 int Tile::loadSurface()
 {
-	char bmp_file[MAX_PATH];
+	char bmp_file[PATH_MAX];
 	
 	sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", current_map->dmod_path, file_location);
 	

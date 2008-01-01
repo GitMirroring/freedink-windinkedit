@@ -24,7 +24,7 @@ public:
 	bool moveLocation(GRAPHICQUE* location);
 	bool removeAllVideoMemGraphics();
 	bool removeGraphics(int amount);
-	IDirectDrawSurface7 *allocateSurface(DDSURFACEDESC2 *ddsd);
+	SDL_Surface *allocateSurface(int width, int height);
 	bool checkMemory();
 	bool getVideoMemory();
 	void empty();

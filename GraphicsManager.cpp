@@ -74,42 +74,14 @@ void GraphicsManager::empty()
 	tail->prev = head;
 }
 
-IDirectDrawSurface7* GraphicsManager::allocateSurface(DDSURFACEDESC2 *ddsd)
+SDL_Surface* GraphicsManager::allocateSurface(int width, int height)
 {
-	IDirectDrawSurface7 *surface = NULL;
-
-	if (videoCardOnlyMemory)
-	{
-		ddsd->ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY;
-
-		HRESULT hr;
-		// create the surface
-		
-		while (true)
-		{
-			if (FAILED(hr = lpdd7->CreateSurface(ddsd, &surface, NULL)))
-			{
-				if (hr == DDERR_OUTOFVIDEOMEMORY)
-				{
-					if (removeGraphics(500000))
-						continue;
-				}
-			}
-			break;
-		}
-	}
-	
-	if (surface == NULL)
-	{
-		ddsd->ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-
-		if (lpdd7->CreateSurface(ddsd, &surface, NULL) != DD_OK)
-			return NULL;
-	}
-
-	videoMemoryUsed += ddsd->dwWidth * ddsd->dwHeight * colorformat;
-
-	return surface;
+  SDL_Surface retval = SDL_CreateRGBSurface(SDL_SWSURFACE, 640, 480, 0,
+					    0, 0, 0, 0);
+  if (retval != NULL)
+    // Note: what about pitch / memory alignment?
+    videoMemoryUsed += width * height * colorformat;
+  return retval;
 }
 
 GRAPHICQUE* GraphicsManager::addGraphic(SDL_Surface** surface)

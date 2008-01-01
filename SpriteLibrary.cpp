@@ -217,7 +217,7 @@ void SpriteLibrary::storeList()
 {
 	FILE *stream;
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", current_map->dmod_path, "library.dat");
 
 	if ((stream = fopen(filename, "wb")) == NULL)
@@ -242,7 +242,7 @@ void SpriteLibrary::readList()
 {
 	FILE *stream;
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", current_map->dmod_path, "library.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)

@@ -1,8 +1,11 @@
-// WinDinkedit.h : main header file for the WINDINKEDIT application
-//
-
 #ifndef WINDINKEDIT_H
 #define WINDINKEDIT_H
+
+#include <wx/wxprec.h>
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+#include <wx/docview.h>
 
 #include "resource.h"       // main symbols
 
@@ -14,24 +17,12 @@
 class CWinDinkeditApp : public wxApp
 {
 public:
-	CWinDinkeditApp();
-
-// Overrides
-	public:
 	bool OnInit();
 	int OnExit();
 
-// Implementation
-	protected:
+protected:
 	wxDocManager* m_docManager;
-
-	DECLARE_EVENT_TABLE()
 };
-
-/////////////////////////////////////////////////////////////////////////////
-
-//{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
 
 DECLARE_APP(CWinDinkeditApp)
 #endif

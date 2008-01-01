@@ -130,7 +130,7 @@ int setColors()
 //       We do this by letting GDI SetPixel() do the color matching
 //       then we lock the memory and see what it got mapped to.
 //-----------------------------------------------------------------------------
-unsigned int DDColorMatch(IDirectDrawSurface7 * pdds, COLORREF rgb)
+unsigned int DDColorMatch(SDL_Surface * pdds, COLORREF rgb)
 {
     COLORREF                rgbT;
     HDC                     hdc;

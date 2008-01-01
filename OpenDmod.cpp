@@ -1,50 +1,19 @@
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-// OpenDmod.cpp : implementation file
-//
-
-
 #include "WinDinkedit.h"
 #include "OpenDmod.h"
-#include "Common.h"
+//#include "Common.h"
 #include "Globals.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
+#include "wx/xrc/xmlres.h"
 
-/////////////////////////////////////////////////////////////////////////////
-// OpenDmod dialog
-
-
-OpenDmod::OpenDmod(wxWindow* pParent /*=NULL*/)
-	: wxDialog(OpenDmod::IDD, NULL)
+OpenDmod::OpenDmod()
 {
-	//{{AFX_DATA_INIT(OpenDmod)
-	//}}AFX_DATA_INIT
+  //createDmodList(main_dink_path.GetData(), &m_dmod_list);
 }
 
-
-void OpenDmod::DoDataExchange(wxValidator* pDX)
-{
-	wxDialog::DoDataExchange(pDX);
-	//{{AFX_DATA_MAP(OpenDmod)
-	DDX_Control(pDX, IDC_DMOD_LIST, m_dmod_list);
-	//}}AFX_DATA_MAP
-
-	createDmodList(main_dink_path.GetData(), &m_dmod_list);
-}
-
-
-BEGIN_EVENT_TABLE(OpenDmod, wxDialog)
-	//{{AFX_MSG_MAP(OpenDmod)
-	ON_LBN_DBLCLK(IDC_DMOD_LIST, OnDblclkDmodList)
-	//}}AFX_MSG_MAP
+BEGIN_EVENT_TABLE(OpenDmod, OpenDmod_Base)
+  EVT_BUTTON(XRCID("wxID_OK"), OpenDmod::OnOK)
+  EVT_BUTTON(XRCID("wxID_CANCEL"), OpenDmod::OnCancel)
+  EVT_LISTBOX_DCLICK(XRCID("m_dmod_list"), OpenDmod::OnDblclkDmodList)
 END_EVENT_TABLE()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -56,28 +25,32 @@ void OpenDmod::setDmodNamePtr(char *buffer)
 }
 
 // open the dmod
-void OpenDmod::OnOK()
+void OpenDmod::OnOK(wxCommandEvent &event)
 {
-	int index;
-	
 	// return if an invalid dmod name is selected
-	if ((index = m_dmod_list.GetCurSel()) == CB_ERR)
+	if (m_dmod_list->GetSelection() == wxNOT_FOUND)
 	{
-		wxMessageBox("Please select a dmod from the list", "Error", wxOK);
+	  wxMessageBox(_("Please select a dmod from the list"), _("Error"), wxOK);
 		return;
 	}
 
 	wxString dmod_name_entered;
-	m_dmod_list.GetText(index, dmod_name_entered);
+	dmod_name_entered = m_dmod_list->GetStringSelection();
 	
-	strcpy(dmod_selected, dmod_name_entered);
+	strcpy(dmod_selected, dmod_name_entered.fn_str());
 
-	// TODO: Add extra validation here
-	wxDialog::OnOK();
+//	wxDialog::OnOK();
+}
+
+/**
+ * Clicked the cancel button
+ */
+void OpenDmod::OnCancel(wxCommandEvent &event)
+{
 }
 
 // open the dmod
-void OpenDmod::OnDblclkDmodList() 
+void OpenDmod::OnDblclkDmodList(wxCommandEvent &event) 
 {
-	OnOK();
+	OnOK(event);
 }

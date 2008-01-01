@@ -11,23 +11,23 @@
 #include "rect.h"
 
 #include "Globals.h"
-#include "Map.h"
-#include "Engine.h"
+// #include "Map.h"
+// #include "Engine.h"
 
-#include "Colors.h"
+// #include "Colors.h"
 
 // GLOBALS ////////////////////////////////////////////////
 
-LPDIRECTDRAW7			lpdd7			= NULL;		// dd7 object
+// LPDIRECTDRAW7			lpdd7			= NULL;		// dd7 object
 SDL_Surface*	lpddsprimary	= NULL;		// dd primary surface
 SDL_Surface*	lpddsback		= NULL;		// dd back surface
 SDL_Surface*	lpddshidden		= NULL;     // dd hidden surface
-LPDIRECTDRAWCLIPPER		lpddclipper		= NULL;		// dd clipper
-LPDIRECTDRAWCLIPPER		lpddclipperprimary = NULL;	// dd clipper
-DDSURFACEDESC2			ddsdback;		// a direct draw surface description struct
-DDSURFACEDESC2			ddsdhidden;		// a direct draw surface description struct
+// LPDIRECTDRAWCLIPPER		lpddclipper		= NULL;		// dd clipper
+// LPDIRECTDRAWCLIPPER		lpddclipperprimary = NULL;	// dd clipper
+// DDSURFACEDESC2			ddsdback;		// a direct draw surface description struct
+// DDSURFACEDESC2			ddsdhidden;		// a direct draw surface description struct
 
-DDBLTFX hardFill;
+// DDBLTFX hardFill;
 
 struct rect mapRect;	// stores the location of the drawing window
 
@@ -37,7 +37,8 @@ Tile* tileBmp[MAX_TILE_BMPS];
 
 SpriteEditor* spriteeditor;
 
-GraphicsManager graphics_manager;
+// TODO:
+//GraphicsManager graphics_manager;
 
 unsigned char vision_used[VISIONS_TRACKED];
 unsigned char new_vision_used[VISIONS_TRACKED];
@@ -54,7 +55,8 @@ bool hover_sprite_hardness = false;
 bool help_text = true;
 bool update_minimap = false;
 
-int help_text_color = RGB(255,255,0);
+// TODO:
+//int help_text_color = RGB(255,255,0);
 
 int screen_gap = 1;
 int max_undo_level = 50;

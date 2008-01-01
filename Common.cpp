@@ -42,10 +42,10 @@ bool readWDEIni()
 {
 	char default_string[256];
 	char return_string[256];
-	char file_path[MAX_PATH];
-	char windows_path[MAX_PATH];
+	char file_path[PATH_MAX];
+	char windows_path[PATH_MAX];
 
-	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
+	if (GetWindowsDirectory(windows_path, PATH_MAX) == NULL)
 		return false;
 
 	sprintf(file_path, "%s\\prefs.ini", windows_path);
@@ -139,10 +139,10 @@ bool readWDEIni()
 bool writeWDEIni()
 {
 	char default_string[256];
-	char file_path[MAX_PATH];
-	char windows_path[MAX_PATH];
+	char file_path[PATH_MAX];
+	char windows_path[PATH_MAX];
 
-	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
+	if (GetWindowsDirectory(windows_path, PATH_MAX) == NULL)
 		return false;
 
 	sprintf(file_path, "%s\\prefs.ini", windows_path);
@@ -215,11 +215,11 @@ bool writeWDEIni()
 
 bool writeDinkIni(char *path)
 {
-	char windows_path[MAX_PATH];
-	char dink_ini_path[MAX_PATH];
+	char windows_path[PATH_MAX];
+	char dink_ini_path[PATH_MAX];
 	
 	// first find the location of the windows directory
-	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
+	if (GetWindowsDirectory(windows_path, PATH_MAX) == NULL)
 		return false;
 
 	sprintf(dink_ini_path, "%s\\dinksmallwood.ini", windows_path);
@@ -242,12 +242,12 @@ bool writeDinkIni(char *path)
 // gets the path of the main dink directory
 bool readDinkIni(char* path)
 {
-	char windows_path[MAX_PATH];
-	char dink_ini_path[MAX_PATH];
-	char dink_pathname[MAX_PATH];
+	char windows_path[PATH_MAX];
+	char dink_ini_path[PATH_MAX];
+	char dink_pathname[PATH_MAX];
 	
 	// first find the location of the windows directory
-	if (GetWindowsDirectory(windows_path, MAX_PATH) == NULL)
+	if (GetWindowsDirectory(windows_path, PATH_MAX) == NULL)
 		return false;
 
 	sprintf(dink_ini_path, "%s\\dinksmallwood.ini", windows_path);
@@ -259,13 +259,13 @@ bool readDinkIni(char* path)
 		return false;
 
 	// get the first line
-	dink_ini.getline(dink_pathname, MAX_PATH);
+	dink_ini.getline(dink_pathname, PATH_MAX);
 
 	if (dink_pathname[0] == 0)
 		return false;
 
 	// now get the second line
-	dink_ini.getline(dink_pathname, MAX_PATH);
+	dink_ini.getline(dink_pathname, PATH_MAX);
 
 	if (dink_pathname[0] == 0)
 		return false;
@@ -336,7 +336,7 @@ bool writeDmodDiz(char* path, char* dmod_title, char* copyright1, char* copyrigh
 }
 
 
-void CopyAllFiles(char path_in[MAX_PATH], char path_out[MAX_PATH], char sub_path[MAX_PATH])
+void CopyAllFiles(char path_in[PATH_MAX], char path_out[PATH_MAX], char sub_path[PATH_MAX])
 {
 	if (path_in[strlen(path_in) -1] != '\\')
 		strcat(path_in, "\\");
@@ -399,9 +399,9 @@ void CopyAllFiles(char path_in[MAX_PATH], char path_out[MAX_PATH], char sub_path
 bool createDmod(char* dmod_dir_name, char* dmod_title, char* copyright1, char* copyright2, char* description)
 {
 	//varibles needed
-	char dmod_path[MAX_PATH];
+	char dmod_path[PATH_MAX];
 	char buffer[250];
-	char path[MAX_PATH];
+	char path[PATH_MAX];
 
 	//used for opening files.
 	FILE *stream;
@@ -879,7 +879,7 @@ void drawLine(int x1, int y1, int x2, int y2, int color)
 	lpddsback->Unlock(NULL);
 }
 
-void ScreenText(char output[MAX_PATH], int y_offset)
+void ScreenText(char output[PATH_MAX], int y_offset)
 {
 	if (help_text)
 	{

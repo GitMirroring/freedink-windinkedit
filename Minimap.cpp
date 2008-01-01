@@ -73,7 +73,7 @@ int Minimap::loadSquare(char *filename, int square_num)
 		return false;
 
 	// load the map squares
-	char bmp_file[MAX_PATH];
+	char bmp_file[PATH_MAX];
 
 	int dummy = 0;
 	

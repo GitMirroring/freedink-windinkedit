@@ -14,6 +14,7 @@
 #include "WinDinkeditView.h"
 #include "Engine.h"
 #include "Interface.h"
+#include "OpenDmod.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -31,6 +32,21 @@ CMainFrame* mainWnd;
 // CMainFrame
 
 IMPLEMENT_DYNAMIC_CLASS(CMainFrame, wxFrame)
+
+
+// enum
+//   {
+//     ID_NEW_DMOD = wxID_HIGHEST+1
+//   };
+BEGIN_EVENT_TABLE(CMainFrame, wxFrame)
+	//{{AFX_MSG_MAP(CWinDinkeditApp)
+	EVT_MENU(wxID_ABOUT, CMainFrame::OnAppAbout)
+	EVT_MENU(ID_NEW_DMOD, CMainFrame::OnNewDmod)
+	//}}AFX_MSG_MAP
+	// Standard file based document commands
+	EVT_MENU(ID_FILE_NEW, CMainFrame::OnFileNew)
+	EVT_MENU(ID_FILE_OPEN, CMainFrame::OnFileOpen)
+END_EVENT_TABLE()
 
 BEGIN_EVENT_TABLE(CMainFrame, wxFrame)
 	//{{AFX_MSG_MAP(CMainFrame)
@@ -69,8 +85,20 @@ static unsigned int indicators[] =
 
 CMainFrame::CMainFrame()
 {
-	// TODO: add member initialization code here
 	mainWnd = this;
+	wxMenu *menuFile = new wxMenu;
+	
+	menuFile->Append(wxID_ABOUT, "&About...");
+	menuFile->AppendSeparator();
+	menuFile->Append(wxID_QUIT, "E&xit");
+	
+	wxMenuBar *menuBar = new wxMenuBar;
+	menuBar->Append( menuFile, "&File" );
+	
+	SetMenuBar(menuBar);	
+
+	CreateStatusBar(); // TODO: => CProgStatusBar
+	SetStatusText(_("Welcome to WinDinkedit!"));
 //	Game_Init();	// load up directdraw
 }
 
@@ -79,12 +107,10 @@ CMainFrame::~CMainFrame()
 //	Game_Shutdown();
 }
 
-int CMainFrame::setStatusText(char *text)
+void CMainFrame::SetStatusText(const wxString&text, int number = 0)
 {
 	m_wndStatusBar.OnProgress(0);
-	m_wndStatusBar.SetPaneText(0, text);
-
-	return true;
+	m_wndStatusBar.SetPaneText(text, number);
 }
 
 int CMainFrame::updateMousePos(int screen, int x, int y)
@@ -395,7 +421,8 @@ void CMainFrame::OnFileSave()
 
 void CMainFrame::OnFilePlaygame()
 {
-	int result = wxMessageBox("Warning, this will save you d-mod, and run dink, continue?", "WARNING: Save Confirmation", wxYES_NO);
+  int result = wxMessageBox(_("Warning, this will save you d-mod, and run dink, continue?"),
+														_("WARNING: Save Confirmation"), wxYES_NO);
 
 	if (result == wxNO)
 		return;
@@ -430,8 +457,14 @@ void CMainFrame::OnUpdateFilePlaygame(CCmdUI *pCmdUI)
 // create the about box
 void CMainFrame::OnAppAbout()
 {
-	CAboutDlg aboutDlg;
-	aboutDlg.DoModal();
+  wxString msg;
+  msg.Printf(_("WinDinkedit Version 1.4 Beta 1") wxT("\n")
+						 wxT("\n")
+						 _("Copyright (C) 2002, 2003 Gary Hertel (Nexis)") wxT("\n")
+						 _("Copyright (C) 2003 Michael S. Braecklein Jr. (WC)") wxT("\n")
+						 _("Copyright (C) 2007 Sylvain Beucler (Beuc)") wxT("\n"));
+
+  wxMessageBox(msg, _("About WinDinkedit"), wxOK | wxICON_INFORMATION, this);
 }
 
 void CMainFrame::OnNewDmod() 
@@ -449,4 +482,37 @@ void CMainFrame::OnNewDmod()
 	{
 		OpenDocumentFile(dmod_name);
 	}
+}
+
+void CMainFrame::OnFileOpen()
+{
+	char dmod_name[256];
+
+	// create the open dmod dialog box
+	OpenDmod newdlg(NULL);
+
+	// give the dialog a pointer to the dmod_name buffer
+	newdlg.setDmodNamePtr(dmod_name);
+
+	int retcode = newdlg.DoModal();
+
+	if (retcode == wxOK)
+	{
+		OpenDocumentFile(dmod_name);
+	}
+}
+
+wxDocument* CMainFrame::OpenDocumentFile(char* file_name) 
+{
+	char buffer[PATH_MAX];
+	strcpy(buffer, file_name);
+	
+	Dmod_Name = getDmodName(buffer);
+
+	return wxApp::OpenDocumentFile(Dmod_Name.GetData());
+}
+
+void CMainFrame::OnQuit(wxCommandEvent& WXUNUSED(event))
+{
+	Close(true);
 }

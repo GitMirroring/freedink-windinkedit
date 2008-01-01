@@ -69,7 +69,7 @@ public:
 	int set_frame_frame_seq[MAX_FRAMES];
 	int set_frame_frame_frame[MAX_FRAMES];
 	
-	char graphics_path[MAX_PATH];
+	char graphics_path[PATH_MAX];
 
 	// stuff that can be different for every frame
 	short frame_delay;

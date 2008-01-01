@@ -51,7 +51,7 @@ int ImportMap::loadMap(wxString pathname)
 {
 	FILE *stream;
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", pathname, "dink.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
@@ -125,7 +125,7 @@ int ImportMap::importScreen(wxString pathname, int src_screen, int dest_screen)
 {
 	FILE *stream;
 
-	char filename[MAX_PATH];
+	char filename[PATH_MAX];
 	sprintf(filename, "%s%s", pathname, "map.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)

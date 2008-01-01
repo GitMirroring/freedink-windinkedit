@@ -607,19 +607,19 @@ int HardTileSelector::loadSurface(int hard_tile_num)
 	if (hardTileSurface[hard_tile_num])
 		return true;
 
-	DDSURFACEDESC2 ddsd; // create the surface description
+// 	DDSURFACEDESC2 ddsd; // create the surface description
 
-	// set to access caps, width, and height
-	memset(&ddsd,0,sizeof(ddsd));
-	ddsd.dwSize  = sizeof(ddsd);
-	ddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+// 	// set to access caps, width, and height
+// 	memset(&ddsd,0,sizeof(ddsd));
+// 	ddsd.dwSize  = sizeof(ddsd);
+// 	ddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
 
-	// set dimensions of the new bitmap surface
-	ddsd.dwWidth  = TILEWIDTH;		// width in pixels, not memory size
-	ddsd.dwHeight = TILEHEIGHT;
+// 	// set dimensions of the new bitmap surface
+// 	ddsd.dwWidth  = TILEWIDTH;		// width in pixels, not memory size
+// 	ddsd.dwHeight = TILEHEIGHT;
 
 	// create the surface
-	hardTileSurface[hard_tile_num] = graphics_manager.allocateSurface(&ddsd);
+	hardTileSurface[hard_tile_num] = graphics_manager.allocateSurface(TILEWIDTH, TILEHEIGHT);
 
 	graphic_que_location[hard_tile_num] = graphics_manager.addGraphic(&hardTileSurface[hard_tile_num]);
 
