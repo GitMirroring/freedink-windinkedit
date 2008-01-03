@@ -261,7 +261,7 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 
 	// sort background sprites first
 	// lowest depth ques first
-	for (i = 1; i < background_sprite_que_length; i++)
+	for (int i = 1; i < background_sprite_que_length; i++)
 	{
 		temp = background_sprite_list[i];
 		for (in = i; in > 0 && background_sprite_list[in-1].depth > temp.depth; in--)
@@ -276,7 +276,7 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 		background_sprite_list[background_sprite_que_length] = sprite_list[0];
 
 		// lowest depth ques first
-		for (i = 1; i < sprite_que_length; i++)
+		for (int i = 1; i < sprite_que_length; i++)
 		{
 			temp = sprite_list[i];
 			for (in = i + background_sprite_que_length; in > background_sprite_que_length && background_sprite_list[in-1].depth > temp.depth; in--)
@@ -295,7 +295,7 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 	int sprite_num;
 
 	// now print out the sprites
-	for (i = 0; i < sprite_que_length; i++)
+	for (int i = 0; i < sprite_que_length; i++)
 	{
 		temp_sprite = background_sprite_list[i].sprite;
 		sprite_num = background_sprite_list[i].sprite_num;
@@ -369,7 +369,8 @@ int Screen::addSprite(int sprite_num, Sprite *new_sprite)
 
 	if (available_slot == MAX_SPRITES-1)
 	{
-		wxMessageBox(NULL, "Dink only allows 100 sprites per screen. Please delete some and try again.", "Error too many sprites", NULL);
+	  ::wxMessageBox(wxT("Dink only allows 100 sprites per screen. Please delete some and try again."),
+								 wxT("Error too many sprites"));
 		return false;
 	}
 

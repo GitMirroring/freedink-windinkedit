@@ -7,6 +7,7 @@
 
 #include "SDL.h"
 #include "rect.h"
+#include "SDL_port.h"
 
 #include "Globals.h"
 #include "Map.h"
@@ -14,7 +15,7 @@
 #include "Sequence.h"
 #include "MainFrm.h"
 #include "GraphicsManager.h"
-#include "LeftView.h"
+//#include "LeftView.h"
 #include "Engine.h"
 #include "Minimap.h"
 #include "Colors.h"
@@ -31,7 +32,7 @@ Map::Map(wxString dmod_path)
 {
 	undo_buffer = new Undo();
 	
-	dmod_path += "\\";
+	dmod_path.Append(wxT("/"));
 	this->dmod_path = dmod_path;
 
 	need_resizing = true;
@@ -56,10 +57,7 @@ Map::Map(wxString dmod_path)
 	window.left = 0;
 	window.top = 0;
 
-	// fill in the stuct for drawing the blank screens
-	memset(&blankscreen, 0, sizeof(DDBLTFX));
-	blankscreen.dwSize = sizeof(DDBLTFX);
-	blankscreen.dwFillColor = color_blank_screen_fill;
+//	blankscreen.dwFillColor = color_blank_screen_fill;
 
 	//zero out the sequence memory
 	memset(sequence, 0, MAX_SEQUENCES * sizeof(Sequence*));
@@ -74,7 +72,7 @@ void Map::finishLoading()
 	minimap = new Minimap();
 	sprite_library.readList();
 	sprite_selector.createList();
-	mainWnd->GetLeftPane()->PopulateTree();
+//	mainWnd->GetLeftPane()->PopulateTree();
 	Game_Main();
 }
 
@@ -367,7 +365,7 @@ void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 	mouseSprite->y += y_offset;
 
 	// center the mouse on the sprite
-	SetCursorPos(mouseSprite->x + mapRect.left, mouseSprite->y + mapRect.top);
+//	SetCursorPos(mouseSprite->x + mapRect.left, mouseSprite->y + mapRect.top);
 }
 
 // stores sprite in mousesprite
@@ -527,7 +525,7 @@ int Map::drawScreens()
 			else
 			{
 				// draw a blank screen on the main screen
-				lpddsback->Blt(&minimap_src_rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &blankscreen);
+			  fill_rect(lpddsback, &minimap_src_rect, color_blank_screen_fill);
 
 				// draw a blan screen on the minimap
 		//		minimap->image->Blt(&minimap_dest_rect, lpddsback, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &blankscreen);
@@ -591,7 +589,7 @@ int Map::drawScreens()
 		// update the left panel
 		memcpy(vision_used, new_vision_used, VISIONS_TRACKED);
 	
-		mainWnd->GetLeftPane()->UpdateVisionTree();
+//		mainWnd->GetLeftPane()->UpdateVisionTree();
 	}
 	
 	return true;
@@ -792,12 +790,7 @@ void Map::drawScreen(int cur_screen)
 	dst_rect.bottom = row_num * SQUARE_HEIGHT;
 
 	//set to fill color of black
-	DDBLTFX	grid_color;
-	memset(&grid_color, 0, sizeof(DDBLTFX));
-	grid_color.dwFillColor = 0;
-
-	//fill buffer with black
-	lpddshidden->Blt(&src_rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &grid_color);
+	fill_rect(lpddshidden, &src_rect, color_blank_screen_fill);
 
 	//if the screen is acctually there, draw tiles and sprite
 	if (current_map->screen[cur_screen] != NULL)
@@ -809,5 +802,5 @@ void Map::drawScreen(int cur_screen)
 	miniupdated[cur_screen] = true;
 
 	//blit the buffer to the minimap
-	minimap->image->Blt(&dst_rect, lpddshidden, &src_rect, DDBLT_WAIT, NULL);
+	Blt(minimap->image, &dst_rect, lpddshidden, &src_rect);
 }

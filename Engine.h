@@ -1,8 +1,6 @@
 #ifndef _ENGINE_H_
 #define _ENGINE_H_
 
-#include "WinDinkeditView.h"
-
 #include "SDL.h"
 #include "rect.h"
 
@@ -13,7 +11,6 @@ void Game_Shutdown();
 int Game_Main();
 
 int resize_map_window(int new_width, int new_height);
-LPDIRECTDRAWCLIPPER DD_Attach_Clipper(SDL_Surface* lpdds, struct rect clip_list);
 
 // vars
 

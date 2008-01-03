@@ -7,7 +7,7 @@
 
 
 
-#include "WinDinkeditView.h"
+//#include "WinDinkeditView.h"
 #include "MainFrm.h"
 
 #include "SDL.h"
@@ -18,6 +18,7 @@
 #include "Sequence.h"
 #include "Minimap.h"
 #include "Screen.h"
+#include "GraphicsManager.h"
 
 #include "Map.h"
 #include "SpriteSelector.h"
@@ -41,7 +42,7 @@
 
 // GLOBALS ////////////////////////////////////////////////
 
-DDBLTFX			screen_grid_fill;	// used to fill backbuffer
+//DDBLTFX			screen_grid_fill;	// used to fill backbuffer
 
 bool draw_box = false;
 
@@ -56,160 +57,20 @@ int Game_Init()
 	// read the WDE ini file
 	readWDEIni();
 	
-	if (FAILED(DirectDrawCreateEx(NULL, (VOID**)&lpdd7, IID_IDirectDraw7, NULL)))
-		return /*FALSE*/0;
-
-	// set cooperation to normal since this will be a windowed app
-	if (FAILED(lpdd7->SetCooperativeLevel(AfxGetMainWnd()->GetSafeHwnd(), DDSCL_NORMAL)))
-		return /*FALSE*/0;
-
-	// clear ddsd and set size
-	DDSURFACEDESC2 ddsd;
-	memset(&ddsd,0,sizeof(ddsd));
-	ddsd.dwSize = sizeof(ddsd);
-	ddsd.dwFlags = DDSD_CAPS;
-	ddsd.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
-
-	// create the primary surface
-	if (FAILED(lpdd7->CreateSurface(&ddsd, &lpddsprimary, NULL)))
-		return /*FALSE*/0;
-
 	setColors();
 
-	// fill in ddbltfx structure which is used to turn screen black before drawing
-	memset(&screen_grid_fill,0,sizeof(DDBLTFX));
-	screen_grid_fill.dwSize = sizeof(DDBLTFX);
-
-
-	memset(&hardFill,0,sizeof(DDBLTFX));
-	hardFill.dwSize = sizeof(DDBLTFX);
-
-	// Attach a clipper to the primary surface
-    if (lpdd7->CreateClipper(0, &lpddclipperprimary, NULL) != DD_OK)
-        return /*FALSE*/0;
-
-    if (lpddclipperprimary->SetHWnd(0, AfxGetMainWnd()->GetSafeHwnd()) != DD_OK)
-        return /*FALSE*/0;
-
-    if (lpddsprimary->SetClipper(lpddclipperprimary) != DD_OK)
-        return /*FALSE*/0;
-
-	
-	memset(&ddsdhidden,0,sizeof(ddsdhidden));	// clear out the structure first
-	ddsdhidden.dwSize  = sizeof(ddsdhidden);
-	ddsdhidden.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-
-	// set dimensions of the new bitmap surface
-	ddsdhidden.dwWidth  = 640;		// width in pixels, not memory size
-	ddsdhidden.dwHeight = 480;
-	ddsdhidden.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY;
-
-	HRESULT hr;
-
-	if (FAILED(hr = lpdd7->CreateSurface(&ddsdhidden, &lpddshidden, NULL)))
-	{
-		if (hr == DDERR_OUTOFVIDEOMEMORY)
-		{
-			if (graphics_manager.videoCardOnlyMemory)
-			{
-				while (/*TRUE*/1)
-				{
-					// delete graphics in increments of 500k until there is enough
-					// video memory for the backbuffer
-					if (graphics_manager.removeGraphics(500000) == /*TRUE*/1)
-					{
-						if ((hr = lpdd7->CreateSurface(&ddsdhidden, &lpddshidden, NULL)) == DD_OK)
-						{
-							break;
-						}
-					}
-					else
-					{
-						graphics_manager.videoCardOnlyMemory = /*FALSE*/0;
-						ddsdhidden.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-						break;
-					}
-				}
-			}
-			else
-			{
-				// first try unloading all graphics that are in video memory except
-				// for the minimap
-				graphics_manager.removeAllVideoMemGraphics();
-				if (FAILED(hr = lpdd7->CreateSurface(&ddsdhidden, &lpddshidden, NULL)))
-				{
-					// still need more video memory, unload the minimap
-					delete current_map->minimap;
-					if (FAILED(hr = lpdd7->CreateSurface(&ddsdhidden, &lpddshidden, NULL)))
-					{
-						
-					}
-					// reload the minimap, loses all information though
-					current_map->minimap = new Minimap();
-				}
-			}
-		}
-	}
-
-	if (lpddshidden == NULL)
-	{
-		ddsdhidden.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-
-		if (FAILED(hr = lpdd7->CreateSurface(&ddsdhidden, &lpddshidden, NULL)))
-			return false;
-	}
+	// TODO: clean-up memory in case we're loading another D-Mod
 
 	spriteeditor = new SpriteEditor();
 
-	screen_grid_fill.dwFillColor = color_map_screen_grid;
-
-	graphics_manager.getVideoMemory();
-
 	initializeInput();
 
-	if (auto_save_time)
-		SetTimer(mainWnd->GetSafeHwnd(), TIMER_AUTO_SAVE, auto_save_time * 60000, NULL);
+//	if (auto_save_time)
+//		SetTimer(mainWnd->GetSafeHwnd(), TIMER_AUTO_SAVE, auto_save_time * 60000, NULL);
 
 	return /*TRUE*/1;
 }
 
-
-int RestoreSurfaces()
-{
-	memset(current_map->miniupdated,0,sizeof(current_map->miniupdated));
-
-	for (int i = 0; i < MAX_SEQUENCES; i++)
-	{
-		for (int y = 0; y < MAX_FRAMES; y++)
-		{
-			if (current_map->sequence[i])
-			{
-				if (current_map->sequence[i]->frame_image[y])
-				{
-					current_map->sequence[i]->frame_image[y]->Release();
-					current_map->sequence[i]->loadFrame(y);
-				}
-			}
-		}
-	}
-
-
-  if(lpddsprimary)
-		if(lpddsprimary->IsLost())
-			lpddsprimary->Restore();
-
-	if(lpddsback)
-		if(lpddsback->IsLost())
-			lpddsback->Restore();
-
-	if (lpddshidden)
-		if (lpddshidden->IsLost())
-			lpddshidden->Restore();
-
-	current_map->minimap->restoreSurfaces();
-
-	return /*TRUE*/1;
-}
 
 // resizes backbuffer whenever window size is changed
 int resize_map_window(int new_width, int new_height)
@@ -218,89 +79,14 @@ int resize_map_window(int new_width, int new_height)
 
 	// first delete the secondary surface and clipper
 	if (lpddsback != NULL)
-	{
-		lpddsback->Release();
-		lpddsback = NULL;
-	}
-	if (lpddclipper != NULL)
-	{
-		lpddclipper->Release();
-		lpddclipper = NULL;
-	}
-
-	// now create the secondary surface and clipper again
-
-	// Now we have to create an alternative surface for the flipping chain
-	memset(&ddsdback,0,sizeof(ddsdback));	// clear out the structure first
-	ddsdback.dwSize  = sizeof(ddsdback);
-	ddsdback.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
-
-	// set dimensions of the new bitmap surface
-	ddsdback.dwWidth  = new_width;		// width in pixels, not memory size
-	ddsdback.dwHeight = new_height;
-	ddsdback.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY;
-
-	HRESULT hr;
-
-	if (FAILED(hr = lpdd7->CreateSurface(&ddsdback, &lpddsback, NULL)))
-	{
-		if (hr == DDERR_OUTOFVIDEOMEMORY)
 		{
-			if (graphics_manager.videoCardOnlyMemory)
-			{
-				while (/*TRUE*/1)
-				{
-					// delete graphics in increments of 500k until there is enough
-					// video memory for the backbuffer
-					if (graphics_manager.removeGraphics(500000) == /*TRUE*/1)
-					{
-						if ((hr = lpdd7->CreateSurface(&ddsdback, &lpddsback, NULL)) == DD_OK)
-						{
-							break;
-						}
-					}
-					else
-					{
-						graphics_manager.videoCardOnlyMemory = /*FALSE*/0;DDSCAPS_SYSTEMMEMORY;
-						break;
-					}
-				}
-			}
-			else
-			{
-				// first try unloading all graphics that are in video memory except
-				// for the minimap
-				graphics_manager.removeAllVideoMemGraphics();
-				if (FAILED(hr = lpdd7->CreateSurface(&ddsdback, &lpddsback, NULL)))
-				{
-					// still need more video memory, unload the minimap
-					delete current_map->minimap;
-					if (FAILED(hr = lpdd7->CreateSurface(&ddsdback, &lpddsback, NULL)))
-					{
-						
-					}
-					// reload the minimap, loses all information though
-					current_map->minimap = new Minimap();
-				}
-			}
+			SDL_FreeSurface(lpddsback);
+			lpddsback = NULL;
 		}
-	}
+	// set dimensions of the new bitmap surface
+	lpddsprimary = SDL_SetVideoMode(new_width, new_height, 0, SDL_SWSURFACE);
+	// TODO: deal with OOM
 
-	//
-	if (lpddsback == NULL)
-	{
-		// set surface to offscreen plain
-		ddsdback.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-
-		// create the surface
-		if (FAILED(hr = lpdd7->CreateSurface(&ddsdback, &lpddsback, NULL)))
-			return /*FALSE*/0;
-	}
-
-	// set clipping rectangle to screen extents so objects dont
-	// mess up at edges
-	struct rect screen_rect = {0, 0, new_width, new_height};
-//	lpddclipper = DD_Attach_Clipper(lpddsback, screen_rect);
 
 	// reset the map position, only right and bottom side change
 	current_map->window_width = new_width;
@@ -319,50 +105,22 @@ void Game_Shutdown()
 {
 	graphics_manager.empty();
 
-	// release the clipper
-	if (lpddclipper != NULL)
-	{
-		lpddclipper->Release();
-		lpddclipper = NULL;
-	}
-
 	// release the secondary surface
 	if (lpddsback != NULL)
 	{
-		lpddsback->Release();
+		SDL_FreeSurface(lpddsback);
 		lpddsback = NULL;
-	}
-
-	// release the primary surface clipper
-	if (lpddclipperprimary != NULL)
-	{
-		lpddclipperprimary->Release();
-		lpddclipperprimary = NULL;
-	}
-
-	// release the primary surface
-	if (lpddsprimary != NULL)
-	{
-		lpddsprimary->Release();
-		lpddsprimary = NULL;
 	}
 
 	// release the hidden surface
 	if (lpddshidden != NULL)
 	{
-		lpddshidden->Release();
+		SDL_FreeSurface(lpddshidden);
 		lpddshidden = NULL;
 	}
 
-	// release the directdraw object
-	if (lpdd7 != NULL)
-	{
-		lpdd7->Release();
-		lpdd7 = NULL;
-	}
-
 	// write the WDE ini file
-	writeWDEIni();
+//	writeWDEIni();
 }
 
 ///////////////////////////////////////////////////////////
@@ -397,7 +155,7 @@ int Game_Main(void)
 	if (current_map->render_state == SHOW_SCREEN)
 	{
 		// fills the back buffer with black
-		lpddsback->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &screen_grid_fill);
+		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
 		
 		// draw the screen(s)
 		current_map->drawScreens();
@@ -406,8 +164,9 @@ int Game_Main(void)
 		{
 			if (draw_box)
 			{
-				struct rect dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
-				(dest, color_mouse_box, 1);
+				// ???
+				//struct rect dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+				//(dest, color_mouse_box, 1);
 			}
 			else
 			{
@@ -461,7 +220,7 @@ int Game_Main(void)
 	else if (current_map->render_state == SHOW_SPRITE_SELECTOR)
 	{
 		// fills the back buffer with black
-		lpddsback->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &screen_grid_fill);
+		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
 		current_map->sprite_selector.render();
 		current_map->sprite_selector.drawGrid(mouse_x_position, mouse_y_position);
 	}
@@ -469,7 +228,7 @@ int Game_Main(void)
 	else if (current_map->render_state == SHOW_TILE_SELECTOR)
 	{
 		// fills the back buffer with black
-		lpddsback->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &screen_grid_fill);
+		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
 		current_map->tile_selector.render();
 
 		if (draw_box)
@@ -486,7 +245,7 @@ int Game_Main(void)
 	else if (current_map->render_state == SHOW_HARD_TILE_SELECTOR)
 	{
 		// fills the back buffer with black
-		lpddsback->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &screen_grid_fill);
+		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
 		current_map->hard_tile_selector.render();
 		current_map->hard_tile_selector.drawGrid(mouse_x_position, mouse_y_position);
 	}
@@ -497,7 +256,7 @@ int Game_Main(void)
 	else if (current_map->render_state == SHOW_TILE_HARDNESS_EDITOR)
 	{
 		// fills the back buffer with black
-		lpddsback->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &screen_grid_fill);
+		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
 		current_map->hard_tile_selector.displayEditor(mouse_x_position, mouse_y_position);
 
 		ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
@@ -509,7 +268,7 @@ int Game_Main(void)
 		if (!draw_box)
 		{
 			// fills the back buffer with black
-			lpddsback->Blt(NULL, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &screen_grid_fill);
+			SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
 			spriteeditor->DrawSprite();
 			spriteeditor->DrawHardness();
 		}
@@ -520,63 +279,9 @@ int Game_Main(void)
 
 	}
 
-	HRESULT hr = lpddsprimary->Blt(&mapRect, lpddsback, NULL, DDBLT_WAIT, 0);
-
-	if(hr == DDERR_SURFACELOST)
-		RestoreSurfaces();
+// HRESULT hr = lpddsprimary->Blt(&mapRect, lpddsback, NULL, DDBLT_WAIT, 0);
 
 	graphics_manager.checkMemory();
 
 	return true;
-}
-
-///////////////////////////////////////////////////////
-
-LPDIRECTDRAWCLIPPER DD_Attach_Clipper(SDL_Surface* lpdds, struct rect clip_list)
-{
-	// this function creates a clipper from the sent clip list and attaches
-	// it to the sent surface
-
-	LPDIRECTDRAWCLIPPER lpddClipper;   // pointer to the newly created dd clipper
-	LPRGNDATA region_data;             // pointer to the region data that contains
-	// the header and clip list
-
-	// first create the direct draw clipper
-	if ((lpdd7->CreateClipper(0, &lpddClipper, NULL)) != DD_OK)
-		return NULL;
-
-	// now create the clip list from the sent data
-	region_data = (LPRGNDATA)malloc(sizeof(RGNDATAHEADER) + sizeof(RECT));
-
-	// copy the rects into region data
-	memcpy(region_data->Buffer, &clip_list, sizeof(RECT));
-
-	// set up fields of header
-	region_data->rdh.dwSize          = sizeof(RGNDATAHEADER);
-	region_data->rdh.iType           = RDH_RECTANGLES;
-	region_data->rdh.nCount          = 1;
-	region_data->rdh.nRgnSize        = sizeof(RECT);
-
-	region_data->rdh.rcBound.left    = clip_list.left;
-	region_data->rdh.rcBound.top     = clip_list.top;
-	region_data->rdh.rcBound.right   = clip_list.right;
-	region_data->rdh.rcBound.bottom  = clip_list.bottom;
-	
-	if ((lpddClipper->SetClipList(region_data, 0)) != DD_OK)
-	{
-		free(region_data);
-		return NULL;
-	}
-
-	// now attach the clipper to the surface
-	if ((lpdds->SetClipper(lpddClipper)) != DD_OK)
-	{
-		free(region_data);
-		return NULL;
-	}
-
-	// all is well, so release memory and send back the pointer to the new clipper
-	free(region_data);
-
-	return lpddClipper;
 }

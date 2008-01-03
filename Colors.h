@@ -5,9 +5,15 @@
 #include "rect.h"
 
 // PROTOTYPES /////////////////////////////////////////////
+typedef struct COLORREF
+{
+  unsigned char r;
+  unsigned char g;
+  unsigned char b;
+} COLORREF;
 
 int setColors();
-unsigned int DDColorMatch(SDL_Surface * pdds, COLORREF rgb);
+unsigned int DDColorMatch(SDL_Surface * pdds, unsigned char r, unsigned char g, unsigned char b);
 
 // COLORS
 
@@ -31,7 +37,6 @@ extern unsigned int color_other_tile_hardness;
 extern unsigned int color_polygon_fill_hardness;
 
 extern int colorformat;
-extern int pixelformat;
 
 #endif
 

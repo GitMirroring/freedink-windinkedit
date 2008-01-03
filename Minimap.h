@@ -44,7 +44,7 @@ public:
 
 private:
 	SDL_Surface* mapSquareImage[4];
-	DDBLTFX	grid_color;
+//	DDBLTFX	grid_color;
 	int hover_x_screen, hover_y_screen;
 	double x_scale, y_scale;
 };

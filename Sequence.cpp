@@ -23,6 +23,19 @@
 #include "Structs.h"
 #include "Common.h"
 
+
+class Sequence
+{
+private:
+
+	int sequence_num;
+	GRAPHICQUE* graphic_que_location[MAX_FRAMES];	// so we don't run out of memory
+	DDCOLORKEY color_key; // used to set color key
+
+	int graphic_location;
+
+}
+
 Sequence::Sequence(int sequence_num, char* graphics_path, int frame_delay, int type, int center_x, int center_y, 
 				   int left_boundary, int top_boundary, int right_boundary, int bottom_boundary, bool now)
 {

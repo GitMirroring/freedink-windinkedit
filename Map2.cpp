@@ -138,12 +138,13 @@ int Map::save_hard_dat(void)
 {
 	FILE *stream; 
   
-	char filename[PATH_MAX]; 
-	sprintf(filename, "%s%s", dmod_path, "hard.dat"); 
- 
-	if ((stream = fopen(filename, "wb")) == NULL) 
+	wxString filename;
+	filename = dmod_path;
+	filename.Append(wxT("hard.dat"));
+	 
+	if ((stream = fopen(filename.fn_str(), "wb")) == NULL) 
 	{ 
-		wxMessageBox(NULL, "Could not open hard.dat", "Error", wxOK);  
+	  ::wxMessageBox(wxT("Could not open hard.dat"), wxT("Error"));
 		return false; 
 	} 
 
@@ -174,7 +175,7 @@ int Map::save_hard_dat(void)
 
 	DUMMY_TILE_HARDNESS hard_tile_table[MAX_TILE_BMPS]; 
 
-	for (i = 0; i < MAX_TILE_BMPS; i++) 
+	for (int i = 0; i < MAX_TILE_BMPS; i++) 
 	{ 
 		memcpy(&hard_tile_table[i], tileBmp[i]->tile_hardness, sizeof(int) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH); 
 	} 
@@ -206,12 +207,13 @@ int Map::parse_hard_dat(void)
 
 	FILE *stream;
 
-	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", dmod_path, "hard.dat");
+	wxString filename;
+	filename = dmod_path;
+	dmod_path.Append(wxT("hard.dat"));
 
-	if ((stream = fopen(filename, "rb")) == NULL)
+	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
 	{
-		wxMessageBox(NULL, "Could not open hard.dat", "Error", wxOK);
+		wxMessageBox(wxT("Could not open hard.dat"), wxT("Error"));
 		return false;
 	}
 
@@ -245,7 +247,7 @@ int Map::parse_hard_dat(void)
 	if(!fread(&hard_tile_table, sizeof(DUMMY_TILE_HARDNESS) * MAX_TILE_BMPS, 1, stream))
 		return false;
 
-	for (i = 0; i < MAX_TILE_BMPS; i++)
+	for (int i = 0; i < MAX_TILE_BMPS; i++)
 	{
 		memcpy(tileBmp[i]->tile_hardness, &hard_tile_table[i], sizeof(int) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH);
 	}
@@ -260,10 +262,11 @@ int Map::parse_dink_dat(void)
 	FILE *stream;
 	int screen_order[NUM_SCREENS];
 
-	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", dmod_path, "dink.dat");
+	wxString filename;
+	filename = dmod_path;
+	dmod_path.Append(wxT("dink.dat"));
 
-	if ((stream = fopen(filename, "rb")) == NULL)
+	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
 	{
 		// dink.dat not found, so clear the memory used by it
 		memset(screen_order, 0, sizeof(int) * NUM_SCREENS);
@@ -310,12 +313,13 @@ int Map::parse_map_dat(int screen_order[NUM_SCREENS])
 	FILE *stream;
 	int i;
 
-	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", dmod_path, "map.dat");
+	wxString filename;
+	filename = dmod_path;
+	dmod_path.Append(wxT("map.dat"));
 
-	if ((stream = fopen(filename, "rb")) == NULL)
+	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
 	{
-		wxMessageBox(NULL, "Could not open map.dat", "Error", wxOK);
+		wxMessageBox(wxT("Could not open map.dat"), wxT("Error"));
 		return false;
 	}
 
@@ -397,11 +401,13 @@ int Map::parse_map_dat(int screen_order[NUM_SCREENS])
 int Map::save_dink_ini()
 {
 	char buffer[PATH_MAX];
-	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", dmod_path, "dink.ini");
+
+	wxString filename;
+	filename = dmod_path;
+	dmod_path.Append(wxT("dink.ini"));
 
 	// open the dink.ini file
-	ofstream dink_ini(filename);
+	ofstream dink_ini(filename.fn_str());
 
 	for (int cur_seq = 1; cur_seq <= MAX_SEQUENCES; cur_seq++)
 	{
@@ -454,7 +460,7 @@ int Map::save_dink_ini()
 
 	dink_ini << "\n\n";
 
-	for (cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
+	for (int cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
 	{
 		if (current_map->sequence[cur_seq] != NULL)
 		{
@@ -477,7 +483,7 @@ int Map::save_dink_ini()
 
 	dink_ini << "\n\n";
 
-	for (cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
+	for (int cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
 	{
 		if (current_map->sequence[cur_seq] != NULL)
 		{
@@ -513,11 +519,12 @@ int Map::save_dink_ini()
 
 int Map::parse_dink_ini()
 {
-	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", dmod_path, "dink.ini");
+	wxString filename;
+	filename = dmod_path;
+	dmod_path.Append(wxT("dink.ini"));
 
 	// open the dink.ini file
-	ifstream dink_ini(filename);
+	ifstream dink_ini(filename.fn_str());
 
 	char input_line[MAX_LINE_LENGTH];
 	char parse_inputs[MAX_PARSE_INPUTS][MAX_LINE_LENGTH];
@@ -552,11 +559,11 @@ int Map::parse_dink_ini()
 		if (num_tokens > 2)
 		{
 			// process command: load_sequence_now
-			if (_stricmp("load_sequence_now", parse_inputs[0]) == 0 || _stricmp("load_sequence", parse_inputs[0]) == 0)
+			if (strcasecmp("load_sequence_now", parse_inputs[0]) == 0 || strcasecmp("load_sequence", parse_inputs[0]) == 0)
 			{
 				bool now;
 
-				if (_stricmp("load_sequence_now", parse_inputs[0]) == 0)
+				if (strcasecmp("load_sequence_now", parse_inputs[0]) == 0)
 					now = true;
 				else
 					now = false;
@@ -585,15 +592,15 @@ int Map::parse_dink_ini()
 				}
 				else if (num_tokens != 3)
 				{
-					if (_stricmp("BLACK", parse_inputs[3]) == 0)
+					if (strcasecmp("BLACK", parse_inputs[3]) == 0)
 					{
 						type = BLACK;
 					}
-					else if (_stricmp("NOTANIM", parse_inputs[3]) == 0)
+					else if (strcasecmp("NOTANIM", parse_inputs[3]) == 0)
 					{
 						type = NOTANIM;
 					}
-					else if (_stricmp("LEFTALIGN", parse_inputs[3]) == 0)
+					else if (strcasecmp("LEFTALIGN", parse_inputs[3]) == 0)
 					{
 						type = LEFTALIGN;
 					}
@@ -609,7 +616,7 @@ int Map::parse_dink_ini()
 				sequence[sequence_num] = new Sequence(sequence_num + 1, parse_inputs[1], frame_delay, type,
 						center_x, center_y, left_boundary, top_boundary, right_boundary, bottom_boundary, now);
 			}
-			else if (_stricmp("set_sprite_info", parse_inputs[0]) == 0)
+			else if (strcasecmp("set_sprite_info", parse_inputs[0]) == 0)
 			{
 				int cur_sequence = atoi(parse_inputs[1]);
 				// check if sequence exists first
@@ -628,7 +635,7 @@ int Map::parse_dink_ini()
 
 				num_special_frames++;
 			}
-			else if (_stricmp("set_frame_frame", parse_inputs[0]) == 0)
+			else if (strcasecmp("set_frame_frame", parse_inputs[0]) == 0)
 			{
 				int dest_sequence = atoi(parse_inputs[1]);
 				int dest_frame = atoi(parse_inputs[2]);
@@ -643,7 +650,7 @@ int Map::parse_dink_ini()
 				if (cur_sequence != -1)
 					sequence[dest_sequence]->set_frame_frame_frame[dest_frame] = cur_frame;
 			}
-			else if (_stricmp("set_frame_delay", parse_inputs[0]) == 0)
+			else if (strcasecmp("set_frame_delay", parse_inputs[0]) == 0)
 			{
 				int cur_sequence = atoi(parse_inputs[1]);
 				int cur_frame = atoi(parse_inputs[2]);
@@ -654,7 +661,7 @@ int Map::parse_dink_ini()
 
 				sequence[cur_sequence]->set_frame_delay[cur_frame-1] = delay;
 			}
-			else if (_stricmp("set_frame_special", parse_inputs[0]) == 0)
+			else if (strcasecmp("set_frame_special", parse_inputs[0]) == 0)
 			{
 				int cur_sequence = atoi(parse_inputs[1]);
 				int cur_frame = atoi(parse_inputs[2]);
@@ -670,9 +677,9 @@ int Map::parse_dink_ini()
 
 	if (num_special_frames >= MAX_FRAME_INFOS)
 	{
-		char warning_message[1024];
-		sprintf(warning_message, "Note that you have exceeded the maximum number of \"set_sprite_info\" commands by %d. These will still work in WinDinkedit but will be ignored by Dinkedit and the Dink engine. Enable Optimize Dink.ini in the options menu and WDE will attempt to fix this on the next save.", num_special_frames - MAX_FRAME_INFOS + 1);
-		wxMessageBox(NULL, warning_message, "Warning: Too many set_sprite_info commands", wxOK);
+		wxString warning_message;
+		warning_message.Printf(_("Note that you have exceeded the maximum number of \"set_sprite_info\" commands by %d. These will still work in WinDinkedit but will be ignored by Dinkedit and the Dink engine. Enable Optimize Dink.ini in the options menu and WDE will attempt to fix this on the next save."), num_special_frames - MAX_FRAME_INFOS + 1);
+		wxMessageBox(warning_message, wxT("Warning: Too many set_sprite_info commands"));
 	}
 
 	return true;
@@ -684,10 +691,11 @@ int Map::save_dink_dat()
 	unsigned char dummy_array[2240];
 	memset(dummy_array, 0, 2240);
 
-	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", dmod_path, "dink.dat");
+	wxString filename;
+	filename = dmod_path;
+	dmod_path.Append(wxT("dink.dat"));
 
-	if ((stream = fopen(filename, "wb")) == NULL)
+	if ((stream = fopen(filename.fn_str(), "wb")) == NULL)
 		return false;
 
 	if(!fwrite(DINK_HEADER_NAME, sizeof(DINK_HEADER_NAME), 1, stream))

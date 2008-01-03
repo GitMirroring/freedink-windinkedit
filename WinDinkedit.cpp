@@ -1,15 +1,18 @@
 #include "WinDinkedit.h"
 
-// #include "MainFrm.h"
+#include "MainFrm.h"
 // #include "WinDinkeditDoc.h"
 // #include "LeftView.h"
 #include "Globals.h"
+#include "Colors.h"
 // #include "Map.h"
 // #include "Common.h"
 // #include "NewDmodDialog.h"
 
 #include "OpenDmod.h"
 #include "MainFrame_Base.h"
+
+#include "SDL.h"
 
 bool CWinDinkeditApp::OnInit()
 {
@@ -101,7 +104,7 @@ bool CWinDinkeditApp::OnInit()
 //	ParseCommandLine(cmdInfo);
 
 // TODO
-	bool open_file = false;
+//	bool open_file = false;
 //	if (cmdInfo.m_nShellCommand == CCommandLineInfo::FileOpen)
 //	{
 //		open_file = true;
@@ -119,34 +122,52 @@ bool CWinDinkeditApp::OnInit()
 //	m_pMainWnd->UpdateWindow();
 
 
-	
 	wxXmlResource::Get()->InitAllHandlers();
-	// Note: the following line takes several seconds to execute
+	// Note: loading the first resource takes 1-2 seconds :/
 	InitOpenDmod_Base();
 	InitMainFrame_Base();
+
 //	CMainFrame* frame = new CMainFrame();
 //	wxFrame* frame = new wxFrame(NULL, -1, wxT("Hello World"), wxPoint(50,50), wxSize(450,340) );
-	OpenDmod* frame = new OpenDmod();
- 	frame->Centre(wxBOTH);
- 	frame->Show(true);
- 	SetTopWindow(frame);
+//	OpenDmod* frame = new OpenDmod();
+// 	frame->Centre(wxBOTH);
+// 	frame->Show(true);
+// 	SetTopWindow(frame);
 
-	MainFrame_Base* frame2 = new MainFrame_Base();
+	CMainFrame* frame2 = new CMainFrame();
  	frame2->Show(true);
 
 	wxString choices[3];
 	choices[0] = wxT("dink");
 	choices[1] = wxT("island");
 	choices[2] = wxT("dinkmines");
-
-	::wxMessageBox(::wxGetSingleChoice(wxT("Select your D-Mod"), wxT("Myy Title"), 3, choices, frame));
+	//::wxMessageBox(::wxGetSingleChoice(wxT("Select your D-Mod"), wxT("Myy Title"), 3, choices, frame));
 
 //	if (open_file)
 //	{
 //		OpenDocumentFile(buffer);
 //	}
 
-	return true;
+
+	/* SDL */
+	/* Init 'light' SDL */
+	if (SDL_Init(SDL_INIT_TIMER) == -1)
+	  {
+	    fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
+	    return 0;
+	  }
+	putenv("SDL_VIDEODRIVER=dummy");
+	lpddsprimary = SDL_SetVideoMode(640, 480, 0, SDL_SWSURFACE);
+
+	colorformat = lpddsprimary->format->BytesPerPixel;
+  if (!(colorformat == 2 || colorformat == 3 || colorformat == 4))
+    {
+      ::wxMessageBox(wxT("Invalid Color Depth, please use either 16, 24, or 32 bit color depth."),
+										 wxT("Error: Invalid Color Depth"));
+      return false;
+    }
+
+  return true;
 }
 
 /**
@@ -155,6 +176,9 @@ bool CWinDinkeditApp::OnInit()
 int CWinDinkeditApp::OnExit()
 {
 	delete m_docManager;
+
+	SDL_Quit();
+
 	return 0;
 }
 

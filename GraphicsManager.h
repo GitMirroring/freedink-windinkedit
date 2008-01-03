@@ -5,8 +5,6 @@
 #include "SDL.h"
 #include "rect.h"
 
-#define MIN_VIDEO_RAM_FOR_USING_ONLY_VIDEO_MEMORY	3000000
-
 struct GRAPHICQUE
 {
 	GRAPHICQUE* next;
@@ -26,7 +24,6 @@ public:
 	bool removeGraphics(int amount);
 	SDL_Surface *allocateSurface(int width, int height);
 	bool checkMemory();
-	bool getVideoMemory();
 	void empty();
 
 	bool videoCardOnlyMemory;	

@@ -87,14 +87,6 @@ public:
 
 	// same for every frame
 	SDL_Surface* frame_image[MAX_FRAMES];
-
-private:
-
-	int sequence_num;
-	GRAPHICQUE* graphic_que_location[MAX_FRAMES];	// so we don't run out of memory
-	DDCOLORKEY color_key; // used to set color key
-
-	int graphic_location;
 };
 
 

@@ -37,8 +37,7 @@ Tile* tileBmp[MAX_TILE_BMPS];
 
 SpriteEditor* spriteeditor;
 
-// TODO:
-//GraphicsManager graphics_manager;
+GraphicsManager graphics_manager;
 
 unsigned char vision_used[VISIONS_TRACKED];
 unsigned char new_vision_used[VISIONS_TRACKED];
