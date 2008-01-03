@@ -17,6 +17,9 @@ unsigned int DDColorMatch(SDL_Surface * pdds, unsigned char r, unsigned char g, 
 
 // COLORS
 
+extern unsigned int black;
+extern unsigned int white;
+
 extern unsigned int color_tile_grid;
 extern unsigned int color_mouse_box;
 extern unsigned int color_blank_screen_fill;

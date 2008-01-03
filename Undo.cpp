@@ -113,7 +113,7 @@ void Undo::doAction(UNDO_ACTION* action)
 
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Action: Placed tiles on screen");
+		mainWnd->SetStatusText(wxT("Action: Placed tiles on screen"));
 	}
 	else if (action->type == UT_SET_DEFAULT_HARD_TILE)
 	{
@@ -123,7 +123,7 @@ void Undo::doAction(UNDO_ACTION* action)
 
 		tileBmp[bmp]->tile_hardness[y][x] = action->set_default_hard_tile.new_index;
 
-		mainWnd->setStatusText("Action: Set default hard tile.");
+		mainWnd->SetStatusText(wxT("Action: Set default hard tile."));
 	}
 	else if (action->type == UT_HARD_TILE_EDIT)
 	{
@@ -135,7 +135,7 @@ void Undo::doAction(UNDO_ACTION* action)
 
 		current_map->hard_tile_selector.unloadSurface(hard_tile_num);
 
-		mainWnd->setStatusText("Action: Hard Tile Edited");
+		mainWnd->SetStatusText(wxT("Action: Hard Tile Edited"));
 	}
 	else if (action->type == UT_TRANSFORM_HARD_TILE)
 	{
@@ -162,7 +162,7 @@ void Undo::doAction(UNDO_ACTION* action)
 			}
 		}
 
-		mainWnd->setStatusText("Action: Transformed Hard Tile");
+		mainWnd->SetStatusText(wxT("Action: Transformed Hard Tile"));
 	}
 	else if (action->type == UT_SCREEN_CREATE)
 	{
@@ -178,7 +178,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		// update the screen on the minimap
 		current_map->minimap->renderMapSquare(screen_num);
 
-		mainWnd->setStatusText("Action: Created new screen");
+		mainWnd->SetStatusText(wxT("Action: Created new screen"));
 	}
 	else if (action->type == UT_SCREEN_DELETE)
 	{
@@ -195,7 +195,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		// update the screen on the minimap
 		current_map->minimap->renderMapSquare(screen_num);
 
-		mainWnd->setStatusText("Action: Deleted screen");
+		mainWnd->SetStatusText(wxT("Action: Deleted screen"));
 	}
 	else if (action->type == UT_SCREEN_PASTE)
 	{
@@ -211,7 +211,7 @@ void Undo::doAction(UNDO_ACTION* action)
 
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Action: Placed copied screen");
+		mainWnd->SetStatusText(wxT("Action: Placed copied screen"));
 	}
 	else if (action->type == UT_SCREEN_IMPORT)
 	{
@@ -227,7 +227,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		//update screen on minimap
 		current_map->minimap->renderMapSquare(screen_num);
 
-		mainWnd->setStatusText("Action: Screen imported");
+		mainWnd->SetStatusText(wxT("Action: Screen imported"));
 	}
 	else if (action->type == UT_SCREEN_PROPERTIES_CHANGE)
 	{
@@ -240,7 +240,7 @@ void Undo::doAction(UNDO_ACTION* action)
 
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Action: Changed screen properties");
+		mainWnd->SetStatusText(wxT("Action: Changed screen properties"));
 	}
 	else if (action->type == UT_HARD_TILE_CHANGE)
 	{
@@ -273,7 +273,7 @@ void Undo::doAction(UNDO_ACTION* action)
 			}
 		}
 
-		mainWnd->setStatusText("Action: Placed hard tiles");
+		mainWnd->SetStatusText(wxT("Action: Placed hard tiles"));
 	}
 	else if (action->type == UT_SPRITE_CREATE)
 	{
@@ -285,7 +285,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		current_map->getMouseSprite()->x = mouse_x_position;
 		current_map->getMouseSprite()->y = mouse_y_position;
 
-		mainWnd->setStatusText("Action: Created new sprite");
+		mainWnd->SetStatusText(wxT("Action: Created new sprite"));
 	}
 	else if (action->type == UT_SPRITE_DELETE)
 	{
@@ -294,7 +294,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		// should always be a mouse sprite but just in case
 		current_map->setMouseSprite(NULL);
 
-		mainWnd->setStatusText("Action: Deleted sprite");
+		mainWnd->SetStatusText(wxT("Action: Deleted sprite"));
 	}
 	else if (action->type == UT_SPRITE_PICKUP)
 	{
@@ -312,7 +312,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Action: Picked sprite up");
+		mainWnd->SetStatusText(wxT("Action: Picked sprite up"));
 	}
 	else if (action->type == UT_SPRITE_PLACE)
 	{
@@ -334,7 +334,7 @@ void Undo::doAction(UNDO_ACTION* action)
 			current_map->setMouseSprite(NULL);
 		}
 
-		mainWnd->setStatusText("Action: Placed a sprite");
+		mainWnd->SetStatusText(wxT("Action: Placed a sprite"));
 	}
 	else if (action->type == UT_SPRITE_PROPERTIES_CHANGE)
 	{
@@ -354,7 +354,7 @@ void Undo::doAction(UNDO_ACTION* action)
 			current_map->miniupdated[screen_num] = false;
 		}
 
-		mainWnd->setStatusText("Action: Changed sprite properties");
+		mainWnd->SetStatusText(wxT("Action: Changed sprite properties"));
 	}
 	else if (action->type == UT_HARD_TILE_MULTIPLE_CHANGE)
 	{
@@ -385,7 +385,7 @@ void Undo::doAction(UNDO_ACTION* action)
 			}
 		}
 
-		mainWnd->setStatusText("Action: Placed multiple hard tiles");
+		mainWnd->SetStatusText(wxT("Action: Placed multiple hard tiles"));
 	}
 
 	Game_Main();
@@ -412,7 +412,8 @@ void Undo::undoAction()
 
 	if (undo_list.size() == 0 && overflowed_undo_stack == false)
 	{
-		mainWnd->GetActiveDocument()->SetModifiedFlag(/*FALSE*/0);
+// TODO:
+//		mainWnd->GetActiveDocument()->SetModifiedFlag(/*FALSE*/0);
 	}
 
 	// change the vision to the vision that was used during the action
@@ -431,7 +432,7 @@ void Undo::undoAction()
 								action->tiles_change.height, 
 								action->tiles_change.old_tiles);
 
-		mainWnd->setStatusText("Undo Action: Placed tiles on screen");
+		mainWnd->SetStatusText(wxT("Undo Action: Placed tiles on screen"));
 	}
 	else if (action->type == UT_SET_DEFAULT_HARD_TILE)
 	{
@@ -443,7 +444,7 @@ void Undo::undoAction()
 
 		tileBmp[bmp]->tile_hardness[y][x] = index;
 
-		mainWnd->setStatusText("Undo Action: Set default hard tile.");
+		mainWnd->SetStatusText(wxT("Undo Action: Set default hard tile."));
 	}
 	else if (action->type == UT_HARD_TILE_EDIT)
 	{
@@ -455,7 +456,7 @@ void Undo::undoAction()
 
 		current_map->hard_tile_selector.unloadSurface(hard_tile_num);
 
-		mainWnd->setStatusText("Undo Action: Hard Tile Edited");
+		mainWnd->SetStatusText(wxT("Undo Action: Hard Tile Edited"));
 	}
 	else if (action->type == UT_TRANSFORM_HARD_TILE)
 	{
@@ -467,7 +468,7 @@ void Undo::undoAction()
 
 		memcpy(current_map->hard_tile_selector.hardTile[tile_num], action->transform_hard_tile.old_tile_data, 2500);
 
-		mainWnd->setStatusText("Undo Action: Transformed Hard Tile");
+		mainWnd->SetStatusText(wxT("Undo Action: Transformed Hard Tile"));
 	}
 	else if (action->type == UT_SCREEN_CREATE)
 	{
@@ -481,7 +482,7 @@ void Undo::undoAction()
 		current_map->minimap->renderMapSquare(screen_num);
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Undo Action: Created new screen");
+		mainWnd->SetStatusText(wxT("Undo Action: Created new screen"));
 	}
 	else if (action->type == UT_SCREEN_IMPORT)
 	{
@@ -496,7 +497,7 @@ void Undo::undoAction()
 
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Undo Action: Inported screen");
+		mainWnd->SetStatusText(wxT("Undo Action: Inported screen"));
 	}
 	else if (action->type == UT_SCREEN_DELETE)
 	{
@@ -512,7 +513,7 @@ void Undo::undoAction()
 
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Undo Action: Deleted screen");
+		mainWnd->SetStatusText(wxT("Undo Action: Deleted screen"));
 	}
 	else if (action->type == UT_SCREEN_PASTE)
 	{
@@ -527,7 +528,7 @@ void Undo::undoAction()
 
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Undo Action: Placed copied screen");
+		mainWnd->SetStatusText(wxT("Undo Action: Placed copied screen"));
 	}
 	else if (action->type == UT_SCREEN_PROPERTIES_CHANGE)
 	{
@@ -540,7 +541,7 @@ void Undo::undoAction()
 
 		current_map->miniupdated[screen_num] = false;
 
-		mainWnd->setStatusText("Undo Action: Changed screen properties");
+		mainWnd->SetStatusText(wxT("Undo Action: Changed screen properties"));
 	}
 	else if (action->type == UT_HARD_TILE_CHANGE)
 	{
@@ -570,7 +571,7 @@ void Undo::undoAction()
 			}
 		}
 
-		mainWnd->setStatusText("Undo Action: Placed hard tiles");
+		mainWnd->SetStatusText(wxT("Undo Action: Placed hard tiles"));
 	}
 	else if (action->type == UT_HARD_TILE_MULTIPLE_CHANGE)
 	{
@@ -597,7 +598,7 @@ void Undo::undoAction()
 			}
 		}
 
-		mainWnd->setStatusText("Undo Action: Placed multiple hard tiles");
+		mainWnd->SetStatusText(wxT("Undo Action: Placed multiple hard tiles"));
 	}
 	else if (action->type == UT_SPRITE_CREATE)
 	{
@@ -609,7 +610,7 @@ void Undo::undoAction()
 		current_map->getMouseSprite()->x = mouse_x_position;
 		current_map->getMouseSprite()->y = mouse_y_position;
 
-		mainWnd->setStatusText("Undo Action: Created new sprite");
+		mainWnd->SetStatusText(wxT("Undo Action: Created new sprite"));
 	}
 	else if (action->type == UT_SPRITE_DELETE)
 	{
@@ -621,7 +622,7 @@ void Undo::undoAction()
 		current_map->getMouseSprite()->x = mouse_x_position;
 		current_map->getMouseSprite()->y = mouse_y_position;
 
-		mainWnd->setStatusText("Undo Action: Deleted sprite");
+		mainWnd->SetStatusText(wxT("Undo Action: Deleted sprite"));
 	}
 	else if (action->type == UT_SPRITE_PICKUP)
 	{
@@ -640,7 +641,7 @@ void Undo::undoAction()
 
 		current_map->miniupdated[action->sprite_pickup.screen_num] = false;
 
-		mainWnd->setStatusText("Undo Action: Picked sprite up");
+		mainWnd->SetStatusText(wxT("Undo Action: Picked sprite up"));
 	}
 	else if (action->type == UT_SPRITE_PLACE)
 	{
@@ -662,7 +663,7 @@ void Undo::undoAction()
 			(*action->sprite_place.screen_num)[0]);
 		place_sprite->x += SIDEBAR_WIDTH;
 
-		mainWnd->setStatusText("Undo Action: Placed a sprite");
+		mainWnd->SetStatusText(wxT("Undo Action: Placed a sprite"));
 	}
 	else if (action->type == UT_SPRITE_PROPERTIES_CHANGE)
 	{
@@ -680,7 +681,7 @@ void Undo::undoAction()
 			current_map->miniupdated[screen_num] = false;
 		}
 
-		mainWnd->setStatusText("Undo Action: Changed sprite properties");
+		mainWnd->SetStatusText(wxT("Undo Action: Changed sprite properties"));
 	}
 
 	Game_Main();
@@ -714,7 +715,8 @@ void Undo::redoAction()
 	// update the map position to the spot the action took place
 	current_map->updateMapPosition(action->x_coord, action->y_coord);
 
-	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
+// TODO:
+//	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
 }
 
 // adds an action to the undo buffer
@@ -743,5 +745,6 @@ void Undo::addUndo(UNDO_ACTION *undo_action)
 
 	int size = undo_list.size();
 	
-	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
+// TODO:
+//	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
 }

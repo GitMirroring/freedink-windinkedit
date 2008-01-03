@@ -25,7 +25,6 @@ public:
 	int updateVision(int vision);
 	int updateScreenMatch(bool enabled);
 	int updateSpriteHard(bool enabled);
-//	int setStatusText(char *text);
 	CMainFrame();
 
 // Attributes

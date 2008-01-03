@@ -20,6 +20,9 @@
 
 #include "Engine.h"
 
+unsigned int black;
+unsigned int white;
+
 unsigned int color_tile_grid;
 unsigned int color_mouse_box;
 unsigned int color_blank_screen_fill;
@@ -43,6 +46,8 @@ int colorformat;
 
 int setColors()
 {
+  black                         = DDColorMatch(lpddsprimary,   0,   0,   0);
+  white                         = DDColorMatch(lpddsprimary, 255, 255, 255);
   color_tile_grid               = DDColorMatch(lpddsprimary, 255, 200,   0);
   color_mouse_box               = DDColorMatch(lpddsprimary, 255, 255, 255);
   color_blank_screen_fill       = DDColorMatch(lpddsprimary,   0,   0,   0);

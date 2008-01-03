@@ -4,6 +4,8 @@
     #include <wx/wx.h>
 #endif
 
+#include "SDL.h"
+#include "SDL_port.h"
 
 #include "HardTileSelector.h"
 #include "Map.h"
@@ -42,7 +44,8 @@ void HardTileSelector::SetDefaultHardTile()
 {
 	if (x_tiles_selected < 1 || y_tiles_selected < 1)
 	{
-		wxMessageBox(mainWnd->GetSafeHwnd(), "Please copy a tile onto the clip board before attempting to set a default hard tile.", "Error: Clipboard empty", NULL);
+	  ::wxMessageBox(wxT("Please copy a tile onto the clip board before attempting to set a default hard tile."),
+									 wxT("Error: Clipboard empty"));
 		return;
 	}
 
@@ -106,7 +109,8 @@ int HardTileSelector::revertTile()
 	//is there any tiles selected?
 	if (screen_first_x_tile == -1)
 	{
-		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", wxOK);
+		::wxMessageBox(wxT("You must click on one or more tile destinations before tile(s) can be placed."),
+									 wxT("Cannot Place Tile(s)"));
 		return false;
 	}
 
@@ -273,11 +277,11 @@ int HardTileSelector::renderHardness(int hard_tile_num, bool transparent)
 		if (transparent)
 		{
 			// blt to destination surface
-			lpddsback->Blt(&dest_rect, current_map->hard_tile_selector.hardTileSurface[hard_tile_num], &src_rect, (DDBLT_WAIT | DDBLT_KEYSRC), NULL);
+			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector.hardTileSurface[hard_tile_num], &src_rect);
 		}
 		else
 		{
-			lpddsback->Blt(&dest_rect, current_map->hard_tile_selector.hardTileSurface[hard_tile_num], &src_rect, DDBLT_WAIT, NULL);
+			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector.hardTileSurface[hard_tile_num], &src_rect);
 		}
 	}
 	
@@ -301,9 +305,9 @@ int HardTileSelector::drawGrid(int x, int y)
 			(TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP) * y_tile + TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP};
 	drawBox(dest, color_tile_grid, HARD_TILE_SELECTOR_BMP_GAP);
 
-	char buffer[50];
-	sprintf(buffer, "Current Hard Tile: %d", pic_selected);
-	mainWnd->setStatusText(buffer);
+	wxString buffer;
+	buffer.Printf(wxT("Current Hard Tile: %d"), pic_selected);
+	mainWnd->SetStatusText(buffer);
 
 	return true;
 }
@@ -314,7 +318,7 @@ int HardTileSelector::LoadEditor()
 	current_map->render_state = SHOW_TILE_HARDNESS_EDITOR;
 	if (screen_first_x_tile < 1 || screen_first_y_tile < 1)
 	{
-		wxMessageBox(mainWnd->GetSafeHwnd(), "Please Select a tile before trying to edit it.", NULL, NULL);
+		wxMessageBox(wxT("Please Select a tile before trying to edit it."));
 		current_map->render_state = SHOW_SCREEN;
 		return false;
 	}

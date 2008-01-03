@@ -95,14 +95,9 @@ CMainFrame::~CMainFrame()
 //	Game_Shutdown();
 }
 
-// void CMainFrame::SetStatusText(const wxString&text, int number = 0)
-// {
-// 	m_wndStatusBar.OnProgress(0);
-// 	m_wndStatusBar.SetPaneText(text, number);
-// }
-
-// int CMainFrame::updateMousePos(int screen, int x, int y)
-// {
+int CMainFrame::updateMousePos(int screen, int x, int y)
+{
+// TODO:
 // 	int nIndex = m_wndStatusBar.CommandToIndex(ID_INDICATOR_MOUSE);
 
 // 	char buffer[50];
@@ -112,21 +107,17 @@ CMainFrame::~CMainFrame()
 // //	m_wndStatusBar.SetPaneStyle(nIndex, SBPS_NOBORDERS);
 // 	m_wndStatusBar.SetPaneText(nIndex, buffer);
 
-// 	return true;
-// }
+	return true;
+}
 
-// int CMainFrame::updateVision(int vision)
-// {
-// 	int nIndex = m_wndStatusBar.CommandToIndex(ID_INDICATOR_VISION);
-
-// 	char buffer[20];
-
-// 	sprintf(buffer, "vision: %.3d", vision);
-
-// 	m_wndStatusBar.SetPaneText(nIndex, buffer);
-
-// 	return true;
-// }
+int CMainFrame::updateVision(int vision)
+{
+	int status_index = 3;
+ 	wxString buffer;
+	buffer.Printf(wxT("vision: %.3d"), vision);
+ 	SetStatusText(buffer, status_index);
+ 	return true;
+}
 
 // int CMainFrame::updateScreenMatch(bool enabled)
 // {

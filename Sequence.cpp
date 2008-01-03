@@ -9,9 +9,11 @@
 
 #include <string.h>
 #include "SDL.h"
+#include "SDL_image.h"
+#include "SDL_port.h"
 #include "rect.h"
-#include <fstream.h>
-#include <iostream.h>
+#include <fstream>
+#include <iostream>
 
 #include "Sequence.h"
 
@@ -23,18 +25,6 @@
 #include "Structs.h"
 #include "Common.h"
 
-
-class Sequence
-{
-private:
-
-	int sequence_num;
-	GRAPHICQUE* graphic_que_location[MAX_FRAMES];	// so we don't run out of memory
-	DDCOLORKEY color_key; // used to set color key
-
-	int graphic_location;
-
-}
 
 Sequence::Sequence(int sequence_num, char* graphics_path, int frame_delay, int type, int center_x, int center_y, 
 				   int left_boundary, int top_boundary, int right_boundary, int bottom_boundary, bool now)
@@ -55,19 +45,19 @@ Sequence::Sequence(int sequence_num, char* graphics_path, int frame_delay, int t
 	int color;
 	if (type == BLACK)
 	{
-		color = RGB(0, 0, 0);
+	  color = SDL_MapRGB(lpddsprimary->format, 0, 0, 0);
 	}
 	else
 	{
-		color = DDColorMatch(lpddsprimary, RGB(255, 255, 255));
+		color = SDL_MapRGB(lpddsprimary->format, 255, 255, 255);
 	}
 	memset(set_frame_delay, 0, sizeof(set_frame_delay));
 	memset(set_frame_special, 0, sizeof(set_frame_special));
 	memset(set_frame_frame_seq, 0, sizeof(set_frame_frame_seq));
 	memset(set_frame_frame_frame, 0, sizeof(set_frame_frame_frame));
 
-	color_key.dwColorSpaceLowValue  = color;
-	color_key.dwColorSpaceHighValue = color;
+	color_key = color;
+	color_key = color;
 
 	graphic_location = UNKNOWN_GRAPHIC;
 
@@ -82,7 +72,7 @@ Sequence::~Sequence()
 	{
 		if (frame_image[i])
 		{
-			frame_image[i]->Release();
+			SDL_FreeSurface(frame_image[i]);
 			frame_image[i] = NULL;
 		}
 
@@ -125,7 +115,7 @@ FILE* Sequence::extractBitmap(char* bitmap_file)
 	char filename[13];
 	int num_files;
 	int file_begin_location;
-	int file_end_location = 0;
+	// UNUSED:	int file_end_location = 0;
 	int i;
 
 	char* outFile = bitmap_file;
@@ -173,7 +163,7 @@ FILE* Sequence::extractBitmap(char* bitmap_file)
 		}
 
 		// check if filename matches (case insensitive)
-		if (_stricmp(filename, outFile) == 0)
+		if (strcasecmp(filename, outFile) == 0)
 		{
 			break;
 		}
@@ -281,13 +271,13 @@ bool Sequence::loadFrame(int cur_frame, char* bmp_file)
 
 	if ((stream = fopen(bmp_file, "rb")) != NULL)
 	{
-		frame_image[cur_frame] = loadBitmap(stream, frame_width[cur_frame], frame_height[cur_frame]);
+		frame_image[cur_frame] = IMG_Load(bmp_file);
 		fclose(stream);
 	}
 	// direct load failed, try extracting the file from the "dir.ff"
 	else if ( (stream = extractBitmap(bmp_file)) != NULL)
 	{
-		frame_image[cur_frame] = loadBitmap(stream, frame_width[cur_frame], frame_height[cur_frame]);
+	  frame_image[cur_frame] = IMG_Load_RW(SDL_RWFromFP(stream, 0), 1);
 		fclose(stream);
 	}
 
@@ -295,7 +285,7 @@ bool Sequence::loadFrame(int cur_frame, char* bmp_file)
 		return false;
 
 	// now set the color key for source blitting
-	frame_image[cur_frame]->SetColorKey(DDCKEY_SRCBLT, &color_key);
+	SDL_SetColorKey(frame_image[cur_frame], SDL_SRCCOLORKEY, color_key);
 
 	// add the frame to the graphics manager
 	graphic_que_location[cur_frame] = graphics_manager.addGraphic(&frame_image[cur_frame]);
@@ -318,14 +308,16 @@ bool Sequence::loadFrame(int cur_frame)
 	else if (graphic_location == UNKNOWN_GRAPHIC)
 	{
 		// try the dmod directory first
-		sprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, graphics_path, 1);
+		const char *tmp = current_map->dmod_path.fn_str();
+		sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, 1);
 		if (loadFrame(0, bmp_file) == true)
 		{
 			graphic_location = DMOD_GRAPHIC;
 		}
 		else
 		{
-			sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, 1);
+		  const char *tmp = dink_path.fn_str();
+			sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, 1);
 			if (loadFrame(0, bmp_file) == true)
 			{
 				graphic_location = DINK_GRAPHIC;
@@ -340,12 +332,14 @@ bool Sequence::loadFrame(int cur_frame)
 
 	if (graphic_location == DMOD_GRAPHIC)
 	{
-		sprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, graphics_path, cur_frame + 1);
+		const char *tmp = current_map->dmod_path.fn_str();
+		sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 	else if (graphic_location == DINK_GRAPHIC)
 	{
-		sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, cur_frame + 1);
+		const char *tmp = dink_path.fn_str();
+		sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 
@@ -370,17 +364,7 @@ int Sequence::render(int x, int y, int cur_frame)
 	dest_rect.right  = x + SPRITE_SELECTOR_BMP_WIDTH;
 	dest_rect.bottom = y + SPRITE_SELECTOR_BMP_HEIGHT;
 
-	HRESULT hr = lpddsback->Blt(&dest_rect, frame_image[cur_frame], NULL, DDBLT_WAIT, NULL);
-
-	// reload the surface if it was lost (usually if a full screen application is run)
-	if (hr == DDERR_SURFACELOST)
-	{
-		if(frame_image[cur_frame]->IsLost())
-		{
-			frame_image[cur_frame]->Restore();
-			loadFrame(cur_frame);
-		}
-	}
+	Blt(lpddsback, &dest_rect, frame_image[cur_frame], NULL);
 
 	// notify the graphics manager that the graphic was just used
 	graphics_manager.moveLocation(graphic_que_location[cur_frame]);
@@ -497,13 +481,6 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct 
 		return false;
 
 
-	HRESULT hr;
-
-	DDBLTFX ddbltfx;
-	memset(&ddbltfx, 0, sizeof(DDBLTFX));
-	ddbltfx.dwSize = sizeof(DDBLTFX);
-	//ddbltfx.dwDDFX = DDBLTFX_ARITHSTRETCHY;
-
 	// blt to destination surface
 	if (cur_sprite->type == SPRITE_TYPE_INVISIBLE)
 	{
@@ -526,25 +503,14 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct 
 			source_rect2.top = int(src_row) + source_rect.top;
 			source_rect2.bottom = source_rect2.top + 1;
 			
-			hr = surface->Blt(&dest_rect2, frame_image[cur_frame], &source_rect2, DDBLT_WAIT | DDBLT_KEYSRC, NULL);
+			Blt(surface, &dest_rect2, frame_image[cur_frame], &source_rect2);
 			src_row += ratio;
 		}
 	}
 	else
 	{
 		// draw solid sprite
-		hr = surface->Blt(&dest_rect, frame_image[cur_frame], &source_rect, DDBLT_DDFX | DDBLT_WAIT | DDBLT_KEYSRC, &ddbltfx);
-	}
-
-	
-	// check if the surface was lost
-	if (hr == DDERR_SURFACELOST)
-	{
-		if(frame_image[cur_frame]->IsLost())
-		{
-			frame_image[cur_frame]->Restore();
-			loadFrame(cur_frame);
-		}
+		Blt(surface, &dest_rect, frame_image[cur_frame], &source_rect);
 	}
 
 	// notify the graphics manager that the graphic was just used
@@ -564,8 +530,8 @@ int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int
 		return false;
 
 	size = cur_sprite->size;
-	int x = cur_sprite->x + x_offset;
-	int y = cur_sprite->y + y_offset; 
+	// UNUSED: int x = cur_sprite->x + x_offset;
+	// UNUSED: int y = cur_sprite->y + y_offset; 
 
 	if (frame_image[cur_frame] == NULL)
 	{
@@ -589,7 +555,7 @@ int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int
 	fill_box.top = center_y2 - 5;
 	fill_box.bottom = center_y2 + 50;
 
-	struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
+	// UNUSED: struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
 
 	//if (fixBounds(fill_box, clip_box) == false) //damn gary!
 	//	return false;
@@ -685,26 +651,27 @@ int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite,
 	if (fixBounds(dest_rect, clip_rect) == false)
 		return false;
 
+	int hardfillcolor = -1;
 	// set the hardbox color based on whether it is a warp or not
 	if (cur_sprite->warp_enabled)
 	{
 		// red
-		hardFill.dwFillColor = color_warp_sprite_hardness;
+		hardfillcolor = color_warp_sprite_hardness;
 	}
 	else
 	{
 		// normal hardness color
-		hardFill.dwFillColor = color_sprite_hardness;
+		hardfillcolor = color_sprite_hardness;
 	}
 
 	// blt to destination surface
 	if (cur_sprite->hardness == 1)
 	{
-		drawBox(dest_rect, hardFill.dwFillColor, 1);
+		drawBox(dest_rect, hardfillcolor, 1);
 	}
 	else
 	{
-		lpddsback->Blt(&dest_rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &hardFill);
+		fill_rect(lpddsback, &dest_rect, hardfillcolor);
 	}
 	return true;
 }

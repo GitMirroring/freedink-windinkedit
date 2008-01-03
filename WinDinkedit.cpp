@@ -47,14 +47,14 @@ bool CWinDinkeditApp::OnInit()
 
 	while (!wxFileName::DirExists(buffer))
 	{
-	  wxMessageBox(_("The Dink reference directory cannot be located."
+	  ::wxMessageBox(_("The Dink reference directory cannot be located."
 									 " Please select it (it contains among others 'dink/Tiles' and 'dink/Graphics'."));
 		// failed to open dink.exe, path is wrong
-		main_dink_path = wxDirSelector();
+		main_dink_path = ::wxDirSelector();
 
 		if (main_dink_path.empty())
 		{
-			wxMessageBox(_("Please run the dink game to restore the path."), _("Error"));
+			::wxMessageBox(_("Please run the dink game to restore the path."), _("Error"));
 			exit(1);
 			break;
 		}

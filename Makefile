@@ -1,23 +1,24 @@
 CXX := g++
 CXXFLAGS := -Wall -O0 -g -c `sdl-config --cflags` `wx-config --cxxflags` 
-LDLIBS := `sdl-config --libs` `wx-config --libs`
+LDLIBS := `sdl-config --libs` -lSDL_image -lSDL_ttf -lSDL_gfx `wx-config --libs`
 
 all: WinDinkedit
 OBJS=WinDinkedit.o Globals.o OpenDmod_Base.o OpenDmod.o			\
 	MainFrame_Base.o MainFrm.o Colors.o GraphicsManager.o Map.o	\
-	Map2.o SDL_port.o Screen.o Sprite.o Engine.o
+	Map2.o SDL_port.o Screen.o Sprite.o Engine.o Undo.o Tools.o	\
+	Sequence.o Common.o Minimap.o
 
 
-# WinDinkedit: Colors.o Common.o DmodPropertiesDialog.o Engine.o		\
-# 	Fastfile.o \ GetFolderDlg.o Globals.o GraphicsManager.o		\
-# 	HardTileSelector.o ImportMap.o ImportScreen.o Interface.o	\
-# 	LeftView.o MainFrm.o Map2.o Map.o Minimap.o NewDmodDialog.o	\
-# 	OpenDmod.o Options.o Screen.o ScreenProperties.o		\
-# 	ScriptCompressor.o Sequence.o Sprite.o SpriteEditor.o		\
+# WinDinkedit: Colors.o Common.o Engine.o Fastfile.o Globals.o		\
+# 	GraphicsManager.o HardTileSelector.o ImportMap.o		\
+# 	ImportScreen.o Interface.o Map2.o Map.o Minimap.o Options.o	\
+# 	Screen.o ScreenProperties.o Sequence.o Sprite.o SpriteEditor.o	\
 # 	SpriteLibrary.o SpriteLibraryEntry.o SpriteProperties.o		\
-# 	SpriteSelector.o StatusBar.o Tile.o TileSelector.o Tools.o	\
-# 	Undo.o VisionChange.o WinDinkedit.o WinDinkeditDoc.o		\
-# 	WinDinkeditView.o
+# 	SpriteSelector.o Tile.o TileSelector.o Tools.o Undo.o		\
+# 	WinDinkedit.o VisionChange.o ScriptCompressor.o			\
+# 	WinDinkeditDoc.o WinDinkeditView.o NewDmodDialog.o OpenDmod.o	\
+# 	DmodPropertiesDialog.o StatusBar.o GetFolderDlg.o LeftView.o	\
+# 	MainFrm.o
 
 WinDinkedit: $(OBJS)
 # Compile resources first

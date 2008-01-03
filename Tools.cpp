@@ -17,187 +17,7 @@
 // prints the destination screen to the specified .bmp file in 24 bit color
 int printScreen(char *filename, SDL_Surface* surface)
 {
-	DDSURFACEDESC2 ddsCaps2;
-	memset(&ddsCaps2, 0, sizeof(ddsCaps2));
-	ddsCaps2.dwSize = sizeof(DDSURFACEDESC2);
-	ddsCaps2.dwFlags = DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_PITCH | DDSD_LPSURFACE;
-
-	HRESULT hr = surface->GetSurfaceDesc(&ddsCaps2);
-
-	int width = ddsCaps2.dwWidth;
-	int height = ddsCaps2.dwHeight;
-
-	int colorDepth;		// 2, 3, or 4 bytes
-	int pixelFormat;	// used with 16 bit color
-	int temp = 3;
-
-	if (ddsCaps2.ddpfPixelFormat.dwRGBBitCount == 16)	// 
-	{
-		colorDepth = 2;
-		if (ddsCaps2.ddpfPixelFormat.dwGBitMask == 0x07e0)	// 5 - 6 - 5 pixel format
-		{
-			pixelFormat = 565;
-		}
-		else if (ddsCaps2.ddpfPixelFormat.dwGBitMask == 0x03e0)	// 5 - 5 - 5 pixel format
-		{
-			pixelFormat = 555;
-		}
-	}
-	else if (ddsCaps2.ddpfPixelFormat.dwRGBBitCount == 24)
-	{
-		colorDepth = 3;
-	}
-	else if (ddsCaps2.ddpfPixelFormat.dwRGBBitCount == 32)
-	{
-		colorDepth = 4;
-		temp = 4;
-	}
-	else
-	{
-		return false;
-	}
-
-	//int offset = width % 4;	// bmp files need padding
-
-	int image_buffer_size = height * (width) * temp;
-	int bytes_per_line = width * 3;
-	int imageSize = height * bytes_per_line;
-	
-	int final_image_size = imageSize + height;
-
-	// allocate the image buffer
-	unsigned char *image = new unsigned char[image_buffer_size];
-	// allocate the secondary image buffer
-	unsigned char *buffer = new unsigned char[image_buffer_size];
-
-	// lock the display surface
-	surface->Lock(NULL,
-				&ddsCaps2,
-				DDLOCK_WAIT | DDLOCK_SURFACEMEMORYPTR,
-				NULL);
-
-	// find the source bitmap pointer
-	unsigned char *source_ptr = (unsigned char *)ddsCaps2.lpSurface;
-	unsigned char *dest_ptr = image;
-
-	// iterate thru each scanline and copy bitmap
-	for (int row = 0; row < height; row++)
-	{
-		// copy next line of data to destination
-		memcpy(dest_ptr, source_ptr, width * colorDepth);
-
-		// advance pointers by one line
-		dest_ptr	+= width * colorDepth;
-		source_ptr	+= ddsCaps2.lPitch;
-	}
-	// unlock the surface 
-	surface->Unlock(NULL);
-
-	if (colorDepth == 2)
-	{
-		if (pixelFormat == 565 )
-		{
-			// 5 - 6 - 5 pixel format
-			for (int i = 0; i < width * height; i++)
-			{
-				// extract RGB components (in BGR order), note the scaling
-				buffer[i*3 + 2] = image[i*2 + 1] & 0xf8;	// red
-				buffer[i*3 + 1] = (((image[i*2 + 1] & 0x07) << 5) | ((image[i*2 + 0] >> 6) << 3) );	// green
-				buffer[i*3 + 0] = (image[i*2 + 0] & 0x3e) << 3;	// blue
-			}
-		}
-		else
-		{
-			// 5 - 5 - 5 pixel format
-			for (int i = 0; i < width * height; i++)
-			{
-				// extract RGB components (in BGR order), note the scaling
-				buffer[i*3 + 2] = (image[i*2 + 1] & 0x7c) << 1;	// red
-				buffer[i*3 + 1] = (((image[i*2 + 1] & 0x03) << 6) | ((image[i*2 + 0] >> 5) << 3) );	// green
-				buffer[i*3 + 0] = (image[i*2 + 0] & 0x1e) << 3;	// blue
-			}
-		}
-	}
-	else if (colorDepth == 3)
-	{
-		memcpy(image, buffer, imageSize);
-	}
-	else if (colorDepth == 4)
-	{
-		source_ptr = image;
-		dest_ptr = buffer;
-
-		for (int i = 0; i < width * height; i++)
-		{
-			memcpy(dest_ptr, source_ptr, 3);
-			source_ptr += 4;
-			dest_ptr += 3;
-		}
-	}
-
-	// flip vertically
-	source_ptr = buffer;
-	dest_ptr = image + (height - 1) * (bytes_per_line);
-
-	for (int i = 0; i < height; i++)
-	{
-		memcpy(dest_ptr, source_ptr, bytes_per_line);
-
-		source_ptr += bytes_per_line;
-		dest_ptr -= (bytes_per_line);
-	}
-
-	// release the temporary image buffer
-	delete [] buffer;
-
-
-	BITMAPFILEHEADER bitmapfileheader;  // this contains the bitmapfile header
-
-	// fill in the bitmap fileheader
-	// 14 bytes long
-	bitmapfileheader.bfType = 'MB';		// Indicates the type of the file and is always set to BM
-	bitmapfileheader.bfSize = 54 + final_image_size;// Specifies the size of the whole file in bytes
-	bitmapfileheader.bfReserved1 = 0;	// Reserved -- must be set to 0
-	bitmapfileheader.bfReserved2 = 0;	// Reserved -- must be set to 0
-	bitmapfileheader.bfOffBits = 54;		// Specifies the byte offset from the BitmapFileHeader to the start of the image
-
-	BITMAPINFOHEADER bitmapinfoheader;  // this is all the info including the palette
-	// fill in the bitmap infoheader
-	// 40 bytes long
-	bitmapinfoheader.biSize = sizeof(BITMAPINFOHEADER);	// Specifies the number of bytes required by the BITMAPINFOHEADER structure.
-	bitmapinfoheader.biWidth = width;	// Specifies the width of the bitmap in pixels
-	bitmapinfoheader.biHeight = height;	// Specifies the height of the bitmap in pixels
-	bitmapinfoheader.biPlanes = 1;				// Specifies the number of planes for the target device. This member must be set to 1
-	bitmapinfoheader.biBitCount = 24;	// Specifies the number of bits per pixel. This value must be 1, 4, 8, or 24
-	bitmapinfoheader.biCompression = 0;			// Specifies the type of compression for a compressed bitmap. In a 24-bit format, the variable is set to 0
-	bitmapinfoheader.biSizeImage = final_image_size;	// Specifies the size in bytes of the image. It is valid to set this member to 0 if the bitmap is in the BI_RGB format
-	bitmapinfoheader.biXPelsPerMeter = 0;		// Specifies the horizontal resolution, in pixels per meter, of the target device for the bitmap
-	bitmapinfoheader.biYPelsPerMeter = 0;		// Specifies the vertical resolution, in pixels per meter, of the target device for the bitmap
-	bitmapinfoheader.biClrUsed = 0;				// Number of palettes used (if less than standard)
-	bitmapinfoheader.biClrImportant = 0;		// Specifies the number of color indexes considered important for displaying the bitmap
-
-	FILE *stream;
-
-	// open the file if it exists
-	if ( (stream = fopen(filename, "wb") ) == NULL)
-		return false;
-
-	// now write the bitmap file header
-	fwrite( &bitmapfileheader, 1, sizeof(BITMAPFILEHEADER), stream );
-
-	// now write the bitmap info header
-	fwrite( &bitmapinfoheader, 1, sizeof(BITMAPINFOHEADER), stream );
-
-	// now write the image out
-	fwrite( image, 1, imageSize, stream);
-
-	// close the file
-	fclose(stream);
-
-	// release the final image buffer
-	delete [] image;
-
-	return true;
+	return (SDL_SaveBMP(surface, filename) == 0);
 }
 
 struct FILENAME
@@ -210,147 +30,148 @@ struct FILENAME
 int compare_filenames( const void *arg1, const void *arg2 )
 {
    /* Compare all of both strings: */
-   return _stricmp( (*(FILENAME*)arg1).filename, (*(FILENAME*)arg2).filename );
+   return strcasecmp( (*(FILENAME*)arg1).filename, (*(FILENAME*)arg2).filename );
 }
 
 
 void ffcreate(char* path, bool delete_file)
 {
-	HANDLE hFind;
-	WIN32_FIND_DATA dataFind;
-	/*BOOL*/int bMoreFiles = /*TRUE*/1;
-	int i;
+// TODO:
+// 	HANDLE hFind;
+// 	WIN32_FIND_DATA dataFind;
+// 	/*BOOL*/int bMoreFiles = /*TRUE*/1;
+// 	int i;
 
-	int num_files = 0;
+// 	int num_files = 0;
 
-	char buffer[250];
-	strcpy(buffer, path);
-	strcat(buffer, "*.bmp");
+// 	char buffer[250];
+// 	strcpy(buffer, path);
+// 	strcat(buffer, "*.bmp");
 
-	hFind = FindFirstFile(buffer, &dataFind);
+// 	hFind = FindFirstFile(buffer, &dataFind);
 
-	FILENAME* file_list = NULL;
+// 	FILENAME* file_list = NULL;
 
-	// get all the *.bmp files in the directory
-	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
-	{
-		if (strlen(dataFind.cFileName) < MAX_BMP_LENGTH)
-		{
-			file_list = (FILENAME*)realloc(file_list, sizeof(FILENAME) * (num_files + 1));
-			memset(&file_list[num_files], 0 , sizeof(FILENAME));
+// 	// get all the *.bmp files in the directory
+// 	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
+// 	{
+// 		if (strlen(dataFind.cFileName) < MAX_BMP_LENGTH)
+// 		{
+// 			file_list = (FILENAME*)realloc(file_list, sizeof(FILENAME) * (num_files + 1));
+// 			memset(&file_list[num_files], 0 , sizeof(FILENAME));
 
-			strcpy(file_list[num_files].filename, dataFind.cFileName);
+// 			strcpy(file_list[num_files].filename, dataFind.cFileName);
 
-			num_files++;
-		}
+// 			num_files++;
+// 		}
 
-		bMoreFiles = FindNextFile(hFind, &dataFind);
-	}
+// 		bMoreFiles = FindNextFile(hFind, &dataFind);
+// 	}
 
-	FindClose(hFind);
+// 	FindClose(hFind);
 
-	strcpy(buffer, path);
-	strcat(buffer, "*.*");
+// 	strcpy(buffer, path);
+// 	strcat(buffer, "*.*");
 
-	hFind = FindFirstFile(buffer, &dataFind);
-	bMoreFiles = /*TRUE*/1;
+// 	hFind = FindFirstFile(buffer, &dataFind);
+// 	bMoreFiles = /*TRUE*/1;
 
-	// get all the directories
-	while (hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
-	{
-		if ((dataFind.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && dataFind.cFileName[0] != '.')
-		{
-			strcpy(buffer, path);
-			strcat(buffer, dataFind.cFileName);
-			strcat(buffer, "\\");
+// 	// get all the directories
+// 	while (hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
+// 	{
+// 		if ((dataFind.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && dataFind.cFileName[0] != '.')
+// 		{
+// 			strcpy(buffer, path);
+// 			strcat(buffer, dataFind.cFileName);
+// 			strcat(buffer, "\\");
 
-			ffcreate(buffer, delete_file);
-		}
+// 			ffcreate(buffer, delete_file);
+// 		}
 
-		bMoreFiles = FindNextFile(hFind, &dataFind);
-	}
+// 		bMoreFiles = FindNextFile(hFind, &dataFind);
+// 	}
 
-	FindClose(hFind);
+// 	FindClose(hFind);
 
-	if (num_files == 0)
-		return;
-
-
-	////////////// Sort the filenames alphabetically
-	qsort(file_list, num_files, sizeof(FILENAME), compare_filenames);
+// 	if (num_files == 0)
+// 		return;
 
 
-	FILE *output, *input;
+// 	////////////// Sort the filenames alphabetically
+// 	qsort(file_list, num_files, sizeof(FILENAME), compare_filenames);
 
-	strcpy(buffer, path);
-	strcat(buffer, "dir.ff");
 
-	if ((output = fopen(buffer, "wb")) == NULL)
-	{
-		return;
-	}
+// 	FILE *output, *input;
 
-	int temp = num_files + 1;
+// 	strcpy(buffer, path);
+// 	strcat(buffer, "dir.ff");
 
-	fwrite(&temp, sizeof(int), 1, output);
+// 	if ((output = fopen(buffer, "wb")) == NULL)
+// 	{
+// 		return;
+// 	}
 
-	FILENAME dummy;
-	memset(&dummy, 0, sizeof(FILENAME));
-	for (i = 0; i < num_files + 1; i++)
-		fwrite(&dummy, 17, 1, output);
+// 	int temp = num_files + 1;
 
-	unsigned char data_buffer[DATA_BUFFER_SIZE];
+// 	fwrite(&temp, sizeof(int), 1, output);
 
-	int file_offset_location = 4 + (num_files + 1) * 17;
+// 	FILENAME dummy;
+// 	memset(&dummy, 0, sizeof(FILENAME));
+// 	for (i = 0; i < num_files + 1; i++)
+// 		fwrite(&dummy, 17, 1, output);
 
-	for (i = 0; i < num_files; i++)
-	{
-		strcpy(buffer, path);
-		strcat(buffer, file_list[i].filename);
+// 	unsigned char data_buffer[DATA_BUFFER_SIZE];
 
-		file_list[i].file_location = file_offset_location;
+// 	int file_offset_location = 4 + (num_files + 1) * 17;
 
-		if ((input = fopen(buffer, "rb")) == NULL)
-		{
-			fclose(output);
-			return;
-		}
+// 	for (i = 0; i < num_files; i++)
+// 	{
+// 		strcpy(buffer, path);
+// 		strcat(buffer, file_list[i].filename);
 
-		int amount_read;
+// 		file_list[i].file_location = file_offset_location;
 
-		while ((amount_read = fread(data_buffer, 1, DATA_BUFFER_SIZE, input)) != 0)
-		{
-			file_offset_location += amount_read;
-			fwrite(data_buffer, 1, amount_read, output);
-		}
+// 		if ((input = fopen(buffer, "rb")) == NULL)
+// 		{
+// 			fclose(output);
+// 			return;
+// 		}
 
-		fclose(input);
+// 		int amount_read;
 
-		// delete file if option has been selected
-		if (delete_file)
-		{
-			// remove read only attribute
-			_chmod(buffer, _S_IREAD | _S_IWRITE);
-			remove(buffer);
-		}
-	}
+// 		while ((amount_read = fread(data_buffer, 1, DATA_BUFFER_SIZE, input)) != 0)
+// 		{
+// 			file_offset_location += amount_read;
+// 			fwrite(data_buffer, 1, amount_read, output);
+// 		}
 
-	// go to fourth byte in file
-	fseek(output, sizeof(int), SEEK_SET);
+// 		fclose(input);
 
-	for (i = 0; i < num_files; i++)
-	{
-		fwrite(&file_list[i], 17, 1, output);
-	}
+// 		// delete file if option has been selected
+// 		if (delete_file)
+// 		{
+// 			// remove read only attribute
+// 			_chmod(buffer, _S_IREAD | _S_IWRITE);
+// 			remove(buffer);
+// 		}
+// 	}
 
-	dummy.file_location = file_offset_location;
+// 	// go to fourth byte in file
+// 	fseek(output, sizeof(int), SEEK_SET);
 
-	fwrite(&dummy, sizeof(FILENAME), 1, output);
+// 	for (i = 0; i < num_files; i++)
+// 	{
+// 		fwrite(&file_list[i], 17, 1, output);
+// 	}
 
-	fclose(output);
+// 	dummy.file_location = file_offset_location;
 
-	if (file_list)
-		delete [] file_list;
+// 	fwrite(&dummy, sizeof(FILENAME), 1, output);
+
+// 	fclose(output);
+
+// 	if (file_list)
+// 		delete [] file_list;
 }
 
 bool compact(char *file_name, /*BOOL*/int remove_comments)
@@ -588,32 +409,33 @@ bool compact(char *file_name, /*BOOL*/int remove_comments)
 	return true;
 }
 
-void compressAll(/*BOOL*/int delete_file, BOOL remove_comments)
+void compressAll(/*BOOL*/int delete_file, /*BOOL*/int remove_comments)
 {
-	HANDLE hFind;
-	WIN32_FIND_DATA dataFind;
-	/*BOOL*/int bMoreFiles = /*TRUE*/1;
+// TODO:
+// 	HANDLE hFind;
+// 	WIN32_FIND_DATA dataFind;
+// 	/*BOOL*/int bMoreFiles = /*TRUE*/1;
 
-	char buffer[250];
-	sprintf(buffer, "%sstory\\*.c", current_map->dmod_path);
+// 	char buffer[250];
+// 	sprintf(buffer, "%sstory\\*.c", current_map->dmod_path);
 
-	hFind = FindFirstFile(buffer, &dataFind);
+// 	hFind = FindFirstFile(buffer, &dataFind);
 
-	// get all the *.c files in the directory
-	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
-	{
-		sprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
-		if (compact(buffer, remove_comments) == true)
-		{
-			if (delete_file)
-			{
-				sprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
-				remove(buffer);
-			}
-		}
+// 	// get all the *.c files in the directory
+// 	while(hFind != INVALID_HANDLE_VALUE && bMoreFiles == /*TRUE*/1)
+// 	{
+// 		sprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
+// 		if (compact(buffer, remove_comments) == true)
+// 		{
+// 			if (delete_file)
+// 			{
+// 				sprintf(buffer, "%sstory\\%s", current_map->dmod_path, dataFind.cFileName);
+// 				remove(buffer);
+// 			}
+// 		}
 
-		bMoreFiles = FindNextFile(hFind, &dataFind);
-	}
+// 		bMoreFiles = FindNextFile(hFind, &dataFind);
+// 	}
 
-	FindClose(hFind);
+// 	FindClose(hFind);
 }
