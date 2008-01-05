@@ -54,9 +54,6 @@ bool hover_sprite_hardness = false;
 bool help_text = true;
 bool update_minimap = false;
 
-// TODO:
-//int help_text_color = RGB(255,255,0);
-
 int screen_gap = 1;
 int max_undo_level = 50;
 int auto_save_time = 0;

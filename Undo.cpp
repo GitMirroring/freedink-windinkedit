@@ -127,42 +127,42 @@ void Undo::doAction(UNDO_ACTION* action)
 	}
 	else if (action->type == UT_HARD_TILE_EDIT)
 	{
-		int hard_tile_num = action->hard_tile_edit.hard_tile_num;
+// 		int hard_tile_num = action->hard_tile_edit.hard_tile_num;
 
-		memcpy(current_map->hard_tile_selector.hardTile[hard_tile_num],
-			action->hard_tile_edit.new_tile_data, 
-			sizeof(action->hard_tile_edit.new_tile_data));
+// 		memcpy(current_map->hard_tile_selector.hardTile[hard_tile_num],
+// 			action->hard_tile_edit.new_tile_data, 
+// 			sizeof(action->hard_tile_edit.new_tile_data));
 
-		current_map->hard_tile_selector.unloadSurface(hard_tile_num);
+// 		current_map->hard_tile_selector.unloadSurface(hard_tile_num);
 
-		mainWnd->SetStatusText(wxT("Action: Hard Tile Edited"));
+// 		mainWnd->SetStatusText(wxT("Action: Hard Tile Edited"));
 	}
 	else if (action->type == UT_TRANSFORM_HARD_TILE)
 	{
-		//load into local varibles the hardness to trasnform into
-		//and the hard tile number
-		int hard_tile = action->transform_hard_tile.tile_num;
-		int hardness = action->transform_hard_tile.hardness;
+// 		//load into local varibles the hardness to trasnform into
+// 		//and the hard tile number
+// 		int hard_tile = action->transform_hard_tile.tile_num;
+// 		int hardness = action->transform_hard_tile.hardness;
 
-		//unload surface so that the hardness is acctually updated on the screen
-		//not just in memory.
-		current_map->hard_tile_selector.unloadSurface(hard_tile);
+// 		//unload surface so that the hardness is acctually updated on the screen
+// 		//not just in memory.
+// 		current_map->hard_tile_selector.unloadSurface(hard_tile);
 
-		int index;
-		//count up all 2500 hardness values (50x50)
-		for (int i = 0; i < 50; i++)
-		{
-			for (int j = 0; j < 50; j++)
-			{
-				index = current_map->hard_tile_selector.hardTile[hard_tile][i][j];
-				//transform only if the current pixel is hard.
+// 		int index;
+// 		//count up all 2500 hardness values (50x50)
+// 		for (int i = 0; i < 50; i++)
+// 		{
+// 			for (int j = 0; j < 50; j++)
+// 			{
+// 				index = current_map->hard_tile_selector.hardTile[hard_tile][i][j];
+// 				//transform only if the current pixel is hard.
 
-				if (index)
-					current_map->hard_tile_selector.hardTile[hard_tile][i][j] = hardness;
-			}
-		}
+// 				if (index)
+// 					current_map->hard_tile_selector.hardTile[hard_tile][i][j] = hardness;
+// 			}
+// 		}
 
-		mainWnd->SetStatusText(wxT("Action: Transformed Hard Tile"));
+// 		mainWnd->SetStatusText(wxT("Action: Transformed Hard Tile"));
 	}
 	else if (action->type == UT_SCREEN_CREATE)
 	{
@@ -448,27 +448,27 @@ void Undo::undoAction()
 	}
 	else if (action->type == UT_HARD_TILE_EDIT)
 	{
-		int hard_tile_num = action->hard_tile_edit.hard_tile_num;
+// 		int hard_tile_num = action->hard_tile_edit.hard_tile_num;
 
-		memcpy(current_map->hard_tile_selector.hardTile[hard_tile_num],
-			action->hard_tile_edit.old_tile_data, 
-			sizeof(action->hard_tile_edit.old_tile_data));
+// 		memcpy(current_map->hard_tile_selector.hardTile[hard_tile_num],
+// 			action->hard_tile_edit.old_tile_data, 
+// 			sizeof(action->hard_tile_edit.old_tile_data));
 
-		current_map->hard_tile_selector.unloadSurface(hard_tile_num);
+// 		current_map->hard_tile_selector.unloadSurface(hard_tile_num);
 
-		mainWnd->SetStatusText(wxT("Undo Action: Hard Tile Edited"));
+// 		mainWnd->SetStatusText(wxT("Undo Action: Hard Tile Edited"));
 	}
 	else if (action->type == UT_TRANSFORM_HARD_TILE)
 	{
-		int tile_num = action->transform_hard_tile.tile_num;
+// 		int tile_num = action->transform_hard_tile.tile_num;
 		
-		//unload surface so that the hardness is acctually updated on the screen
-		//not just in memory.
-		current_map->hard_tile_selector.unloadSurface(tile_num);
+// 		//unload surface so that the hardness is acctually updated on the screen
+// 		//not just in memory.
+// 		current_map->hard_tile_selector.unloadSurface(tile_num);
 
-		memcpy(current_map->hard_tile_selector.hardTile[tile_num], action->transform_hard_tile.old_tile_data, 2500);
+// 		memcpy(current_map->hard_tile_selector.hardTile[tile_num], action->transform_hard_tile.old_tile_data, 2500);
 
-		mainWnd->SetStatusText(wxT("Undo Action: Transformed Hard Tile"));
+// 		mainWnd->SetStatusText(wxT("Undo Action: Transformed Hard Tile"));
 	}
 	else if (action->type == UT_SCREEN_CREATE)
 	{

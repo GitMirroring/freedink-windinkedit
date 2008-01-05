@@ -6,7 +6,8 @@ all: WinDinkedit
 OBJS=WinDinkedit.o Globals.o OpenDmod_Base.o OpenDmod.o			\
 	MainFrame_Base.o MainFrm.o Colors.o GraphicsManager.o Map.o	\
 	Map2.o SDL_port.o Screen.o Sprite.o Engine.o Undo.o Tools.o	\
-	Sequence.o Common.o Minimap.o
+	Sequence.o Common.o Minimap.o Tile.o ImportMap.o		\
+	WinDinkeditDoc.o LeftView.o
 
 
 # WinDinkedit: Colors.o Common.o Engine.o Fastfile.o Globals.o		\
@@ -32,4 +33,6 @@ WinDinkedit.cpp: OpenDmod_Base.cpp MainFrame_Base.cpp
 	wxglade -g XRC -o $@ $<
 
 clean:
-	rm -f $(OBJS) WinDinkedit OpenDmod_Base.h MainFrame_Base.h
+	rm -f $(OBJS) WinDinkedit OpenDmod_Base.cpp OpenDmod_Base.h	\
+		OpenDmod_Base.o MainFrame_Base.cpp MainFrame_Base.h	\
+		MainFrame_Base.o

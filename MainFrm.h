@@ -7,7 +7,8 @@
     #include <wx/wx.h>
 #endif
 
-//#include <wx/splitter.h>
+#include <wx/splitter.h>
+#include <wx/treectrl.h>
 #include <wx/xrc/xmlres.h>
 #include <wx/docview.h>
 #include "MainFrame_Base.h"

@@ -1,3 +1,10 @@
+Lines that begin with '//' (without leading space) are original code
+that was commented out for the purpose of this port. Either
+temporarily (to make the application compile) or permanently (replaced
+by the code below it).
+
+Things that need to be done:
+
 - Implement the toolbar with icons (new / open /save / cut / copy /
   paste/ help).
 

@@ -91,8 +91,8 @@ int Screen::drawHardTiles(int x_offset, int y_offset)
 			}
 
 			// render the tile
-			current_map->hard_tile_selector.renderHardness(x * TILEWIDTH + x_offset, y * TILEHEIGHT + y_offset, 
-				hard_tile_num, true);
+// 			current_map->hard_tile_selector.renderHardness(x * TILEWIDTH + x_offset, y * TILEHEIGHT + y_offset, 
+// 				hard_tile_num, true);
 		}
 	}
 	return true;

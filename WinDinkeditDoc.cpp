@@ -28,7 +28,7 @@ IMPLEMENT_DYNAMIC_CLASS(CWinDinkeditDoc, wxDocument)
 
 BEGIN_EVENT_TABLE(CWinDinkeditDoc, wxDocument)
 	//{{AFX_MSG_MAP(CWinDinkeditDoc)
-	ON_COMMAND(ID_DMOD_PROPERTIES, OnDmodProperties)
+//	ON_COMMAND(ID_DMOD_PROPERTIES, OnDmodProperties)
 	//}}AFX_MSG_MAP
 END_EVENT_TABLE()
 
@@ -38,14 +38,14 @@ END_EVENT_TABLE()
 CWinDinkeditDoc::CWinDinkeditDoc()
 {
 	// TODO: add one-time construction code here
-	SetModifiedFlag(false);
+	Modify(false);
 }
 
 CWinDinkeditDoc::~CWinDinkeditDoc()
 {
 }
 
-/*BOOL*/int CWinDinkeditDoc::OnNewDocument()
+bool  CWinDinkeditDoc::OnNewDocument()
 {
 	if (!wxDocument::OnNewDocument())
 		return /*FALSE*/0;
@@ -84,7 +84,7 @@ void CWinDinkeditDoc::Dump(CDumpContext& dc) const
 	}
 
 	// dmod being opened has not been modified yet
-	SetModifiedFlag(/*FALSE*/0);
+	Modify(false);
 
 	wxString dmod_path = main_dink_path + Dmod_Name;
 
@@ -109,7 +109,7 @@ void CWinDinkeditDoc::Dump(CDumpContext& dc) const
 	return /\*TRUE*\/1;
 }*/
 
-void CWinDinkeditDoc::OnCloseDocument() 
+bool CWinDinkeditDoc::OnCloseDocument() 
 {
 	if (current_map)
 	{
@@ -117,7 +117,7 @@ void CWinDinkeditDoc::OnCloseDocument()
 		current_map = NULL;
 	}
 	
-	wxDocument::OnCloseDocument();
+	return wxDocument::OnCloseDocument();
 }
 
 /*BOOL*/int CWinDinkeditDoc::CanCloseFrame(wxFrame* pFrame) 
@@ -125,7 +125,8 @@ void CWinDinkeditDoc::OnCloseDocument()
 	// now close the dmod
 	if (current_map && IsModified())
 	{
-		int result = wxMessageBox(NULL, "Save changes to dmod?", "Save Dmod?", wxYES_NOCANCEL | MB_ICONWARNING);
+		int result = ::wxMessageBox(wxT("Save changes to dmod?"), wxT("Save Dmod?"),
+					    wxYES_NO | wxCANCEL | wxICON_EXCLAMATION);
 
 		if (result == wxYES)
 		{
@@ -145,12 +146,12 @@ void CWinDinkeditDoc::OnCloseDocument()
 
 void CWinDinkeditDoc::OnDmodProperties() 
 {
-	DmodPropertiesDialog newdlg(NULL);
-
-	newdlg.DoModal();
+	printf("CWinDinkeditDoc::OnDmodProperties: TODO\n");
+// 	DmodPropertiesDialog newdlg(NULL);
+// 	newdlg.DoModal();
 }
 
-/*BOOL*/int CWinDinkeditDoc::SaveModified() 
+bool CWinDinkeditDoc::OnSaveModified() 
 {
-	return wxDocument::SaveModified();
+	return wxDocument::OnSaveModified();
 }

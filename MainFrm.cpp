@@ -28,7 +28,7 @@ CMainFrame* mainWnd;
 //   };
 BEGIN_EVENT_TABLE(CMainFrame, wxFrame)
 	//{{AFX_MSG_MAP(CWinDinkeditApp)
-	EVT_MENU(wxID_ABOUT, CMainFrame::OnAppAbout)
+	EVT_MENU(XRCID("wxID_ABOUT"), CMainFrame::OnAppAbout)
 //	EVT_MENU(ID_NEW_DMOD, CMainFrame::OnNewDmod)
 	//}}AFX_MSG_MAP
 	// Standard file based document commands
@@ -71,8 +71,10 @@ static unsigned int indicators[] =
 /////////////////////////////////////////////////////////////////////////////
 // CMainFrame construction/destruction
 
+//CMainFrame::CMainFrame()
 CMainFrame::CMainFrame()
 {
+
 	mainWnd = this;
 //	wxMenu *menuFile = new wxMenu;
 	

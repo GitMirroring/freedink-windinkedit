@@ -5,7 +5,7 @@
 #endif
 
 
-#include <fstream.h>
+#include <fstream>
 #include <string.h>
 
 #include "ImportMap.h"
@@ -52,7 +52,8 @@ int ImportMap::loadMap(wxString pathname)
 	FILE *stream;
 
 	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", pathname, "dink.dat");
+	const char *tmp = pathname.fn_str();
+	sprintf(filename, "%s%s", tmp, "dink.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;
@@ -100,7 +101,9 @@ void ImportMap::tileClicked()
 
 		if (current_map->screen[dest_tile] != NULL)
 		{
-			wxMessageBox(NULL, "You cannot place a screen on an existing one, you must delete the target screen first", "Error", wxOK);
+			::wxMessageBox(wxT("You cannot place a screen on an existing one,"
+					   " you must delete the target screen first"),
+				       wxT("Error"));
 			return;
 		}
 	
@@ -126,7 +129,8 @@ int ImportMap::importScreen(wxString pathname, int src_screen, int dest_screen)
 	FILE *stream;
 
 	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", pathname, "map.dat");
+	const char* tmp = pathname.fn_str();
+	sprintf(filename, "%s%s", tmp, "map.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;

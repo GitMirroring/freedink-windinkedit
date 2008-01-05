@@ -1,8 +1,9 @@
 #include "WinDinkedit.h"
 
 #include "MainFrm.h"
-// #include "WinDinkeditDoc.h"
-// #include "LeftView.h"
+#include "WinDinkeditDoc.h"
+#include "LeftView.h"
+
 #include "Globals.h"
 #include "Colors.h"
 // #include "Map.h"
@@ -10,7 +11,7 @@
 // #include "NewDmodDialog.h"
 
 #include "OpenDmod.h"
-#include "MainFrame_Base.h"
+#include "MainFrm.h"
 
 #include "SDL.h"
 
@@ -48,7 +49,7 @@ bool CWinDinkeditApp::OnInit()
 	while (!wxFileName::DirExists(buffer))
 	{
 	  ::wxMessageBox(_("The Dink reference directory cannot be located."
-									 " Please select it (it contains among others 'dink/Tiles' and 'dink/Graphics'."));
+			   " Please select it (it contains among others 'dink/Tiles' and 'dink/Graphics'."));
 		// failed to open dink.exe, path is wrong
 		main_dink_path = ::wxDirSelector();
 
@@ -74,6 +75,27 @@ bool CWinDinkeditApp::OnInit()
 	}
 
 
+
+
+	
+	/* SDL */
+	/* Init 'light' SDL */
+	if (SDL_Init(SDL_INIT_TIMER) == -1)
+		{
+			fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
+			return 0;
+		}
+	// putenv("SDL_VIDEODRIVER=dummy");
+	lpddsprimary = SDL_SetVideoMode(640, 480, 0, SDL_SWSURFACE);
+	
+	colorformat = lpddsprimary->format->BytesPerPixel;
+	if (!(colorformat == 2 || colorformat == 3 || colorformat == 4))
+		{
+			::wxMessageBox(wxT("Invalid Color Depth, please use either 16, 24, or 32 bit color depth."),
+				       wxT("Error: Invalid Color Depth"));
+			return false;
+		}
+		
 	// Change the registry key under which our settings are stored.
 	// TODO: You should modify this string to be something appropriate
 	// such as the name of your company or organization.
@@ -91,12 +113,11 @@ bool CWinDinkeditApp::OnInit()
 	m_docManager = new wxDocManager;
 	m_docManager->SetMaxDocsOpen(1); // required?
 
-// 	wxDocTemplate* pDocTemplate;
-// 	pDocTemplate = new wxDocTemplate(
-// 		m_docManager, "D-Mod", "*", "", "", "Name-for-Doc", "Name-for-View",
-// 		CLASSINFO(CWinDinkeditDoc),
-// 		CLASSINFO(CLeftView));
-// 	AddDocTemplate(pDocTemplate);
+ 	wxDocTemplate* pDocTemplate;
+ 	pDocTemplate = new wxDocTemplate(
+		m_docManager, wxT("D-Mod"), wxT("*"), wxT(""), wxT(""), wxT("Name-for-Doc"), wxT("Name-for-View"),
+ 		CLASSINFO(CWinDinkeditDoc),
+ 		CLASSINFO(CLeftView));
 
 	// Parse command line for standard shell commands, DDE, file open
 // TODO:
@@ -137,6 +158,8 @@ bool CWinDinkeditApp::OnInit()
 	CMainFrame* frame2 = new CMainFrame();
  	frame2->Show(true);
 
+	//wxDocParentFrame *main_frame = new wxDocParentFrame(m_docManager, (wxFrame *) NULL, wxID_ANY, _T("WinDinkedit"));
+
 	wxString choices[3];
 	choices[0] = wxT("dink");
 	choices[1] = wxT("island");
@@ -147,25 +170,6 @@ bool CWinDinkeditApp::OnInit()
 //	{
 //		OpenDocumentFile(buffer);
 //	}
-
-
-	/* SDL */
-	/* Init 'light' SDL */
-	if (SDL_Init(SDL_INIT_TIMER) == -1)
-	  {
-	    fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
-	    return 0;
-	  }
-	putenv("SDL_VIDEODRIVER=dummy");
-	lpddsprimary = SDL_SetVideoMode(640, 480, 0, SDL_SWSURFACE);
-
-	colorformat = lpddsprimary->format->BytesPerPixel;
-  if (!(colorformat == 2 || colorformat == 3 || colorformat == 4))
-    {
-      ::wxMessageBox(wxT("Invalid Color Depth, please use either 16, 24, or 32 bit color depth."),
-										 wxT("Error: Invalid Color Depth"));
-      return false;
-    }
 
   return true;
 }

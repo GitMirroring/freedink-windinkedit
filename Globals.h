@@ -142,7 +142,6 @@ extern int screen_gap;
 extern int max_undo_level;
 extern int auto_save_time;
 extern int tile_brush_size;
-extern int help_text_color;
 
 extern bool update_minimap;
 

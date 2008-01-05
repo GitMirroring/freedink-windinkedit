@@ -4,7 +4,6 @@
     #include <wx/wx.h>
 #endif
 
-
 #include "Tile.h"
 #include "Globals.h"
 
@@ -13,6 +12,10 @@
 #include "GraphicsManager.h"
 #include "Colors.h"
 #include "Common.h"
+
+#include "SDL.h"
+#include "SDL_port.h"
+#include "SDL_image.h"
 
 Tile::Tile(int file_source)
 {
@@ -24,7 +27,7 @@ Tile::~Tile()
 {
 	if (image)
 	{
-		image->Release();
+		SDL_FreeSurface(image);
 		image = NULL;
 	}
 }
@@ -32,14 +35,14 @@ Tile::~Tile()
 int Tile::loadSurface()
 {
 	char bmp_file[PATH_MAX];
+	const char *tmp = current_map->dmod_path.fn_str();
+	sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", tmp, file_location);
 	
-	sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", current_map->dmod_path, file_location);
-	
-	if ((image = DDLoadBitmap(bmp_file, width, height)) == NULL)
+	if ((image = IMG_Load(bmp_file)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", dink_path, file_location);
-		if ((image = DDLoadBitmap(bmp_file, width, height)) == NULL)
+		sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", tmp, file_location);
+		if ((image = IMG_Load(bmp_file)) == NULL)
 			return false;
 	}
 
@@ -68,18 +71,9 @@ int Tile::renderAll(int x, int y, int dest_width, int dest_height)
 	dest_rect.bottom = y + int(double(dest_height) * (double(height) / double(SCREEN_HEIGHT)));
 
 	// blt to destination surface
-	HRESULT hr = lpddsback->Blt(&dest_rect, image, NULL, DDBLT_WAIT, NULL);
+	Blt(lpddsback, &dest_rect, image, NULL);
 
 	graphics_manager.moveLocation(graphic_que_location);
-
-	if(hr == DDERR_SURFACELOST)
-	{
-		if(image->IsLost())
-		{
-			image->Restore();
-			loadSurface();
-		}
-	}
 
 	return true;
 } // end render
@@ -106,18 +100,9 @@ int Tile::render(struct rect dest_rect, int tileX, int tileY, SDL_Surface* &surf
 		return false;
 
 	// blt to destination surface
-	HRESULT hr = surface->Blt(&dest_rect, image, &source_rect, DDBLT_WAIT, NULL);
+	Blt(surface, &dest_rect, image, &source_rect);
 
 	graphics_manager.moveLocation(graphic_que_location);
-
-	if(hr == DDERR_SURFACELOST)
-	{
-		if(image->IsLost())
-		{
-			image->Restore();
-			loadSurface();
-		}
-	}
 
 	return true;
 }

@@ -70,8 +70,8 @@ Map::Map(wxString dmod_path)
 void Map::finishLoading()
 {
 	minimap = new Minimap();
-	sprite_library.readList();
-	sprite_selector.createList();
+// 	sprite_library.readList();
+// 	sprite_selector.createList();
 //	mainWnd->GetLeftPane()->PopulateTree();
 	Game_Main();
 }
@@ -98,7 +98,7 @@ Map::~Map()
 	}
 
 	deallocate_map();
-	hard_tile_selector.unloadAllBitmaps();
+//	hard_tile_selector.unloadAllBitmaps();
 	release_tile_bmps();
 	deallocate_sequences();
 
@@ -351,9 +351,9 @@ void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 	
 	memcpy(mouseSprite, sprite, sizeof(Sprite));
 
-	sprite_selector.currentSequence = mouseSprite->sequence;
-	sprite_selector.currentFrame = mouseSprite->frame;
-	sprite_selector.showFrames = true;
+// 	sprite_selector.currentSequence = mouseSprite->sequence;
+// 	sprite_selector.currentFrame = mouseSprite->frame;
+// 	sprite_selector.showFrames = true;
 
 	int screen_x = screen_num % MAP_COLUMNS;
 	int screen_y = screen_num / MAP_COLUMNS;

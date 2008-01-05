@@ -75,7 +75,7 @@ int Map::save_dmod()
 	{
 		return false;
 	}
-	sprite_library.storeList();
+// 	sprite_library.storeList();
 	if (!save_hard_dat())
 	{
 		return false;
@@ -160,7 +160,7 @@ int Map::save_hard_dat(void)
 		{ 
 			for (int x = 0; x < TILEWIDTH; x++) 
 			{ 
-				hard_tile.data[x][y] = hard_tile_selector.hardTile[i][y][x]; 
+// 				hard_tile.data[x][y] = hard_tile_selector.hardTile[i][y][x]; 
 			} 
 		} 
  
@@ -226,7 +226,7 @@ int Map::parse_hard_dat(void)
 		if(!fread(&hard_tile, sizeof(DUMMY_HARD_TILE), 1, stream))
 			return false;
 
-		dest_ptr = hard_tile_selector.hardTile[i][0];
+// 		dest_ptr = hard_tile_selector.hardTile[i][0];
 
 		// fix the messed up file format
 		for (int y = 0; y < TILEHEIGHT; y++)
@@ -761,7 +761,8 @@ int Map::save_map_dat()
 	memset(dummy_array, 0, 1024);
 
 	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", dmod_path, "map.dat");
+	const char *tmp = dmod_path.fn_str();
+	sprintf(filename, "%s%s", tmp, "map.dat");
 
 	//DUMMY_SPRITE sprite_data[MAX_SPRITES];
 	DUMMY_TILE tile_data[SCREEN_TILE_HEIGHT][SCREEN_TILE_WIDTH];

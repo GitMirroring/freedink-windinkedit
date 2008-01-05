@@ -39,6 +39,8 @@ extern unsigned int color_other_tile_hardness;
 
 extern unsigned int color_polygon_fill_hardness;
 
+extern unsigned int help_text_color;
+
 extern int colorformat;
 
 #endif

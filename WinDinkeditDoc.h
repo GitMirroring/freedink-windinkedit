@@ -26,7 +26,7 @@ public:
 	virtual bool OnCloseDocument();
 	virtual /*BOOL*/int CanCloseFrame(wxFrame* pFrame);
 	protected:
-	virtual /*BOOL*/int SaveModified();
+	virtual bool OnSaveModified();
 	//}}AFX_VIRTUAL
 
 // Implementation

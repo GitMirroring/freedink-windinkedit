@@ -8,7 +8,7 @@
 class Sprite;
 class CWinDinkeditDoc;
 
-class CWinDinkeditView : public CListView
+class CWinDinkeditView : public wxView
 {
 public:
 	void displaySpriteMenu(Sprite* sprite, int screen_num, int sprite_num, int x, int y);
@@ -17,7 +17,7 @@ public:
 
 protected: // create from serialization only
 	CWinDinkeditView();
-	DECLARE_DYNAMIC_CLASS(CWinDinkeditView)
+	DECLARE_DYNAMIC_CLASS(wxView)
 
 // Attributes
 public:

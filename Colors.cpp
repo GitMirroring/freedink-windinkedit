@@ -42,6 +42,8 @@ unsigned int color_other_tile_hardness;
 
 unsigned int color_polygon_fill_hardness;
 
+unsigned int help_text_color;
+
 int colorformat;
 
 int setColors()
@@ -64,6 +66,7 @@ int setColors()
   color_low_tile_hardness       = DDColorMatch(lpddsprimary,   0, 220, 220);
   color_other_tile_hardness     = DDColorMatch(lpddsprimary, 255,   0, 255);
   color_polygon_fill_hardness   = DDColorMatch(lpddsprimary, 255,   0,   0);
+  help_text_color               = DDColorMatch(lpddsprimary, 255, 255,   0);
 
   return true;
 }

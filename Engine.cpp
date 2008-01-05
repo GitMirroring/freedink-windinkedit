@@ -61,9 +61,10 @@ int Game_Init()
 
 	// TODO: clean-up memory in case we're loading another D-Mod
 
-	spriteeditor = new SpriteEditor();
+// 	spriteeditor = new SpriteEditor();
 
-	initializeInput();
+// (Interface.cpp)
+// 	initializeInput();
 
 //	if (auto_save_time)
 //		SetTimer(mainWnd->GetSafeHwnd(), TIMER_AUTO_SAVE, auto_save_time * 60000, NULL);
@@ -93,8 +94,8 @@ int resize_map_window(int new_width, int new_height)
 	current_map->window_height = new_height;
 	current_map->updateMapPosition(current_map->window.left, current_map->window.top);
 
-	current_map->sprite_selector.resizeScreen();
-	current_map->hard_tile_selector.resizeScreen();
+// 	current_map->sprite_selector.resizeScreen();
+// 	current_map->hard_tile_selector.resizeScreen();
 	current_map->minimap->resizeScreen();
 
 	return /*TRUE*/1;
@@ -170,9 +171,9 @@ int Game_Main(void)
 			}
 			else
 			{
-				current_map->tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
+// 				current_map->tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
 			}
-			current_map->tile_selector.screenRender();
+//  			current_map->tile_selector.screenRender();
 
 			ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 90);
 			ScreenText("Press 'R' for Sprite mode, 'T' for Tile Mode, and 'H' for Hardness Mode", 70);
@@ -189,9 +190,9 @@ int Game_Main(void)
 				(dest, color_mouse_box, 1);
 			} else 
 			{
-				current_map->hard_tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
+// 				current_map->hard_tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
 			}
-			current_map->hard_tile_selector.screenRender();
+// 			current_map->hard_tile_selector.screenRender();
 		
 			ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 90);
 			ScreenText("Press 'R' for Sprite mode, 'T' for Tile Mode, and 'H' for Hardness Mode.", 70);
@@ -221,15 +222,15 @@ int Game_Main(void)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-		current_map->sprite_selector.render();
-		current_map->sprite_selector.drawGrid(mouse_x_position, mouse_y_position);
+// 		current_map->sprite_selector.render();
+// 		current_map->sprite_selector.drawGrid(mouse_x_position, mouse_y_position);
 	}
 	// check if tile selector should be shown
 	else if (current_map->render_state == SHOW_TILE_SELECTOR)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-		current_map->tile_selector.render();
+// 		current_map->tile_selector.render();
 
 		if (draw_box)
 		{
@@ -238,7 +239,7 @@ int Game_Main(void)
 		}
 		else
 		{
-			current_map->tile_selector.renderTileHover(mouse_x_position, mouse_y_position);
+// 			current_map->tile_selector.renderTileHover(mouse_x_position, mouse_y_position);
 		}
 	}
 	// check if sprite selector should be shown
@@ -246,8 +247,8 @@ int Game_Main(void)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-		current_map->hard_tile_selector.render();
-		current_map->hard_tile_selector.drawGrid(mouse_x_position, mouse_y_position);
+// 		current_map->hard_tile_selector.render();
+// 		current_map->hard_tile_selector.drawGrid(mouse_x_position, mouse_y_position);
 	}
 	else if (current_map->render_state == SHOW_SCREEN_IMPORTER)
 	{
@@ -257,7 +258,7 @@ int Game_Main(void)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-		current_map->hard_tile_selector.displayEditor(mouse_x_position, mouse_y_position);
+// 		current_map->hard_tile_selector.displayEditor(mouse_x_position, mouse_y_position);
 
 		ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
 		ScreenText("Click a hard box to change the hardness.", 50);
@@ -269,8 +270,8 @@ int Game_Main(void)
 		{
 			// fills the back buffer with black
 			SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-			spriteeditor->DrawSprite();
-			spriteeditor->DrawHardness();
+// 			spriteeditor->DrawSprite();
+// 			spriteeditor->DrawHardness();
 		}
 
 		ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
