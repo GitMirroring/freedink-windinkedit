@@ -65,8 +65,7 @@ int Game_Init()
 
 // 	spriteeditor = new SpriteEditor();
 
-// (Interface.cpp)
-// 	initializeInput();
+	initializeInput();
 
 //	if (auto_save_time)
 //		SetTimer(mainWnd->GetSafeHwnd(), TIMER_AUTO_SAVE, auto_save_time * 60000, NULL);
@@ -90,7 +89,7 @@ int resize_map_window(int new_width, int new_height)
 	current_map->window_height = new_height;
 	current_map->updateMapPosition(current_map->window.left, current_map->window.top);
 
-// 	current_map->sprite_selector.resizeScreen();
+	current_map->sprite_selector.resizeScreen();
 // 	current_map->hard_tile_selector.resizeScreen();
 	current_map->minimap->resizeScreen();
 
@@ -183,7 +182,7 @@ int Game_Main(void)
 			if (draw_box)
 			{
 				struct rect dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
-				(dest, color_mouse_box, 1);
+				//(dest, color_mouse_box, 1); ???
 			} else 
 			{
 // 				current_map->hard_tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
@@ -218,8 +217,8 @@ int Game_Main(void)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-// 		current_map->sprite_selector.render();
-// 		current_map->sprite_selector.drawGrid(mouse_x_position, mouse_y_position);
+		current_map->sprite_selector.render();
+		current_map->sprite_selector.drawGrid(mouse_x_position, mouse_y_position);
 	}
 	// check if tile selector should be shown
 	else if (current_map->render_state == SHOW_TILE_SELECTOR)

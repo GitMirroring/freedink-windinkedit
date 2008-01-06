@@ -32,7 +32,7 @@ bool CWinDinkeditApp::OnInit()
 	// get the dink directory path
 
 	// first check in the dinksmallwood.ini file
-//	if (readDinkIni(app_path) == false)
+//	if (readDinksmallwoodIni(app_path) == false)
 //	{
 //		for (int i = app_path.Len() - 2; i > 0; i--)
 //		{
@@ -69,7 +69,7 @@ bool CWinDinkeditApp::OnInit()
 		}
 			
 // TODO:
-//	 writeDinkIni(buffer);
+//	 writeDinksmallwoodIni(buffer);
 
 		if (main_dink_path.Last() != wxT('/'))
 			main_dink_path.Append(wxT('/'));

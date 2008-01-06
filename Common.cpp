@@ -206,9 +206,9 @@ bool writeWDEIni()
 	return true;
 }
 
-bool writeDinkIni(char *path)
+bool writeDinksmallwoodIni(char *path)
 {
-	printf("writeDinkIni: TODO\n");
+	printf("writeDinksmallwoodIni: TODO\n");
 // 	char windows_path[PATH_MAX];
 // 	char dink_ini_path[PATH_MAX];
 	
@@ -234,9 +234,9 @@ bool writeDinkIni(char *path)
 }
 
 // gets the path of the main dink directory
-bool readDinkIni(char* path)
+bool readDinksmallwoodIni(char* path)
 {
-	printf("readDinkIni: TODO\n");
+	printf("readDinksmallwoodIni: TODO\n");
 // 	char windows_path[PATH_MAX];
 // 	char dink_ini_path[PATH_MAX];
 // 	char dink_pathname[PATH_MAX];

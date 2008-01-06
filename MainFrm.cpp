@@ -89,8 +89,7 @@ CMainFrame::CMainFrame()
 //	SetMenuBar(menuBar);	
 
 //	CreateStatusBar(); // TODO: => CProgStatusBar
-//	SetStatusText(_("Welcome to WinDinkedit!"));
-	Game_Init();	// load up SDL
+	SetStatusText(_("Welcome to WinDinkedit!"));
 }
 
 CMainFrame::~CMainFrame()

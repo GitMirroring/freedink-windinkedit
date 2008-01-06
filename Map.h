@@ -4,7 +4,7 @@
 #include "Globals.h"
 #include "GraphicsManager.h"
 #include "HardTileSelector.h"
-/* #include "SpriteSelector.h" */
+#include "SpriteSelector.h"
 /* #include "TileSelector.h" */
 /* #include "SpriteLibrary.h" */
 #include "Structs.h"
@@ -88,7 +88,7 @@ public:
 
 	Screen* screen[NUM_SCREENS];
 /* 	HardTileSelector hard_tile_selector; */
-/* 	SpriteSelector sprite_selector; */
+	SpriteSelector sprite_selector;
 /* 	TileSelector tile_selector; */
 /* 	SpriteLibrary sprite_library; */
 	Undo* undo_buffer;

@@ -57,8 +57,6 @@ Map::Map(wxString dmod_path)
 	window.left = 0;
 	window.top = 0;
 
-//	blankscreen.dwFillColor = color_blank_screen_fill;
-
 	//zero out the sequence memory
 	memset(sequence, 0, MAX_SEQUENCES * sizeof(Sequence*));
 
@@ -342,6 +340,7 @@ int Map::placeSprite(int x, int y, bool stamp)
 }
 
 // centers the mouse on the sprites position
+// (used by Undo)
 void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 {
 	// create a new mouse sprite if none exists already
@@ -352,9 +351,9 @@ void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 	
 	memcpy(mouseSprite, sprite, sizeof(Sprite));
 
-// 	sprite_selector.currentSequence = mouseSprite->sequence;
-// 	sprite_selector.currentFrame = mouseSprite->frame;
-// 	sprite_selector.showFrames = true;
+//  	sprite_selector.currentSequence = mouseSprite->sequence;
+ 	sprite_selector.currentFrame = mouseSprite->frame;
+ 	sprite_selector.showFrames = true;
 
 	int screen_x = screen_num % MAP_COLUMNS;
 	int screen_y = screen_num / MAP_COLUMNS;
@@ -367,6 +366,7 @@ void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 
 	// center the mouse on the sprite
 //	SetCursorPos(mouseSprite->x + mapRect.left, mouseSprite->y + mapRect.top);
+//      -> SDL_WarpMouse(...)
 }
 
 // stores sprite in mousesprite

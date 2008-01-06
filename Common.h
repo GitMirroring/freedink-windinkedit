@@ -8,8 +8,8 @@
 
 int Draw_Text_GDI(const char *text, int x, int y, int color, SDL_Surface* lpdds);
 
-bool readDinkIni(char* path);
-bool writeDinkIni(char *path);
+bool  readDinksmallwoodIni(char* path);
+bool writeDinksmallwoodIni(char *path);
 
 bool readWDEIni();
 bool writeWDEIni();

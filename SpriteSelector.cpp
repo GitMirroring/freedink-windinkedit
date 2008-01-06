@@ -156,7 +156,7 @@ int SpriteSelector::drawGrid(int x, int y)
 
 	char buffer[50];
 	sprintf(buffer, "Sequence: %d, Frame: %d", currentSequence, currentFrame + 1);
-	mainWnd->setStatusText(buffer);
+	mainWnd->SetStatusText(wxString(buffer, wxConvUTF8));
 
 	return true;
 }
@@ -165,7 +165,7 @@ void SpriteSelector::getSprite(int x, int y)
 {  
 	if (showFrames)  
 	{ 
-		mainWnd->setStatusText(""); 
+		mainWnd->SetStatusText(wxT("")); 
 		current_map->render_state = SHOW_SCREEN; 
 		Sprite* new_mouse_sprite = new Sprite; 
   
