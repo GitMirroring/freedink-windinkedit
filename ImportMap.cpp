@@ -52,8 +52,7 @@ int ImportMap::loadMap(wxString pathname)
 	FILE *stream;
 
 	char filename[PATH_MAX];
-	const char *tmp = pathname.fn_str();
-	sprintf(filename, "%s%s", tmp, "dink.dat");
+	sprintf(filename, "%s%s", (const char *)pathname.fn_str(), "dink.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;
@@ -129,8 +128,7 @@ int ImportMap::importScreen(wxString pathname, int src_screen, int dest_screen)
 	FILE *stream;
 
 	char filename[PATH_MAX];
-	const char* tmp = pathname.fn_str();
-	sprintf(filename, "%s%s", tmp, "map.dat");
+	sprintf(filename, "%s%s", (const char *)pathname.fn_str(), "map.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;

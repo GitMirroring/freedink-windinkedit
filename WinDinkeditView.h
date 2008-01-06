@@ -1,9 +1,13 @@
-// WinDinkeditView.h : interface of the CWinDinkeditView class
-//
-/////////////////////////////////////////////////////////////////////////////
+#include <wx/wxprec.h>
 
-#ifndef WINDINKEDITVIEW_H
-#define WINDINKEDITVIEW_H
+#ifndef WX_PRECOMP
+    #include <wx/wx.h>
+#endif
+
+#include "WinDinkedit.h"
+
+#ifndef _WINDINKEDITVIEW_H
+#define _WINDINKEDITVIEW_H
 
 class Sprite;
 class CWinDinkeditDoc;
@@ -26,28 +30,17 @@ public:
 
 // Operations
 public:
-	void OnAutoUpdateMinimap(CCmdUI* pCmdUI);
-
-// Overrides
-	// ClassWizard generated virtual function overrides
-	//{{AFX_VIRTUAL(CWinDinkeditView)
-	public:
-	virtual /*BOOL*/int PreCreateWindow(CREATESTRUCT& cs);
-	virtual /*BOOL*/int OnScroll(unsigned int nScrollCode, unsigned int nPos, /*BOOL*/int bDoScroll = /*TRUE*/1);
-	protected:
-	virtual void OnInitialUpdate(); // called first time after construct
-	virtual /*BOOL*/int OnScrollBy(wxSize sizeScroll, /*BOOL*/int bDoScroll = /*TRUE*/1);
-	//}}AFX_VIRTUAL
+	void OnAutoUpdateMinimap(wxCommandEvent &event);
 
 // Implementation
 public:
 	virtual ~CWinDinkeditView();
-#ifdef _DEBUG
-	virtual void AssertValid() const;
-	virtual void Dump(CDumpContext& dc) const;
-#endif
 
-protected:
+public:
+	bool OnCreate(wxDocument* doc, long flags);
+	void OnDraw(wxDC* dc);
+	void OnUpdate(wxView* sender, wxObject* hint);
+	bool OnClose(bool deleteWindow);
 
 // Generated message map functions
 public:
@@ -104,18 +97,7 @@ public:
 	void OnSetDefaultHardTile();
 	void OnEditHardTile();
 	//}}AFX_MSG
-	void OnStyleChanged(int nStyleType, LPSTYLESTRUCT lpStyleStruct);
 	DECLARE_EVENT_TABLE()
 };
-
-#ifndef _DEBUG  // debug version in WinDinkeditView.cpp
-inline CWinDinkeditDoc* CWinDinkeditView::GetDocument()
-   { return (CWinDinkeditDoc*)m_pDocument; }
-#endif
-
-/////////////////////////////////////////////////////////////////////////////
-
-//{{AFX_INSERT_LOCATION}}
-// Microsoft Visual C++ will insert additional declarations immediately before the previous line.
 
 #endif

@@ -3,37 +3,20 @@
 #ifndef WX_PRECOMP
     #include <wx/wx.h>
 #endif
-// WinDinkeditDoc.cpp : implementation of the CWinDinkeditDoc class
-//
-
 
 #include "WinDinkedit.h"
 
 #include "WinDinkeditDoc.h"
 #include "DmodPropertiesDialog.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
-
 #include "Globals.h"
 #include "Map.h"
-
-/////////////////////////////////////////////////////////////////////////////
-// CWinDinkeditDoc
 
 IMPLEMENT_DYNAMIC_CLASS(CWinDinkeditDoc, wxDocument)
 
 BEGIN_EVENT_TABLE(CWinDinkeditDoc, wxDocument)
-	//{{AFX_MSG_MAP(CWinDinkeditDoc)
 //	ON_COMMAND(ID_DMOD_PROPERTIES, OnDmodProperties)
-	//}}AFX_MSG_MAP
 END_EVENT_TABLE()
-
-/////////////////////////////////////////////////////////////////////////////
-// CWinDinkeditDoc construction/destruction
 
 CWinDinkeditDoc::CWinDinkeditDoc()
 {
@@ -45,7 +28,7 @@ CWinDinkeditDoc::~CWinDinkeditDoc()
 {
 }
 
-bool  CWinDinkeditDoc::OnNewDocument()
+bool CWinDinkeditDoc::OnNewDocument()
 {
 	if (!wxDocument::OnNewDocument())
 		return /*FALSE*/0;
@@ -56,26 +39,9 @@ bool  CWinDinkeditDoc::OnNewDocument()
 	return /*TRUE*/1;
 }
 
-/////////////////////////////////////////////////////////////////////////////
-// CWinDinkeditDoc diagnostics
-
-#ifdef _DEBUG
-void CWinDinkeditDoc::AssertValid() const
-{
-	wxDocument::AssertValid();
-}
-
-void CWinDinkeditDoc::Dump(CDumpContext& dc) const
-{
-	wxDocument::Dump(dc);
-}
-#endif //_DEBUG
-
-/////////////////////////////////////////////////////////////////////////////
-// CWinDinkeditDoc commands
-
 /*BOOL*/int CWinDinkeditDoc::OnOpenDocument(char* dmod_name) 
 {	
+	printf("Creating new document\n");
 	// check if a map exists already and kill it if one does
 	if (current_map)
 	{

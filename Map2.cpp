@@ -209,7 +209,7 @@ int Map::parse_hard_dat(void)
 
 	wxString filename;
 	filename = dmod_path;
-	dmod_path.Append(wxT("hard.dat"));
+	filename.Append(wxT("hard.dat"));
 
 	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
 	{
@@ -228,15 +228,15 @@ int Map::parse_hard_dat(void)
 
 // 		dest_ptr = hard_tile_selector.hardTile[i][0];
 
-		// fix the messed up file format
-		for (int y = 0; y < TILEHEIGHT; y++)
-		{
-			for (int x = 0; x < TILEWIDTH; x++)
-			{
-				*dest_ptr = hard_tile.data[x][y];
-				dest_ptr++;
-			}
-		}
+// 		// fix the messed up file format
+// 		for (int y = 0; y < TILEHEIGHT; y++)
+// 		{
+// 			for (int x = 0; x < TILEWIDTH; x++)
+// 			{
+// 				*dest_ptr = hard_tile.data[x][y];
+// 				dest_ptr++;
+// 			}
+// 		}
 		fseek(stream, 58, SEEK_CUR);	// skip useless data
 	}
 
@@ -264,7 +264,7 @@ int Map::parse_dink_dat(void)
 
 	wxString filename;
 	filename = dmod_path;
-	dmod_path.Append(wxT("dink.dat"));
+	filename.Append(wxT("dink.dat"));
 
 	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
 	{
@@ -284,7 +284,10 @@ int Map::parse_dink_dat(void)
 	// read in the order the screens were created
 	// this lets us know where in the map.dat each screen is located
 	if(!fread(screen_order, sizeof(int) * NUM_SCREENS, 1, stream))
-		return false;
+	  {
+	    perror("parse_dink_dat");
+	    return false;
+	  }
 
 	fseek(stream, 4, SEEK_CUR);
 
@@ -315,7 +318,7 @@ int Map::parse_map_dat(int screen_order[NUM_SCREENS])
 
 	wxString filename;
 	filename = dmod_path;
-	dmod_path.Append(wxT("map.dat"));
+	filename.Append(wxT("map.dat"));
 
 	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
 	{
@@ -404,7 +407,7 @@ int Map::save_dink_ini()
 
 	wxString filename;
 	filename = dmod_path;
-	dmod_path.Append(wxT("dink.ini"));
+	filename.Append(wxT("dink.ini"));
 
 	// open the dink.ini file
 	ofstream dink_ini(filename.fn_str());
@@ -521,7 +524,7 @@ int Map::parse_dink_ini()
 {
 	wxString filename;
 	filename = dmod_path;
-	dmod_path.Append(wxT("dink.ini"));
+	filename.Append(wxT("dink.ini"));
 
 	// open the dink.ini file
 	ifstream dink_ini(filename.fn_str());
@@ -693,7 +696,7 @@ int Map::save_dink_dat()
 
 	wxString filename;
 	filename = dmod_path;
-	dmod_path.Append(wxT("dink.dat"));
+	filename.Append(wxT("dink.dat"));
 
 	if ((stream = fopen(filename.fn_str(), "wb")) == NULL)
 		return false;
@@ -761,8 +764,7 @@ int Map::save_map_dat()
 	memset(dummy_array, 0, 1024);
 
 	char filename[PATH_MAX];
-	const char *tmp = dmod_path.fn_str();
-	sprintf(filename, "%s%s", tmp, "map.dat");
+	sprintf(filename, "%s%s", (const char*)dmod_path.fn_str(), "map.dat");
 
 	//DUMMY_SPRITE sprite_data[MAX_SPRITES];
 	DUMMY_TILE tile_data[SCREEN_TILE_HEIGHT][SCREEN_TILE_WIDTH];

@@ -9,6 +9,8 @@ http://priyank.co.in/readarticle.php?article_id=1
 Understanding WDE's DX initialization
 (Section "A few details" -> "2. Running Windowed"):
 http://www.gamedev.net/reference/articles/article608.asp
+Then WDE maintains 'mapRect' to store the position of the
+WinDinkeditView component.
 
 Temporary files that can be removed:
 *.ncb *.opt *.plg *.suo # per-user VC++ settings

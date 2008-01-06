@@ -84,6 +84,7 @@ public:
 	void OnFileSave(wxCommandEvent &event);
 	void OnFilePlaygame(wxCommandEvent &event);
 /* 	void OnUpdateFilePlaygame(CCmdUI *pCmdUI); */
+	void OnExit(wxCommandEvent &event);
 
 	wxDocument* OpenDocumentFile(wxString file_name);
 };

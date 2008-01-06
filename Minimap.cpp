@@ -22,13 +22,18 @@
 
 Minimap::Minimap()
 {
+	SDL_Surface *tmp = SDL_CreateRGBSurface(SDL_SWSURFACE,
+					       SCREEN_WIDTH, SCREEN_HEIGHT, 24,
+					       0, 0, 0, 0);
+	//image = SDL_DisplayFormat(tmp);
 	image = NULL;
+	free(tmp);
 	mapSquareImage[0] = NULL;
 	mapSquareImage[1] = NULL;
 	mapSquareImage[2] = NULL;
 	mapSquareImage[3] = NULL;
 
-	grid_color = black;
+	grid_color = color_black;
 
 	loadSurface();
 
@@ -64,7 +69,7 @@ int Minimap::reloadSurface()
 }
 
 // loads the 
-int Minimap::loadSquare(char *filename, int square_num)
+int Minimap::loadSquare(const char *filename, int square_num)
 {
 	if (mapSquareImage[square_num] != NULL)
 		return false;
@@ -72,17 +77,25 @@ int Minimap::loadSquare(char *filename, int square_num)
 	// load the map squares
 	char bmp_file[PATH_MAX];
 
-	const char *tmp = current_map->dmod_path.fn_str();
-	sprintf(bmp_file, "%sTiles/%s", tmp, filename);
-	if ((mapSquareImage[square_num] = IMG_Load(bmp_file)) == NULL)
+	SDL_Surface *tmp_surface = NULL;
+	int error = 0;
+
+	sprintf(bmp_file, "%sTiles/%s", (const char *)current_map->dmod_path.fn_str(), filename);
+	if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		const char *tmp = dink_path.fn_str();
-		sprintf(bmp_file, "%sTiles/%s", tmp, filename);
-		if ((mapSquareImage[square_num] = IMG_Load(bmp_file)) == NULL)
-			return false;
+		sprintf(bmp_file, "%sTiles/%s", (const char*)dink_path.fn_str(), filename);
+		if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
+		  {
+		    fprintf(stderr, "Cannot load tile %s\n", bmp_file);
+		    error = 1;
+		  }
 	}
+	mapSquareImage[square_num] = SDL_DisplayFormat(tmp_surface);
+	SDL_FreeSurface(tmp_surface);
 
+	if (error == 1)
+	  return false;
 	return true;
 }
 
@@ -103,7 +116,7 @@ int Minimap::loadSurface()
 	loadSquare(SQUARE_INDOOR_NAME, SQUARE_INDOOR);
 
 	// set color key to black
-	Uint32 color_key = black;
+	Uint32 color_key = color_black;
 
 	// now set the color key for source blitting
 	SDL_SetColorKey(mapSquareImage[SQUARE_MIDI], SDL_SRCCOLORKEY, color_key);
@@ -160,7 +173,9 @@ int Minimap::drawMap()
 					if (show_minimap_progress)
 					{
 						Blt(lpddsback, NULL, current_map->minimap->image, NULL);
-						Blt(lpddsprimary, &mapRect, lpddsback, NULL);
+						//Blt(lpddsprimary, &mapRect, lpddsback, NULL);
+						// TODO: only update &mapRect
+						SDL_Flip(lpddsback);
 					}
 				}
 				else
@@ -292,10 +307,10 @@ int Minimap::renderImportMap(int screen_order[], int midi_num[], int indoor[])
 // draws the minimap onto the screen
 bool Minimap::render()
 {
-	Blt(lpddsback, NULL, image, NULL);
-	drawGrid();
-
-	return true;
+  BltStretch(lpddsback, NULL, image, NULL);
+  drawGrid();
+  
+  return true;
 }
 
 // draws a box around the currently highlighted screen

@@ -55,4 +55,6 @@ int mouseMove(int x, int y);
 int setVision(int new_vision);
 bool editScript(wxString filename);
 
+void gui_OnSize(int width, int height);
+
 #endif

@@ -27,7 +27,7 @@ public:
 	bool render();
 	int drawGrid();
 
-	int loadSquare(char *filename, int square_num);
+	int loadSquare(const char *filename, int square_num);
 	void loadScreen();
 	int restoreSurfaces();
 
@@ -42,8 +42,9 @@ public:
 	SDL_Surface* image;
 	int hover_screen;
 
-private:
 	SDL_Surface* mapSquareImage[4];
+private:
+
 	Uint32 grid_color;
 	int hover_x_screen, hover_y_screen;
 	double x_scale, y_scale;

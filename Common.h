@@ -6,7 +6,7 @@
 
 // PROTOTYPES /////////////////////////////////////////////
 
-int Draw_Text_GDI(char *text, int x, int y, int color, SDL_Surface* lpdds);
+int Draw_Text_GDI(const char *text, int x, int y, int color, SDL_Surface* lpdds);
 
 bool readDinkIni(char* path);
 bool writeDinkIni(char *path);
@@ -27,6 +27,6 @@ bool fixBounds(struct rect &box, struct rect &clip_box);
 int drawBox(struct rect &box, int color, int line_width);
 int drawFilledBox(struct rect &box, int color, bool transparent, SDL_Surface* &surface);
 void drawLine(int x1, int y1, int x2, int y2, int color);
-void ScreenText(char *output, int y_offset);
+void ScreenText(const char *output, int y_offset);
 
 #endif

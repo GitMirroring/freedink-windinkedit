@@ -76,8 +76,12 @@ void GraphicsManager::empty()
 
 SDL_Surface* GraphicsManager::allocateSurface(int width, int height)
 {
-  SDL_Surface *retval = SDL_CreateRGBSurface(SDL_SWSURFACE, 640, 480, 0,
-					    0, 0, 0, 0);
+  SDL_Surface *tmp = SDL_CreateRGBSurface(SDL_SWSURFACE,
+					  width, height, 24,
+					  0, 0, 0, 0);
+  SDL_Surface *retval = SDL_DisplayFormat(tmp);
+  free(tmp);
+  
   if (retval != NULL)
     // Note: what about pitch / memory alignment?
     videoMemoryUsed += width * height * colorformat;

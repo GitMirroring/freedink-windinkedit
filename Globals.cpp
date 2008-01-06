@@ -14,12 +14,11 @@
 // #include "Map.h"
 // #include "Engine.h"
 
-// #include "Colors.h"
+#include "Colors.h"
 
 // GLOBALS ////////////////////////////////////////////////
 
 // LPDIRECTDRAW7			lpdd7			= NULL;		// dd7 object
-SDL_Surface*	lpddsprimary	= NULL;		// dd primary surface
 SDL_Surface*	lpddsback		= NULL;		// dd back surface
 SDL_Surface*	lpddshidden		= NULL;     // dd hidden surface
 // LPDIRECTDRAWCLIPPER		lpddclipper		= NULL;		// dd clipper

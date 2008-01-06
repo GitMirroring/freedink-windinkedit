@@ -12,6 +12,7 @@
 
 #include "Globals.h"
 #include "Common.h"
+#include "Colors.h"
 #include "Engine.h"
 #include "ImportMap.h"
 #include "Sequence.h"
@@ -68,41 +69,24 @@ void keyPressed(unsigned char key)
 
 	if (key == KEY_FUNCTION_5 && help_text)
 	{
-		//toggle color
-		switch (help_text_color)
-		{
-		case COLOR_BLACK:
-			{
-				help_text_color = COLOR_RED;
-			} break;
-		case COLOR_RED:
-			{
-				help_text_color = COLOR_YELLOW;
-			} break;
-		case COLOR_YELLOW:
-			{
-				help_text_color = COLOR_GREEN;
-			} break;
-		case COLOR_GREEN:
-			{
-				help_text_color = COLOR_BLUE;
-			} break;
-		case COLOR_BLUE:
-			{
-				help_text_color = COLOR_WHITE;
-			} break;
-		case COLOR_WHITE:
-			{
-				help_text_color = COLOR_BLACK;
-			} break;
-		default:
-			{
-				help_text_color = COLOR_YELLOW;
-			}break;
-		}
+	  //toggle color
+	  if (help_text_color == color_black)
+	    help_text_color = color_red;
+	  else if (help_text_color == color_red)
+	    help_text_color = color_yellow;
+	  else if (help_text_color == color_yellow)
+	    help_text_color = color_green;
+	  else if (help_text_color == color_green)
+	    help_text_color = color_blue;
+	  else if (help_text_color == color_blue)
+	    help_text_color = color_white;
+	  else if (help_text_color == color_white)
+	    help_text_color = color_black;
+	  else
+	    help_text_color = color_yellow;
 		
-		Game_Main();
-		return;
+	  Game_Main();
+	  return;
 	}
 
 	if (current_map->render_state == SHOW_TILE_HARDNESS_EDITOR)
@@ -125,7 +109,7 @@ void keyPressed(unsigned char key)
 		{
 		case KEY_ESC:
 			{
-				current_map->hard_tile_selector.SaveEditor();
+//				current_map->hard_tile_selector.SaveEditor();
 			}break;
 		}
 		return;
@@ -134,7 +118,7 @@ void keyPressed(unsigned char key)
 	// convert key to lower case if possible
 	key = tolower(key);
 
-	mainWnd->setStatusText("");
+	mainWnd->SetStatusText(wxT(""));
 
 	// set key to down so we can tell when it is released
 	keys_pressed[key] = true;
@@ -188,7 +172,7 @@ void keyPressed(unsigned char key)
 	// show tile selector
 	if (key == KEY_BACKQUOTE)
 	{
-		current_map->tile_selector.selectScreen(10);
+//		current_map->tile_selector.selectScreen(10);
 	}
 	if ((key >= '0') & (key <= '9'))
 	{
@@ -197,7 +181,7 @@ void keyPressed(unsigned char key)
 		if (new_render == -1)	// 0 = 10
 			new_render = 9;
 
-		current_map->tile_selector.selectScreen(new_render);
+//		current_map->tile_selector.selectScreen(new_render);
 	}
 
 	// toggle screen match
@@ -231,13 +215,13 @@ void keyPressed(unsigned char key)
 	switch(key)
 	{
 	// change vision
-	case 'v':	mainWnd->GetRightPane()->OnVision(); break;
+//	case 'v':	mainWnd->GetRightPane()->OnVision(); break;
 	// change screenmode
 	case 't':		current_map->screenMode = TILE_MODE; current_map->render_state = SHOW_SCREEN; break;	
 	case 'r':		current_map->screenMode = SPRITE_MODE; current_map->render_state = SHOW_SCREEN; break;
 	case 'h':		current_map->screenMode = HARDBOX_MODE; current_map->render_state = SHOW_SCREEN;
 					displayhardness = true; break;
-	case 'l':		mainWnd->GetRightPane()->OnImportScreen(); break;
+//	case 'l':		mainWnd->GetRightPane()->OnImportScreen(); break;
 	}
 
 	if (current_map->render_state == SHOW_SCREEN)
@@ -354,9 +338,9 @@ void keyPressed(unsigned char key)
 			switch (key)
 			{
 			// copy tile(s)
-			case 'c':	current_map->tile_selector.storeScreenTiles(); break;
+//			case 'c':	current_map->tile_selector.storeScreenTiles(); break;
 			// stamp tile(s)
-			case 's':	current_map->tile_selector.placeTiles(); break;
+//			case 's':	current_map->tile_selector.placeTiles(); break;
 			}
 		}
 		else if (current_map->screenMode == HARDBOX_MODE)
@@ -369,23 +353,23 @@ void keyPressed(unsigned char key)
 				} break;
 			case 'c':			
 				{
-					current_map->hard_tile_selector.storeScreenTiles();
+//					current_map->hard_tile_selector.storeScreenTiles();
 				} break;
 			case 'd':
 				{
-					current_map->hard_tile_selector.SetDefaultHardTile();
+//					current_map->hard_tile_selector.SetDefaultHardTile();
 				} break;
 			case 's':			
 				{
-					current_map->hard_tile_selector.placeTiles();
+//					current_map->hard_tile_selector.placeTiles();
 				}break;
 			case 'q':			
 				{
-					current_map->hard_tile_selector.LoadEditor();
+//					current_map->hard_tile_selector.LoadEditor();
 				}break;
 			case KEY_DELETE:	
 				{
-					current_map->hard_tile_selector.revertTile(); 
+//					current_map->hard_tile_selector.revertTile(); 
 				}break;
 			default:break;
 			}
@@ -405,7 +389,7 @@ void keyPressed(unsigned char key)
 	{
 		switch (key)
 		{
-		case KEY_ESC:	spriteeditor->Save(); current_map->screenMode = SPRITE_MODE; current_map->render_state = SHOW_SCREEN; break;
+//		case KEY_ESC:	spriteeditor->Save(); current_map->screenMode = SPRITE_MODE; current_map->render_state = SHOW_SCREEN; break;
 		}
 	}
 	else if (current_map->render_state == SHOW_SPRITE_SELECTOR)
@@ -413,20 +397,20 @@ void keyPressed(unsigned char key)
 		// show screen
 		if (key == KEY_ESC)
 		{
-			if (current_map->sprite_selector.showFrames)
-			{
-				current_map->sprite_selector.showFrames = false;
-			}
-			else
-			{
-				current_map->render_state = SHOW_SCREEN;
-			}
+// 			if (current_map->sprite_selector.showFrames)
+// 			{
+// 				current_map->sprite_selector.showFrames = false;
+// 			}
+// 			else
+// 			{
+// 				current_map->render_state = SHOW_SCREEN;
+// 			}
 		}
 
 		switch (key)
 		{
-		case KEY_PAGEUP:	current_map->sprite_selector.prevPage(); break;
-		case KEY_PAGEDOWN:	current_map->sprite_selector.nextPage(); break;
+// 		case KEY_PAGEUP:	current_map->sprite_selector.prevPage(); break;
+// 		case KEY_PAGEDOWN:	current_map->sprite_selector.nextPage(); break;
 		}
 	}
 	else if (current_map->render_state == SHOW_TILE_SELECTOR)
@@ -436,8 +420,8 @@ void keyPressed(unsigned char key)
 		// show screen
 		case KEY_ESC:		current_map->render_state = SHOW_SCREEN; break;
 		// copy tiles into buffer
-		case 'c':			current_map->tile_selector.storeTiles(); break;
-		case KEY_ENTER:		current_map->tile_selector.storeTiles();
+// 		case 'c':			current_map->tile_selector.storeTiles(); break;
+// 		case KEY_ENTER:		current_map->tile_selector.storeTiles();
 							current_map->render_state = SHOW_SCREEN;
 							break;
 		}	
@@ -448,8 +432,8 @@ void keyPressed(unsigned char key)
 		{
 		// show screen
 		case KEY_ESC:		current_map->render_state = SHOW_SCREEN; break;
-		case KEY_PAGEUP:	current_map->hard_tile_selector.prevPage(); break;
-		case KEY_PAGEDOWN:	current_map->hard_tile_selector.nextPage(); break;
+// 		case KEY_PAGEUP:	current_map->hard_tile_selector.prevPage(); break;
+// 		case KEY_PAGEDOWN:	current_map->hard_tile_selector.nextPage(); break;
 		}
 	}
 
@@ -472,7 +456,7 @@ void keyReleased(unsigned char key)
 
 	if (key == KEY_SHIFT)
 	{
-		current_map->hard_tile_selector.tile_box_points = 0;
+// 		current_map->hard_tile_selector.tile_box_points = 0;
 	}
 
 	show_sprite_info = false;
@@ -487,7 +471,7 @@ int mouseLeftPressed(int x, int y)
 	if (!current_map)
 		return true;
 
-	SetTimer(mainWnd->GetSafeHwnd(), TIMER_MOUSE_CHECK, 250, NULL);
+//	SetTimer(mainWnd->GetSafeHwnd(), TIMER_MOUSE_CHECK, 250, NULL);
 
 	mouseMove(x,y);
 
@@ -528,20 +512,20 @@ int mouseLeftPressed(int x, int y)
 				mouse_x_origin = x;
 				mouse_y_origin = y;
 
-				current_map->tile_selector.updateScreenGrid(x, y);
+//				current_map->tile_selector.updateScreenGrid(x, y);
 				Game_Main();
 			}
 			else if (current_map->screenMode == HARDBOX_MODE)
 			{
 				if (keys_pressed[KEY_SHIFT])
 				{
-					current_map->hard_tile_selector.placeTileBoxPoint(x, y);
+// 					current_map->hard_tile_selector.placeTileBoxPoint(x, y);
 				} else {
 					draw_box = true;
 					mouse_x_origin = x;
 					mouse_y_origin = y;
 
-					current_map->hard_tile_selector.updateScreenGrid(x,y);
+//					current_map->hard_tile_selector.updateScreenGrid(x,y);
 					Game_Main();
 				}
 			}
@@ -556,7 +540,7 @@ int mouseLeftPressed(int x, int y)
 	else if (current_map->render_state == SHOW_TILE_HARDNESS_EDITOR)
 	{
 		draw_box = true;
-		current_map->hard_tile_selector.displayEditor(x,y);
+//		current_map->hard_tile_selector.displayEditor(x,y);
 	}
 	else if (current_map->render_state == SHOW_MINIMAP)
 	{
@@ -566,7 +550,7 @@ int mouseLeftPressed(int x, int y)
 	else if (current_map->render_state == SHOW_SPRITE_SELECTOR)
 	{
 		// try to catch a sprite
-		current_map->sprite_selector.getSprite(x, y);
+//		current_map->sprite_selector.getSprite(x, y);
 	}
 	else if (current_map->render_state == SHOW_TILE_SELECTOR)
 	{
@@ -574,12 +558,12 @@ int mouseLeftPressed(int x, int y)
 		mouse_x_origin = x;
 		mouse_y_origin = y;
 
-		current_map->tile_selector.updateGrid(x, y);
+//		current_map->tile_selector.updateGrid(x, y);
 		Game_Main();
 	}
 	else if (current_map->render_state == SHOW_HARD_TILE_SELECTOR)
 	{
-		current_map->hard_tile_selector.getTile(x, y);
+//		current_map->hard_tile_selector.getTile(x, y);
 		Game_Main();
 	}
 	else if (current_map->render_state == SHOW_SCREEN_IMPORTER)
@@ -602,7 +586,7 @@ int mouseLeftReleased(int x, int y)
 
 		if (current_map->render_state == SHOW_SPRITE_HARDNESS_EDITOR)
 		{
-			spriteeditor->SetHardness(mouse_x_origin, mouse_y_origin, x, y);
+//			spriteeditor->SetHardness(mouse_x_origin, mouse_y_origin, x, y);
 		}
 
 		Game_Main();
@@ -634,7 +618,7 @@ int mouseRightPressed(int x, int y, CWinDinkeditView* view_window)
 	if (!current_map)
 		return true;
 
-	KillTimer(mainWnd->GetSafeHwnd(), TIMER_MOUSE_CHECK);
+//	KillTimer(mainWnd->GetSafeHwnd(), TIMER_MOUSE_CHECK);
 
 	mouseMove(x,y);
 
@@ -676,7 +660,7 @@ int mouseRightPressed(int x, int y, CWinDinkeditView* view_window)
 	}
 	else if (current_map->render_state == SHOW_SPRITE_HARDNESS_EDITOR)
 	{
-		spriteeditor->SetDepth(x,y);
+//		spriteeditor->SetDepth(x,y);
 	}
 
 	return true;
@@ -712,7 +696,7 @@ int mouseMove(int x, int y)
 			if (draw_box)
 			{
 				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
-				current_map->tile_selector.updateScreenGrid(tile_box);
+//				current_map->tile_selector.updateScreenGrid(tile_box);
 			}
 		}
 		else if (current_map->screenMode == SPRITE_MODE)
@@ -738,7 +722,7 @@ int mouseMove(int x, int y)
 				//current_map->hard_tile_selector.placeTileBoxMouse(x, y);
 			} else if (draw_box) {
 				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
-				current_map->hard_tile_selector.updateScreenGrid(tile_box);
+//				current_map->hard_tile_selector.updateScreenGrid(tile_box);
 			}
 
 		}
@@ -758,8 +742,9 @@ int mouseMove(int x, int y)
 			hard_box.right = mouse_x_position;
 			hard_box.bottom = mouse_y_position;
 
-			spriteeditor->DrawSprite();
-			drawFilledBox(hard_box, RGB(128,128,128), true, lpddsback);
+//			spriteeditor->DrawSprite();
+			Uint32 grey = DDColorMatch(lpddsback, 128, 128, 128);
+			drawFilledBox(hard_box, grey, true, lpddsback);
 		}
 
 	}
@@ -771,7 +756,7 @@ int mouseMove(int x, int y)
 	{
 		if (draw_box)
 		{
-			current_map->tile_selector.updateGrid(mouse_x_origin, mouse_x_position, mouse_y_origin, mouse_y_position);
+//			current_map->tile_selector.updateGrid(mouse_x_origin, mouse_x_position, mouse_y_origin, mouse_y_position);
 		}
 	}
 	else if (current_map->render_state == SHOW_SCREEN_IMPORTER)
@@ -799,12 +784,23 @@ int setVision(int new_vision)
 bool editScript(wxString filename)
 {
 	char full_path[250];
-	sprintf(full_path, "%sstory\\%s.c", current_map->dmod_path, filename);
+	sprintf(full_path, "%sstory/%s.c",
+		(const char *)current_map->dmod_path.fn_str(),
+		(const char *)filename.fn_str());
 
-	HINSTANCE temp = ShellExecute(NULL, "open", full_path , NULL, NULL, SW_SHOWNORMAL);
+// 	HINSTANCE temp = ShellExecute(NULL, "open", full_path , NULL, NULL, SW_SHOWNORMAL);
 
-	if ((int)temp < 32)
-		ShellExecute(NULL, "open", "notepad", full_path, NULL, SW_SHOWNORMAL);
+// 	if ((int)temp < 32)
+// 		ShellExecute(NULL, "open", "notepad", full_path, NULL, SW_SHOWNORMAL);
 
 	return true;
+}
+
+void gui_OnSize(int width, int height)
+{
+  mapRect.left = mapRect.top = 0;
+  mapRect.right = width;
+  mapRect.bottom = height;
+
+  need_resizing = true;
 }

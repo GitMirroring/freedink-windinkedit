@@ -6,7 +6,7 @@
 
 #include "Globals.h"
 #include "Colors.h"
-// #include "Map.h"
+#include "Map.h"
 // #include "Common.h"
 // #include "NewDmodDialog.h"
 
@@ -14,6 +14,13 @@
 #include "MainFrm.h"
 
 #include "SDL.h"
+#include "SDL_image.h"
+
+
+#include "Engine.h"
+#include "Minimap.h"
+#include "Interface.h"
+
 
 bool CWinDinkeditApp::OnInit()
 {
@@ -38,7 +45,8 @@ bool CWinDinkeditApp::OnInit()
 //	}
 
 	dink_path = main_dink_path = app_path;
-	dink_path += wxT("dink/");
+//	dink_path += wxT("dink/");
+	dink_path = wxT("/downloads/dink/dink/");
 
 
 	// check to make sure we have the right directory
@@ -86,9 +94,12 @@ bool CWinDinkeditApp::OnInit()
 			return 0;
 		}
 	// putenv("SDL_VIDEODRIVER=dummy");
-	lpddsprimary = SDL_SetVideoMode(640, 480, 0, SDL_SWSURFACE);
+	lpddsback = SDL_SetVideoMode(640, 480, 0, SDL_SWSURFACE | SDL_RESIZABLE);
+	mapRect.left = mapRect.top = 0;
+	mapRect.right = 640;
+	mapRect.bottom = 480;
 	
-	colorformat = lpddsprimary->format->BytesPerPixel;
+	colorformat = lpddsback->format->BytesPerPixel;
 	if (!(colorformat == 2 || colorformat == 3 || colorformat == 4))
 		{
 			::wxMessageBox(wxT("Invalid Color Depth, please use either 16, 24, or 32 bit color depth."),
@@ -107,6 +118,8 @@ bool CWinDinkeditApp::OnInit()
 //	LoadStdProfileSettings();  // Load standard INI file options (including MRU (ie most recently used files))
 
 
+
+
 	// Register the application's document templates.  Document templates
 	//  serve as the connection between documents, frame windows and views.
 
@@ -118,6 +131,8 @@ bool CWinDinkeditApp::OnInit()
 		m_docManager, wxT("D-Mod"), wxT("*"), wxT(""), wxT(""), wxT("Name-for-Doc"), wxT("Name-for-View"),
  		CLASSINFO(CWinDinkeditDoc),
  		CLASSINFO(CLeftView));
+
+
 
 	// Parse command line for standard shell commands, DDE, file open
 // TODO:
@@ -143,20 +158,24 @@ bool CWinDinkeditApp::OnInit()
 //	m_pMainWnd->UpdateWindow();
 
 
+
+
 	wxXmlResource::Get()->InitAllHandlers();
-	// Note: loading the first resource takes 1-2 seconds :/
-	InitOpenDmod_Base();
+	//// Note: loading the first resource takes 1-2 seconds :/
+	//InitOpenDmod_Base();
 	InitMainFrame_Base();
 
-//	CMainFrame* frame = new CMainFrame();
+
+
+	CMainFrame* frame = new CMainFrame();
 //	wxFrame* frame = new wxFrame(NULL, -1, wxT("Hello World"), wxPoint(50,50), wxSize(450,340) );
 //	OpenDmod* frame = new OpenDmod();
 // 	frame->Centre(wxBOTH);
 // 	frame->Show(true);
 // 	SetTopWindow(frame);
 
-	CMainFrame* frame2 = new CMainFrame();
- 	frame2->Show(true);
+	//CMainFrame* frame2 = new CMainFrame();
+ 	//frame2->Show(true);
 
 	//wxDocParentFrame *main_frame = new wxDocParentFrame(m_docManager, (wxFrame *) NULL, wxID_ANY, _T("WinDinkedit"));
 
@@ -169,9 +188,64 @@ bool CWinDinkeditApp::OnInit()
 //	if (open_file)
 //	{
 //		OpenDocumentFile(buffer);
+
+
+	//m_docManager->CreateDocument(wxT("dink"), wxDOC_NEW);
+	current_map = new Map(wxT("/downloads/dink/dink"));
+	current_map->finishLoading();
+	mainWnd = frame;
+	//SDL_BlitSurface(current_map->minimap->image, NULL, lpddsback, NULL);
+	//SDL_BlitSurface(IMG_Load("artwork.bmp"), NULL, lpddsback, NULL);
+	//Game_Main();
+	printf("current_map->render_state = %d\n", current_map->render_state);
+	//SDL_Flip(lpddsprimary);
+	SDL_Event event;
+	
+	int quit = 0;
+	while (!quit && SDL_WaitEvent(&event))
+	  {
+	    switch(event.type)
+	      {
+	      case SDL_KEYDOWN:
+		/* handle keyboard stuff here */
+		printf("Key pressed\n");
+		if (event.key.keysym.sym == 'q' || event.key.keysym.sym == SDLK_ESCAPE)
+		  quit = 1;
+		else
+		  keyPressed(event.key.keysym.sym);
+		break;
+
+	      case SDL_MOUSEMOTION:
+		{
+		  SDL_MouseMotionEvent *motion = (SDL_MouseMotionEvent*)&event;
+		  mouseMove(motion->x, motion->y);
+		  break;
+		}
+		
+
+	      case SDL_VIDEOEXPOSE:
+		printf("ExposeEvent\n");
+		break;
+
+	      case SDL_VIDEORESIZE:
+		{
+		  SDL_ResizeEvent *resize = (SDL_ResizeEvent*)&event;
+		  gui_OnSize(resize->w, resize->h);
+		}
+		break;
+		
+	      case SDL_QUIT:
+		quit = 1;
+		
+		break;
+	      }
+	    Game_Main();
+	  }
+	frame->Close(); // main window - kill wxWidgets
+
 //	}
 
-  return true;
+	return true;
 }
 
 /**

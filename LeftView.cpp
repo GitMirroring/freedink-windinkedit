@@ -222,6 +222,10 @@ bool CLeftView::OnClose(bool deleteWindow)
 // 	CTreeView::OnLButtonDblClk(nFlags, point);
 // }
 
+/**
+ * User right-clicked on the list and click on 'refresh' (the only
+ * context menu entry)
+ */
 // void CLeftView::OnRefreshList() 
 // {
 // 	PopulateTree();

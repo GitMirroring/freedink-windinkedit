@@ -45,11 +45,11 @@ Sequence::Sequence(int sequence_num, char* graphics_path, int frame_delay, int t
 	int color;
 	if (type == BLACK)
 	{
-	  color = SDL_MapRGB(lpddsprimary->format, 0, 0, 0);
+		color = color_black;
 	}
 	else
 	{
-		color = SDL_MapRGB(lpddsprimary->format, 255, 255, 255);
+		color = color_white;
 	}
 	memset(set_frame_delay, 0, sizeof(set_frame_delay));
 	memset(set_frame_special, 0, sizeof(set_frame_special));
@@ -308,16 +308,14 @@ bool Sequence::loadFrame(int cur_frame)
 	else if (graphic_location == UNKNOWN_GRAPHIC)
 	{
 		// try the dmod directory first
-		const char *tmp = current_map->dmod_path.fn_str();
-		sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", (const char*)current_map->dmod_path.fn_str(), graphics_path, 1);
 		if (loadFrame(0, bmp_file) == true)
 		{
 			graphic_location = DMOD_GRAPHIC;
 		}
 		else
 		{
-		  const char *tmp = dink_path.fn_str();
-			sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, 1);
+			sprintf(bmp_file, "%s%s%.2d.bmp", (const char*)dink_path.fn_str(), graphics_path, 1);
 			if (loadFrame(0, bmp_file) == true)
 			{
 				graphic_location = DINK_GRAPHIC;
@@ -332,14 +330,14 @@ bool Sequence::loadFrame(int cur_frame)
 
 	if (graphic_location == DMOD_GRAPHIC)
 	{
-		const char *tmp = current_map->dmod_path.fn_str();
-		sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, cur_frame + 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp",
+			(const char*)current_map->dmod_path.fn_str(),
+			graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 	else if (graphic_location == DINK_GRAPHIC)
 	{
-		const char *tmp = dink_path.fn_str();
-		sprintf(bmp_file, "%s%s%.2d.bmp", tmp, graphics_path, cur_frame + 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", (const char*)dink_path.fn_str(), graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 

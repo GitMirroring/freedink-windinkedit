@@ -29,6 +29,7 @@ CMainFrame* mainWnd;
 BEGIN_EVENT_TABLE(CMainFrame, wxFrame)
 	//{{AFX_MSG_MAP(CWinDinkeditApp)
 	EVT_MENU(XRCID("wxID_ABOUT"), CMainFrame::OnAppAbout)
+	EVT_MENU(XRCID("wxID_EXIT"), CMainFrame::OnExit)
 //	EVT_MENU(ID_NEW_DMOD, CMainFrame::OnNewDmod)
 	//}}AFX_MSG_MAP
 	// Standard file based document commands
@@ -121,8 +122,9 @@ int CMainFrame::updateVision(int vision)
  	return true;
 }
 
-// int CMainFrame::updateScreenMatch(bool enabled)
-// {
+int CMainFrame::updateScreenMatch(bool enabled)
+{
+  printf("CMainFrame::updateScreenMatch: TODO\n");
 // 	int nIndex = m_wndStatusBar.CommandToIndex(ID_INDICATOR_SCR_MATCH);
 
 // 	if (enabled)
@@ -136,11 +138,12 @@ int CMainFrame::updateVision(int vision)
 // 	//	m_wndStatusBar.SetPaneStyle(nIndex, SBPS_DISABLED);
 // 	}
 
-// 	return true;
-// }
+	return true;
+}
 
-// int CMainFrame::updateSpriteHard(bool enabled)
-// {
+int CMainFrame::updateSpriteHard(bool enabled)
+{
+  printf("CMainFrame::updateSpriteHard: TODO\n");
 // 	int nIndex = m_wndStatusBar.CommandToIndex(ID_INDICATOR_SPR_HARD);
 
 // 	if (enabled)
@@ -154,8 +157,8 @@ int CMainFrame::updateVision(int vision)
 // 	//	m_wndStatusBar.SetPaneStyle(nIndex, SBPS_DISABLED);
 // 	}
 
-// 	return true;
-// }
+	return true;
+}
 
 // void CMainFrame::OnUpdateMousePos(CCmdUI* pCmdUI)
 // {
@@ -455,4 +458,9 @@ wxDocument* CMainFrame::OpenDocumentFile(wxString file_name)
 
 	return NULL;
 	//	return wxApp::OpenDocumentFile(Dmod_Name.GetData());
+}
+
+void CMainFrame::OnExit(wxCommandEvent &event)
+{
+  Close();
 }

@@ -38,7 +38,7 @@ protected:
 
 	// Generated message map functions
 	//{{AFX_MSG(ImportScreen)
-	virtual /*BOOL*/int InitDialog();
+	virtual void InitDialog();
 	virtual void OnOK();
 	void OnDblclkDmodImportList();
 	//}}AFX_MSG

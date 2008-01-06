@@ -7,7 +7,7 @@ OBJS=WinDinkedit.o Globals.o OpenDmod_Base.o OpenDmod.o			\
 	MainFrame_Base.o MainFrm.o Colors.o GraphicsManager.o Map.o	\
 	Map2.o SDL_port.o Screen.o Sprite.o Engine.o Undo.o Tools.o	\
 	Sequence.o Common.o Minimap.o Tile.o ImportMap.o		\
-	WinDinkeditDoc.o LeftView.o
+	WinDinkeditDoc.o LeftView.o Interface.o WinDinkeditView.o
 
 
 # WinDinkedit: Colors.o Common.o Engine.o Fastfile.o Globals.o		\

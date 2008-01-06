@@ -12,6 +12,8 @@
 
 #include "SDL.h"
 #include "rect.h"  // include directdraw
+#include "SDL_port.h"
+
 
 #include "Globals.h"
 #include "Engine.h"
@@ -78,14 +80,8 @@ int resize_map_window(int new_width, int new_height)
 {
 	need_resizing = false;
 
-	// first delete the secondary surface and clipper
-	if (lpddsback != NULL)
-		{
-			SDL_FreeSurface(lpddsback);
-			lpddsback = NULL;
-		}
 	// set dimensions of the new bitmap surface
-	lpddsprimary = SDL_SetVideoMode(new_width, new_height, 0, SDL_SWSURFACE);
+	lpddsback = SDL_SetVideoMode(new_width, new_height, 0, SDL_SWSURFACE | SDL_RESIZABLE);
 	// TODO: deal with OOM
 
 
@@ -280,7 +276,7 @@ int Game_Main(void)
 
 	}
 
-// HRESULT hr = lpddsprimary->Blt(&mapRect, lpddsback, NULL, DDBLT_WAIT, 0);
+	SDL_Flip(lpddsback);
 
 	graphics_manager.checkMemory();
 

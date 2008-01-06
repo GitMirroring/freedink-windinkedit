@@ -500,7 +500,7 @@ void compensateScreenGap(int &x, int &y)
 // 	strcpy(full_path, directory);
 // 	strcat(full_path, "/dink.dat");
 
-// 	sprintf(full_path, "%s%s/dink.dat", main_dink_path.fn_str(), directory);
+// 	sprintf(full_path, "%s%s/dink.dat", (const char*)main_dink_path.fn_str(), directory);
 
 // 	FILE* input = fopen(full_path, "rb");
 
@@ -559,7 +559,7 @@ bool createDmodList(char* dink_path, wxListBox *dmod_list)
 	return true;
 }
 
-int Draw_Text_GDI(char *text, int x, int y, int color, SDL_Surface* lpdds)
+int Draw_Text_GDI(const char *text, int x, int y, int color, SDL_Surface* lpdds)
 {
 // TODO:
 // 	// this function draws the sent text on the sent surface 
@@ -798,7 +798,7 @@ void drawLine(int x1, int y1, int x2, int y2, int color)
 	lineColor(lpddsback, x1, y1, x2, y2, color);
 }
 
-void ScreenText(char output[PATH_MAX], int y_offset)
+void ScreenText(const char output[PATH_MAX], int y_offset)
 {
 	if (help_text)
 	{

@@ -35,13 +35,13 @@ Tile::~Tile()
 int Tile::loadSurface()
 {
 	char bmp_file[PATH_MAX];
-	const char *tmp = current_map->dmod_path.fn_str();
-	sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", tmp, file_location);
+	sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp",
+		(const char*)current_map->dmod_path.fn_str(), file_location);
 	
 	if ((image = IMG_Load(bmp_file)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", tmp, file_location);
+		sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", (const char*)dink_path.fn_str(), file_location);
 		if ((image = IMG_Load(bmp_file)) == NULL)
 			return false;
 	}

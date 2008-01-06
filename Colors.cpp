@@ -20,8 +20,12 @@
 
 #include "Engine.h"
 
-unsigned int black;
-unsigned int white;
+unsigned int color_black;
+unsigned int color_white;
+unsigned int color_red;
+unsigned int color_green;
+unsigned int color_blue;
+unsigned int color_yellow;
 
 unsigned int color_tile_grid;
 unsigned int color_mouse_box;
@@ -48,25 +52,31 @@ int colorformat;
 
 int setColors()
 {
-  black                         = DDColorMatch(lpddsprimary,   0,   0,   0);
-  white                         = DDColorMatch(lpddsprimary, 255, 255, 255);
-  color_tile_grid               = DDColorMatch(lpddsprimary, 255, 200,   0);
-  color_mouse_box               = DDColorMatch(lpddsprimary, 255, 255, 255);
-  color_blank_screen_fill       = DDColorMatch(lpddsprimary,   0,   0,   0);
-  color_tile_grid_in_boundary   = DDColorMatch(lpddsprimary,   0, 255,   0);
-  color_tile_grid_out_boundary  = DDColorMatch(lpddsprimary,   0,   0, 255);
-  color_map_screen_grid         = DDColorMatch(lpddsprimary,   0,   0, 220);
-  color_minimap_screen_selected = DDColorMatch(lpddsprimary, 255,   0,   0);
-  color_screen_selected_box     = DDColorMatch(lpddsprimary,   0, 255,   0);
-  color_sprite_info_text        = DDColorMatch(lpddsprimary, 255,   0,   0);
-  color_sprite_hover_box        = DDColorMatch(lpddsprimary,   0, 255,   0);
-  color_sprite_hardness         = DDColorMatch(lpddsprimary, 170, 170, 170);
-  color_warp_sprite_hardness    = DDColorMatch(lpddsprimary, 255,   0,   0);
-  color_normal_tile_hardness    = DDColorMatch(lpddsprimary, 220, 220, 170);
-  color_low_tile_hardness       = DDColorMatch(lpddsprimary,   0, 220, 220);
-  color_other_tile_hardness     = DDColorMatch(lpddsprimary, 255,   0, 255);
-  color_polygon_fill_hardness   = DDColorMatch(lpddsprimary, 255,   0,   0);
-  help_text_color               = DDColorMatch(lpddsprimary, 255, 255,   0);
+  color_black                   = DDColorMatch(lpddsback,   0,   0,   0);
+  color_white                   = DDColorMatch(lpddsback, 255, 255, 255);
+  color_red                     = DDColorMatch(lpddsback, 255,   0,   0);
+  color_green                   = DDColorMatch(lpddsback,   0, 255,   0);
+  color_blue                    = DDColorMatch(lpddsback,   0,   0, 255);
+  color_yellow                  = DDColorMatch(lpddsback, 255, 255,   0);
+
+  color_tile_grid               = DDColorMatch(lpddsback, 255, 200,   0);
+  color_mouse_box               = DDColorMatch(lpddsback, 255, 255, 255);
+  color_blank_screen_fill       = DDColorMatch(lpddsback,   0,   0,   0);
+  color_tile_grid_in_boundary   = DDColorMatch(lpddsback,   0, 255,   0);
+  color_tile_grid_out_boundary  = DDColorMatch(lpddsback,   0,   0, 255);
+  color_map_screen_grid         = DDColorMatch(lpddsback,   0,   0, 220);
+  color_minimap_screen_selected = DDColorMatch(lpddsback, 255,   0,   0);
+  color_screen_selected_box     = DDColorMatch(lpddsback,   0, 255,   0);
+  color_sprite_info_text        = DDColorMatch(lpddsback, 255,   0,   0);
+  color_sprite_hover_box        = DDColorMatch(lpddsback,   0, 255,   0);
+  color_sprite_hardness         = DDColorMatch(lpddsback, 170, 170, 170);
+  color_warp_sprite_hardness    = DDColorMatch(lpddsback, 255,   0,   0);
+  color_normal_tile_hardness    = DDColorMatch(lpddsback, 220, 220, 170);
+  color_low_tile_hardness       = DDColorMatch(lpddsback,   0, 220, 220);
+  color_other_tile_hardness     = DDColorMatch(lpddsback, 255,   0, 255);
+  color_polygon_fill_hardness   = DDColorMatch(lpddsback, 255,   0,   0);
+
+  help_text_color               = color_yellow;
 
   return true;
 }

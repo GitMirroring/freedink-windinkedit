@@ -104,8 +104,7 @@ class SpriteEditor;
 /* extern HWND main_window_handle; // save the window handle */
 
 /* extern LPDIRECTDRAW7			lpdd7;			// dd4 object */
-extern SDL_Surface*		lpddsprimary;	// dd primary surface
-extern SDL_Surface*		lpddsback;		// dd back surface
+extern SDL_Surface*		lpddsback;		// dd primary/back/flip surface
 extern SDL_Surface*		lpddshidden;    // dd hidden surface
 /* extern LPDIRECTDRAWCLIPPER		lpddclipper;	// dd clipper */
 /* extern LPDIRECTDRAWCLIPPER		lpddclipperprimary;	// dd clipper */

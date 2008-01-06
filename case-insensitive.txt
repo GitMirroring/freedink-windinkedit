@@ -1,0 +1,4 @@
+dd if=/dev/null of=dink.vfat bs=1024 seek=307200
+/sbin/mkfs.vfat dink.vfat
+sudo mount -o loop dink.vfat dink
+sudo cp -a /usr/local/share/freedink/dink dink
