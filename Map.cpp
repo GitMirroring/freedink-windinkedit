@@ -153,6 +153,7 @@ void Map::updateHoverPosition(int x, int y)
 	x_hover = (x + window.left) % (SCREEN_WIDTH + screen_gap);
 	y_hover = (y + window.top) % (SCREEN_HEIGHT + screen_gap);
 
+	// Update status bar
 	mainWnd->updateMousePos(screen_hover + 1, x_hover + SIDEBAR_WIDTH, y_hover);
 
 	Sprite* new_hover_sprite = getSpriteClick(hover_sprite_num);

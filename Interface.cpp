@@ -43,7 +43,7 @@
 
 // GLOBALS ////////////////////////////////////////////////
 
-bool keys_pressed[256];
+bool keys_pressed[SDLK_LAST];
 
 bool screen_move = false;
 
@@ -54,8 +54,9 @@ void initializeInput()
 	memset(keys_pressed, 0, sizeof(keys_pressed));
 }
 
-void keyPressed(unsigned char key)
+void keyPressed(int key)
 {
+  printf("key=%d, SDLK_LEFT=%d, SDLK_LAST=%d\n", key, SDLK_LEFT, SDLK_LAST);
 	if (!current_map)
 		return;
 
@@ -441,7 +442,7 @@ void keyPressed(unsigned char key)
 	return;
 }
 
-void keyReleased(unsigned char key)
+void keyReleased(int key)
 {
 	if (!current_map)
 		return;
@@ -695,7 +696,7 @@ int mouseMove(int x, int y)
 		{
 			if (draw_box)
 			{
-				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+//				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
 //				current_map->tile_selector.updateScreenGrid(tile_box);
 			}
 		}
@@ -721,7 +722,7 @@ int mouseMove(int x, int y)
 			{
 				//current_map->hard_tile_selector.placeTileBoxMouse(x, y);
 			} else if (draw_box) {
-				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+//				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
 //				current_map->hard_tile_selector.updateScreenGrid(tile_box);
 			}
 

@@ -1,35 +1,35 @@
-#ifndef _INTERFACE_H_
-#define _INTERFACE_H_
+#ifndef _INTERFACE_H
+#define _INTERFACE_H
 
 // defines
 
-#define KEY_ESC			27
-#define KEY_DELETE		46
-#define KEY_CTRL		17
-#define KEY_SHIFT		16
-#define KEY_TAB			'\t'
-#define KEY_ENTER		13
-#define KEY_BACKQUOTE	192
-#define KEY_PAGEUP		33
-#define KEY_PAGEDOWN	34
-#define KEY_ARROW_UP	38
-#define KEY_ARROW_DOWN	40
-#define KEY_ARROW_LEFT	37
-#define KEY_ARROW_RIGHT	39
+#define KEY_ESC		SDLK_ESCAPE
+#define KEY_DELETE	SDLK_DELETE
+#define KEY_CTRL	KMOD_CTRL // TODO: works?
+#define KEY_SHIFT	KMOD_SHIFT // TODO: works?
+#define KEY_TAB		SDLK_TAB
+#define KEY_ENTER	SDLK_RETURN
+#define KEY_BACKQUOTE	SDLK_BACKQUOTE
+#define KEY_PAGEUP	SDLK_PAGEUP
+#define KEY_PAGEDOWN	SDLK_PAGEDOWN
+#define KEY_ARROW_UP	SDLK_UP
+#define KEY_ARROW_DOWN	SDLK_DOWN
+#define KEY_ARROW_LEFT	SDLK_LEFT
+#define KEY_ARROW_RIGHT	SDLK_RIGHT
 
 //function key support it SHOULD work, not tested fully.
-#define KEY_FUNCTION_1  112
-#define KEY_FUNCTION_2  113
-#define KEY_FUNCTION_3  114
-#define KEY_FUNCTION_4  115
-#define KEY_FUNCTION_5  116
-#define KEY_FUNCTION_6  117
-#define KEY_FUNCTION_7  118
-#define KEY_FUNCTION_8  119
-#define KEY_FUNCTION_9  120
-#define KEY_FUNCTION_10 121
-#define KEY_FUNCTION_11 122
-#define KEY_FUNCTION_12 123
+#define KEY_FUNCTION_1	SDLK_F1
+#define KEY_FUNCTION_2	SDLK_F2
+#define KEY_FUNCTION_3	SDLK_F3
+#define KEY_FUNCTION_4	SDLK_F4
+#define KEY_FUNCTION_5	SDLK_F5
+#define KEY_FUNCTION_6	SDLK_F6
+#define KEY_FUNCTION_7	SDLK_F7
+#define KEY_FUNCTION_8	SDLK_F8
+#define KEY_FUNCTION_9	SDLK_F9
+#define KEY_FUNCTION_10	SDLK_F10
+#define KEY_FUNCTION_11	SDLK_F11
+#define KEY_FUNCTION_12	SDLK_F12
 
 //these keys should support all plus and minus keys
 //including on number pad and keyboard. Language doesn't matter
@@ -43,8 +43,8 @@ class CWinDinkeditView;
 
 void initializeInput();
 
-void keyPressed(unsigned char key);
-void keyReleased(unsigned char key);
+void keyPressed(int key);
+void keyReleased(int key);
 
 int mouseLeftPressed(int x, int y);
 int mouseLeftReleased(int x, int y);

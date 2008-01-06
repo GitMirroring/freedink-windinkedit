@@ -100,7 +100,7 @@ public:
 	bool miniupdated[NUM_SCREENS];
 
 	// coordinates of window in relation to position on map
-	struct rect window;
+	struct rect window; // absolute (x,y) pos from screen#1(0,0)
 	int window_width;
 	int window_height;
 	int cur_vision;

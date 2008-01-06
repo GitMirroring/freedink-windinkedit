@@ -35,15 +35,18 @@ Tile::~Tile()
 int Tile::loadSurface()
 {
 	char bmp_file[PATH_MAX];
-	sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp",
+	sprintf(bmp_file, "%sTiles/Ts%.2d.bmp",
 		(const char*)current_map->dmod_path.fn_str(), file_location);
 	
 	if ((image = IMG_Load(bmp_file)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		sprintf(bmp_file, "%sTiles\\Ts%.2d.bmp", (const char*)dink_path.fn_str(), file_location);
+		sprintf(bmp_file, "%sTiles/Ts%.2d.bmp", (const char*)dink_path.fn_str(), file_location);
 		if ((image = IMG_Load(bmp_file)) == NULL)
-			return false;
+			{
+				printf("Tile::loadSurface: error load %s: %s\n", bmp_file, IMG_GetError());
+				return false;
+			}
 	}
 
 	graphic_que_location = graphics_manager.addGraphic(&image);
@@ -58,7 +61,7 @@ int Tile::renderAll(int x, int y, int dest_width, int dest_height)
 	// on the destination surface defined in dest
 	if (image == NULL)
 		loadSurface();
-
+	
 	if (image == NULL)
 		return false;
 

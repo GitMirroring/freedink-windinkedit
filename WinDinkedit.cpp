@@ -202,12 +202,13 @@ bool CWinDinkeditApp::OnInit()
 	SDL_Event event;
 	
 	int quit = 0;
+	// Produce multiple key events when it's left pressed (e.g. arrow keys)
+	SDL_EnableKeyRepeat(SDL_DEFAULT_REPEAT_DELAY, SDL_DEFAULT_REPEAT_INTERVAL);
 	while (!quit && SDL_WaitEvent(&event))
 	  {
 	    switch(event.type)
 	      {
 	      case SDL_KEYDOWN:
-		/* handle keyboard stuff here */
 		printf("Key pressed\n");
 		if (event.key.keysym.sym == 'q' || event.key.keysym.sym == SDLK_ESCAPE)
 		  quit = 1;
@@ -215,28 +216,46 @@ bool CWinDinkeditApp::OnInit()
 		  keyPressed(event.key.keysym.sym);
 		break;
 
-	      case SDL_MOUSEMOTION:
-		{
-		  SDL_MouseMotionEvent *motion = (SDL_MouseMotionEvent*)&event;
-		  mouseMove(motion->x, motion->y);
-		  break;
-		}
-		
+	      case SDL_KEYUP:
+		keyReleased(event.key.keysym.sym);
+		break;
 
+	      case SDL_MOUSEMOTION:
+		mouseMove(event.motion.x, event.motion.y);
+		break;
+		
+		
+	      case SDL_MOUSEBUTTONDOWN:
+	      case SDL_MOUSEBUTTONUP:
+		printf("mouse(%d,%d)\n", event.button.x, event.button.y);
+		if (event.button.button == SDL_BUTTON_LEFT)
+		  {
+		    if (event.button.type == SDL_MOUSEBUTTONDOWN)
+		      mouseLeftPressed(event.button.x, event.button.y);
+		    else if (event.button.type == SDL_MOUSEBUTTONUP)
+		      mouseLeftReleased(event.button.x, event.button.y);
+		  }
+		else if (event.button.button == SDL_BUTTON_RIGHT)
+		  {
+		    // TODO: pass a WinDinkeditView
+		    // if (button->type == SDL_MOUSEBUTTONDOWN)
+		    // mouseRightPressed(button->x, button->y, WDEV);
+		    // else if (button->type == SDL_MOUSEBUTTONUP)
+		    // mouseRightReleased(button->x, button->y, WDEV);
+		  }
+		// TODO: double click
+		break;
+		
 	      case SDL_VIDEOEXPOSE:
 		printf("ExposeEvent\n");
 		break;
-
+		
 	      case SDL_VIDEORESIZE:
-		{
-		  SDL_ResizeEvent *resize = (SDL_ResizeEvent*)&event;
-		  gui_OnSize(resize->w, resize->h);
-		}
+		gui_OnSize(event.resize.w, event.resize.h);
 		break;
 		
 	      case SDL_QUIT:
 		quit = 1;
-		
 		break;
 	      }
 	    Game_Main();
