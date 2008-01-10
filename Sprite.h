@@ -74,7 +74,8 @@ public:
 	void setVision(int new_vision) {vision = new_vision;}
 	int getVision() {return vision;}
 
-	int x;
+	int x; // DinkEdit-compatible x,y coordinates (screen starts
+	       // at (20,0) because of the Dink game sidebar
 	int y;
 	int sequence;
 	int frame;

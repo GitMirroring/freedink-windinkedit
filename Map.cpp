@@ -221,6 +221,9 @@ void Map::placeTiles(int first_x_tile, int first_y_tile, int width, int height,
 	}
 }
 
+/**
+ * Add a new sprite to the current screen?
+ */
 int Map::placeSprite(int x, int y, bool stamp)
 {
 	bool sprite_placed = false;
@@ -388,6 +391,18 @@ int Map::pickupSprite()
 	action->sprite_pickup.sprite_num = sprite_num;
 	action->sprite_pickup.new_mouse_sprite = new Sprite;
 	memcpy(action->sprite_pickup.new_mouse_sprite, temp_sprite, sizeof(Sprite));
+
+	{
+	  int seq = screen[screen_hover]->sprite[sprite_num]->sequence;
+	  int frame = screen[screen_hover]->sprite[sprite_num]->frame;
+	  printf("picked up (s%d,f%d) - (%d,%d)x%dx%d\n",
+		 seq,
+		 frame,
+		 screen[screen_hover]->sprite[sprite_num]->x,
+		 screen[screen_hover]->sprite[sprite_num]->y,
+		 sequence[seq]->frame_width[frame-1],
+		 sequence[seq]->frame_height[frame-1]);
+	}
 
 	hover_sprite = NULL;
 	hover_sprite_num = -1;

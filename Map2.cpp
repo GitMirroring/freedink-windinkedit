@@ -538,6 +538,10 @@ int Map::parse_dink_ini()
 
 	while (dink_ini.getline(input_line, MAX_LINE_LENGTH))
 	{
+		// quick hack to make getline() works like woe's
+		if (input_line[strlen(input_line)-1] == '\r')
+			input_line[strlen(input_line)-1] = '\0';
+		
 		// now let's process the text from this line
 
 		// check for comments or blank lines and skip them

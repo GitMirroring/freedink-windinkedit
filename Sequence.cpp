@@ -125,12 +125,12 @@ FILE* Sequence::extractBitmap(char* bitmap_file)
 	int string_length = strlen(bitmap_file);
 	for (i = string_length - 1; i >= 0; i--)
 	{ 
-		if (bitmap_file[i] == '\\')
+		if (bitmap_file[i] == '/')
 		{
 			outFile = bitmap_file + i + 1;
 			strncpy(ffFile, bitmap_file, i);
 			ffFile[i] = 0;
-			strcat(ffFile, "\\dir.ff");
+			strcat(ffFile, "/dir.ff");
 			break;
 		}
 	}
@@ -269,6 +269,16 @@ bool Sequence::loadFrame(int cur_frame, char* bmp_file)
 
 	FILE* stream;
 
+	// backslash to slash (works on more OSes)
+	char *pc = bmp_file;
+	while (*pc != '\0')
+	  {
+	    if (*pc == '\\')
+	      *pc = '/';
+	    pc++;
+	  }
+	  
+
 	if ((stream = fopen(bmp_file, "rb")) != NULL)
 	{
 		frame_image[cur_frame] = IMG_Load(bmp_file);
@@ -283,6 +293,15 @@ bool Sequence::loadFrame(int cur_frame, char* bmp_file)
 
 	if (frame_image[cur_frame] == NULL)
 		return false;
+
+	// Convert to display for efficiency and also get the same
+	// color references everywhere */
+	SDL_Surface *old = frame_image[cur_frame];
+	frame_image[cur_frame] = SDL_DisplayFormat(frame_image[cur_frame]);
+	SDL_FreeSurface(old);
+	// TODO: get rid of frame_width/frame_height arrays
+	frame_width[cur_frame] = frame_image[cur_frame]->w;
+	frame_height[cur_frame] = frame_image[cur_frame]->h;
 
 	// now set the color key for source blitting
 	SDL_SetColorKey(frame_image[cur_frame], SDL_SRCCOLORKEY, color_key);

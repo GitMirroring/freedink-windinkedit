@@ -35,6 +35,9 @@
 #define TILEWIDTH			50
 #define TILEHEIGHT			50
 
+/* Beuc: I think this is the size of the game side-bar (the one who
+   gets "Screen Locked" written on it). This is used in the
+   coordinates computations AFAICS */
 #define SIDEBAR_WIDTH		20
 
 #define MAX_SPRITES			100	// only 99 used, 100 available in map.dat though
