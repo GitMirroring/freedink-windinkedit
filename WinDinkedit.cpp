@@ -52,7 +52,7 @@ bool CWinDinkeditApp::OnInit()
 	// check to make sure we have the right directory
 	wxString buffer;
 //	buffer = app_path + wxT("dink/Tiles");
-	buffer = wxT("/usr/local/share/freedink/dink/Tiles");
+	buffer = wxT("/usr/share/dink/dink/Tiles");
 
 	while (!wxFileName::DirExists(buffer))
 	{
@@ -221,9 +221,19 @@ bool CWinDinkeditApp::OnInit()
 		break;
 
 	      case SDL_MOUSEMOTION:
+		// There can be a lot of mouse move events. To prevent
+		// them from piling up, we only take the latest one
+		// and discard the others. When you move a sprite and
+		// events are piling up, the sprite will eventually
+		// follow your mouse with a 1-2s delay.  Maybe this is
+		// only interesting in sprite-moving situations, when
+		// only the last mouse position counts: it might be
+		// desastrous in hardness-drawing situations, where
+		// all the successive mouse positions do count.
+		while (SDL_PeepEvents(&event, 1, SDL_GETEVENT,
+				      SDL_EVENTMASK(SDL_MOUSEMOTION)) > 0);
 		mouseMove(event.motion.x, event.motion.y);
 		break;
-		
 		
 	      case SDL_MOUSEBUTTONDOWN:
 	      case SDL_MOUSEBUTTONUP:
