@@ -25,7 +25,6 @@
 #include "Map.h"
 #include "SpriteSelector.h"
 #include "SpriteEditor.h"
-#include "TileSelector.h"
 #include "Colors.h"
 #include "ImportMap.h"
 #include "Interface.h"
@@ -166,9 +165,9 @@ int Game_Main(void)
 			}
 			else
 			{
-// 				current_map->tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
+ 				current_map->tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
 			}
-//  			current_map->tile_selector.screenRender();
+  			current_map->tile_selector.screenRender();
 
 			ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 90);
 			ScreenText("Press 'R' for Sprite mode, 'T' for Tile Mode, and 'H' for Hardness Mode", 70);
@@ -225,7 +224,7 @@ int Game_Main(void)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-// 		current_map->tile_selector.render();
+ 		current_map->tile_selector.render();
 
 		if (draw_box)
 		{
@@ -234,7 +233,7 @@ int Game_Main(void)
 		}
 		else
 		{
-// 			current_map->tile_selector.renderTileHover(mouse_x_position, mouse_y_position);
+ 			current_map->tile_selector.renderTileHover(mouse_x_position, mouse_y_position);
 		}
 	}
 	// check if sprite selector should be shown

@@ -29,11 +29,6 @@ TileSelector::TileSelector()
 	screen_last_y_tile = -1;
 }
 
-TileSelector::~TileSelector()
-{
-
-}
-
 int TileSelector::selectScreen(int new_screen)
 {
 	current_tile = 4 * new_screen;
@@ -223,7 +218,8 @@ int TileSelector::storeScreenTiles()
 {  
 	if (screen_first_x_tile == -1) 
 	{ 
-		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be copied.", "Cannot Place Tile(s)", wxOK); 
+	  wxMessageBox(_("You must click on one or more tile destinations before tile(s) can be copied."),
+		       _("Cannot Place Tile(s)")); 
 		return false;  
 	} 
 	x_tiles_selected = 0; 
@@ -261,7 +257,8 @@ int TileSelector::placeTiles()
 	//is there any tiles selected?
 	if (screen_first_x_tile == -1)
 	{
-		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", wxOK);
+	  wxMessageBox(_("You must click on one or more tile destinations before tile(s) can be placed."),
+		       _("Cannot Place Tile(s)"));
 		return false;
 	}
 	

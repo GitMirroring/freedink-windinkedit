@@ -5,7 +5,7 @@
 #include "GraphicsManager.h"
 #include "HardTileSelector.h"
 #include "SpriteSelector.h"
-/* #include "TileSelector.h" */
+#include "TileSelector.h"
 /* #include "SpriteLibrary.h" */
 #include "Structs.h"
 #include "Sprite.h"
@@ -20,7 +20,7 @@ class GraphicsManager;
 /* class HardTileSelector; */
 /* class HardTileEditor; */
 /* class SpriteSelector; */
-/* class TileSelector; */
+class TileSelector;
 /* class SpriteLibrary; */
 class Undo;
 struct UNDO_TILES_CHANGE;
@@ -89,7 +89,7 @@ public:
 	Screen* screen[NUM_SCREENS];
 /* 	HardTileSelector hard_tile_selector; */
 	SpriteSelector sprite_selector;
-/* 	TileSelector tile_selector; */
+	TileSelector tile_selector;
 /* 	SpriteLibrary sprite_library; */
 	Undo* undo_buffer;
 

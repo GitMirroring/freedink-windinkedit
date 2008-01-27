@@ -2,22 +2,24 @@
 AM_CPPFLAGS = -DEXEEXT=\"$(EXEEXT)\"
 
 bin_PROGRAMS = windinkedit
-windinkedit_SOURCES = WinDinkedit.cpp Globals.cpp OpenDmod_Base.cpp	\
-	OpenDmod.cpp MainFrame_Base.cpp MainFrm.cpp Colors.cpp		\
-	GraphicsManager.cpp Map.cpp Map2.cpp SDL_port.cpp Screen.cpp	\
-	Sprite.cpp Engine.cpp Undo.cpp Tools.cpp Sequence.cpp		\
-	Common.cpp Minimap.cpp Tile.cpp ImportMap.cpp			\
-	WinDinkeditDoc.cpp LeftView.cpp Interface.cpp			\
-	WinDinkeditView.cpp SpriteSelector.cpp rect.c WinDinkedit.h	\
-	Globals.h OpenDmod_Base.h OpenDmod.h MainFrame_Base.h		\
-	MainFrm.h Colors.h GraphicsManager.h Map.h SDL_port.h Screen.h	\
-	Sprite.h Engine.h Undo.h Tools.h Sequence.h Common.h Minimap.h	\
-	Tile.h ImportMap.h WinDinkeditDoc.h LeftView.h Interface.h	\
-	WinDinkeditView.h SpriteSelector.h resource.h rect.h Structs.h	\
-	DmodPropertiesDialog.h Fastfile.h HardTileSelector.h		\
-	ImportScreen.h Options.h ScreenProperties.h ScriptCompressor.h	\
-	SpriteEditor.h SpriteLibrary.h SpriteLibraryEntry.h		\
-	SpriteProperties.h TileSelector.h VisionChange.h
+windinkedit_SOURCES = Colors.cpp Colors.h Common.cpp Common.h		\
+	Engine.cpp Engine.h Globals.cpp Globals.h GraphicsManager.cpp	\
+	GraphicsManager.h ImportMap.cpp ImportMap.h Interface.cpp	\
+	Interface.h LeftView.cpp LeftView.h MainFrame_Base.cpp		\
+	MainFrame_Base.h MainFrm.cpp MainFrm.h Map.cpp Map.h Map2.cpp	\
+	Minimap.cpp Minimap.h OpenDmod.cpp OpenDmod.h			\
+	OpenDmod_Base.cpp OpenDmod_Base.h rect.c rect.h resource.h	\
+	SDL_port.cpp SDL_port.h Screen.cpp Screen.h Sequence.cpp	\
+	Sequence.h Sprite.cpp Sprite.h SpriteSelector.cpp		\
+	SpriteSelector.h Structs.h Tile.cpp Tile.h TileSelector.cpp	\
+	TileSelector.h Tools.cpp Tools.h Undo.cpp Undo.h		\
+	WinDinkedit.cpp WinDinkedit.h WinDinkeditDoc.cpp		\
+	WinDinkeditDoc.h WinDinkeditView.cpp WinDinkeditView.h
+# Additional .h, matching .cpp's aren't ported yet
+windinkedit_SOURCES += DmodPropertiesDialog.h Fastfile.h		\
+	HardTileSelector.h ImportScreen.h Options.h ScreenProperties.h	\
+	ScriptCompressor.h SpriteEditor.h SpriteLibrary.h		\
+	SpriteLibraryEntry.h SpriteProperties.h VisionChange.h
 
 # Those will be automatically generated before the rest of the source
 # code. In addition, they will be included in tarballs, so people

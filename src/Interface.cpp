@@ -56,7 +56,8 @@ void initializeInput()
 
 void keyPressed(int key)
 {
-  printf("key=%d, SDLK_LEFT=%d, SDLK_LAST=%d\n", key, SDLK_LEFT, SDLK_LAST);
+  printf("key=%d\n", key);
+
 	if (!current_map)
 		return;
 
@@ -111,7 +112,8 @@ void keyPressed(int key)
 		case KEY_ESC:
 			{
 //				current_map->hard_tile_selector.SaveEditor();
-			}break;
+			}
+			break;
 		}
 		return;
 	}
@@ -173,7 +175,7 @@ void keyPressed(int key)
 	// show tile selector
 	if (key == KEY_BACKQUOTE)
 	{
-//		current_map->tile_selector.selectScreen(10);
+		current_map->tile_selector.selectScreen(10);
 	}
 	if ((key >= '0') & (key <= '9'))
 	{
@@ -182,7 +184,7 @@ void keyPressed(int key)
 		if (new_render == -1)	// 0 = 10
 			new_render = 9;
 
-//		current_map->tile_selector.selectScreen(new_render);
+		current_map->tile_selector.selectScreen(new_render);
 	}
 
 	// toggle screen match
@@ -339,9 +341,9 @@ void keyPressed(int key)
 			switch (key)
 			{
 			// copy tile(s)
-//			case 'c':	current_map->tile_selector.storeScreenTiles(); break;
+			case 'c':	current_map->tile_selector.storeScreenTiles(); break;
 			// stamp tile(s)
-//			case 's':	current_map->tile_selector.placeTiles(); break;
+			case 's':	current_map->tile_selector.placeTiles(); break;
 			}
 		}
 		else if (current_map->screenMode == HARDBOX_MODE)
@@ -421,8 +423,8 @@ void keyPressed(int key)
 		// show screen
 		case KEY_ESC:		current_map->render_state = SHOW_SCREEN; break;
 		// copy tiles into buffer
-// 		case 'c':			current_map->tile_selector.storeTiles(); break;
-// 		case KEY_ENTER:		current_map->tile_selector.storeTiles();
+ 		case 'c':			current_map->tile_selector.storeTiles(); break;
+ 		case KEY_ENTER:		current_map->tile_selector.storeTiles();
 							current_map->render_state = SHOW_SCREEN;
 							break;
 		}	
@@ -513,7 +515,7 @@ int mouseLeftPressed(int x, int y)
 				mouse_x_origin = x;
 				mouse_y_origin = y;
 
-//				current_map->tile_selector.updateScreenGrid(x, y);
+				current_map->tile_selector.updateScreenGrid(x, y);
 				Game_Main();
 			}
 			else if (current_map->screenMode == HARDBOX_MODE)
@@ -559,7 +561,7 @@ int mouseLeftPressed(int x, int y)
 		mouse_x_origin = x;
 		mouse_y_origin = y;
 
-//		current_map->tile_selector.updateGrid(x, y);
+		current_map->tile_selector.updateGrid(x, y);
 		Game_Main();
 	}
 	else if (current_map->render_state == SHOW_HARD_TILE_SELECTOR)
@@ -696,8 +698,8 @@ int mouseMove(int x, int y)
 		{
 			if (draw_box)
 			{
-//				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
-//				current_map->tile_selector.updateScreenGrid(tile_box);
+				struct rect tile_box = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
+				current_map->tile_selector.updateScreenGrid(tile_box);
 			}
 		}
 		else if (current_map->screenMode == SPRITE_MODE)
@@ -757,7 +759,7 @@ int mouseMove(int x, int y)
 	{
 		if (draw_box)
 		{
-//			current_map->tile_selector.updateGrid(mouse_x_origin, mouse_x_position, mouse_y_origin, mouse_y_position);
+			current_map->tile_selector.updateGrid(mouse_x_origin, mouse_x_position, mouse_y_origin, mouse_y_position);
 		}
 	}
 	else if (current_map->render_state == SHOW_SCREEN_IMPORTER)
