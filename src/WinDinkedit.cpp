@@ -1,3 +1,7 @@
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
 #include "WinDinkedit.h"
 
 #include "MainFrm.h"
@@ -24,6 +28,32 @@
 
 bool CWinDinkeditApp::OnInit()
 {
+  // Mainly for make distcheck
+  if (argc == 2)
+    {
+      wxString arg = argv[1];
+      if (arg.Cmp(_T("--help")) == 0)
+	{
+	  wxString progname = argv[0];
+	  printf("Usage: %s [dmod]\n", (const char*)progname.fn_str());
+	  printf("\n");
+	  printf("If dmod is given, the DMod will be opened.\n");
+	  printf("\n");
+	  /* printf ("Type 'info freedink' for more information\n"); */
+	  printf("Report bugs to %s.\n", PACKAGE_BUGREPORT);
+	  exit(EXIT_SUCCESS); // don't 'return', otherwise wxWidgets will wait forever for a GUI to appear
+	}
+      else if (arg.Cmp(_T("--version")) == 0)
+	{
+	  printf ("%s %s\n", PACKAGE_NAME, VERSION);
+	  printf ("Copyright (C) 2006, 2007, 2008 by contributors\n");
+	  printf ("License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n");
+	  printf ("This is free software: you are free to change and redistribute it.\n");
+	  printf ("There is NO WARRANTY, to the extent permitted by law.\n");
+	  exit(EXIT_SUCCESS); // don't 'return', otherwise wxWidgets will wait forever for a GUI to appear
+	}
+    }
+
 	wxString app_path = wxFileName::GetCwd();
 
 	WDE_path = app_path;
