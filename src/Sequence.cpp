@@ -1,11 +1,4 @@
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-// INCLUDES ///////////////////////////////////////////////
-
-
+#include "Sequence.h"
 
 #include <string.h>
 #include "SDL.h"
@@ -15,15 +8,13 @@
 #include <fstream>
 #include <iostream>
 
-#include "Sequence.h"
-
-#include "Globals.h"
-#include "Map.h"
-#include "Engine.h"
-#include "GraphicsManager.h"
 #include "Colors.h"
-#include "Structs.h"
 #include "Common.h"
+#include "Globals.h"
+#include "GraphicsManager.h"
+#include "Map.h"
+#include "Sprite.h"
+#include "Structs.h"
 
 
 Sequence::Sequence(int sequence_num, char* graphics_path, int frame_delay, int type, int center_x, int center_y, 

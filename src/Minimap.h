@@ -1,6 +1,8 @@
 #ifndef _MINIMAP_H_
 #define _MINIMAP_H_
 
+#include "SDL.h"
+
 #define MINI_MAP_WIDTH		SQUARE_WIDTH * MAP_COLUMNS
 #define MINI_MAP_HEIGHT		SQUARE_HEIGHT * MAP_ROWS
 

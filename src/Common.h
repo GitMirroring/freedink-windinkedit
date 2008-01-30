@@ -1,6 +1,8 @@
 #ifndef _COMMON_H_
 #define _COMMON_H_
 
+#include <wx/listbox.h>
+
 #include "SDL.h"
 #include "rect.h"
 

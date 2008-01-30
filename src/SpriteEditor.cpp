@@ -10,7 +10,6 @@
 #include "Map.h"
 #include "Engine.h"
 #include "Screen.h"
-#include "MainFrm.h"
 #include "Colors.h"
 #include "Common.h"
 #include "Sprite.h"
@@ -112,7 +111,8 @@ void SpriteEditor::Save()
 {
 	if (edited)
 	{
-		mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
+	  //		mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
+	  printf("SpriteEditor::Save() mainWnd->GetActiveDocument()->SetModifiedFlag(true);\n");
 		edited = false;
 		current_map->sequence[seq]->addFrameInfo(frame-1, depth_x, depth_y, x1, y1, x2, y2);
 

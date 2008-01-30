@@ -1,8 +1,6 @@
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
+#include <wx/string.h>
+#include <wx/msgdlg.h>
+#include <wx/intl.h>
 
 #include "SDL.h"
 #include "SDL_port.h"
@@ -14,7 +12,6 @@
 #include "Engine.h"
 #include "Screen.h"
 #include "Tile.h"
-#include "MainFrm.h"
 #include "Colors.h"
 #include "GraphicsManager.h"
 #include "Common.h"
@@ -307,7 +304,8 @@ int HardTileSelector::drawGrid(int x, int y)
 
 	wxString buffer;
 	buffer.Printf(wxT("Current Hard Tile: %d"), pic_selected);
-	mainWnd->SetStatusText(buffer);
+//	mainWnd->SetStatusText(buffer);
+	printf("TODO: HardTileSelector::drawGrid(): mainWnd->SetStatusText(%s)\n", buffer.c_str());
 
 	return true;
 }
@@ -416,7 +414,11 @@ int HardTileSelector::displayEditor(int x, int y)
 	int x_tile = x / box_width;
 	int y_tile = y / box_height;
 
-	if ((KEY_DOWN(VK_LBUTTON) || KEY_DOWN(VK_MBUTTON)) && draw_box)
+	SDL_PumpEvents();
+	Uint8 *keystate = SDL_GetKeyState(NULL);
+	if (((SDL_GetMouseState(NULL, NULL)&SDL_BUTTON(SDL_BUTTON_LEFT))
+	     || (SDL_GetMouseState(NULL, NULL)&SDL_BUTTON(SDL_BUTTON_MIDDLE)))
+	    && draw_box)
 	{
 		for (x = 0; x < tile_brush_size; x++)
 		{
@@ -431,29 +433,29 @@ int HardTileSelector::displayEditor(int x, int y)
 
 					if (size)
 					{
-						if (size == 1 && KEY_DOWN(VK_CONTROL))
+						if (size == 1 && (keystate[SDLK_LCTRL] || keystate[SDLK_RCTRL]))
 							drag_hardness = 2;
-						else if (size == 1 && KEY_DOWN(VK_SHIFT))
+						else if (size == 1 && (keystate[SDLK_LSHIFT] || keystate[SDLK_RSHIFT]))
 							drag_hardness = 3;
-						else if (size == 2 && KEY_DOWN(VK_SHIFT))
+						else if (size == 2 && (keystate[SDLK_LSHIFT] || keystate[SDLK_RSHIFT]))
 							drag_hardness = 3;
-						else if (size == 3 && KEY_DOWN(VK_CONTROL))
+						else if (size == 3 && (keystate[SDLK_LCTRL] || keystate[SDLK_RCTRL]))
 							drag_hardness = 2;
 						else
 							drag_hardness = NULL;
 					}
 					else 
 					{
-						if (KEY_DOWN(VK_CONTROL))
+						if (keystate[SDLK_LCTRL] || keystate[SDLK_RCTRL])
 							drag_hardness = 2;
-						else if (KEY_DOWN(VK_SHIFT))
+						else if (keystate[SDLK_LSHIFT] || keystate[SDLK_RSHIFT])
 							drag_hardness = 3;
 						else
 							drag_hardness = 1;
 					}
 				}
 				
-				current_hardness[y_tile+y][x_tile+x] = unsigned char(drag_hardness);
+				current_hardness[y_tile+y][x_tile+x] = (unsigned char)drag_hardness;
 			}
 		}
 		DrawEditor();
@@ -471,14 +473,14 @@ int HardTileSelector::displayEditor(int x, int y)
 	dest_rect.bottom = box_height * 50;
 	dest_rect.right = box_width * 50;
 
-	lpddsback->Blt(&dest_rect, lpddshidden, &src_rect, DDBLT_WAIT, NULL);
+	Blt(lpddsback, &dest_rect, lpddshidden, &src_rect);
 
 	struct rect dest = {box_width * x_tile,
 		box_height * y_tile,
 		(box_width * x_tile) + (box_width * tile_brush_size),
 		(box_height * y_tile) + (box_height * tile_brush_size)};
 
-	drawBox(dest, RGB(255,255,255), 1);
+	drawBox(dest, color_white, 1);
 
 	return true;
 }
@@ -530,7 +532,8 @@ int HardTileSelector::getTile(int x, int y)
 	x_tiles_selected = 1;
 	y_tiles_selected = 1;
 
-	mainWnd->setStatusText("");
+//	mainWnd->setStatusText("");
+	printf("HardTileSelector::getTile(): mainWnd->SetStatusText(): TODO\n");
 	current_map->render_state = SHOW_SCREEN;
 	Game_Main();
 
@@ -568,15 +571,8 @@ int HardTileSelector::renderHardness(int x, int y, int &hard_tile_num, bool tran
 	{
 		graphics_manager.moveLocation(graphic_que_location[hard_tile_num]);
 
-		if (transparent)
-		{
-			// blt to destination surface
-			lpddsback->Blt(&dest_rect, hardTileSurface[hard_tile_num], &src_rect, (DDBLT_WAIT | DDBLT_KEYSRC), NULL);
-		}
-		else
-		{
-			lpddsback->Blt(&dest_rect, hardTileSurface[hard_tile_num], &src_rect, DDBLT_WAIT, NULL);
-		}
+		// blt to destination surface
+		Blt(lpddsback, &dest_rect, hardTileSurface[hard_tile_num], &src_rect);
 	}
 	
 	return true;
@@ -588,7 +584,7 @@ void HardTileSelector::unloadAllBitmaps()
 	{
 		if (hardTileSurface[i])
 		{
-			hardTileSurface[i]->Release();
+			SDL_FreeSurface(hardTileSurface[i]);
 			hardTileSurface[i] = NULL;
 			graphic_que_location[i] = NULL;
 		}
@@ -599,7 +595,7 @@ int HardTileSelector::unloadSurface(int hard_tile_num)
 {
 	if (hardTileSurface[hard_tile_num])
 	{
-		hardTileSurface[hard_tile_num]->Release();
+		SDL_FreeSurface(hardTileSurface[hard_tile_num]);
 		hardTileSurface[hard_tile_num] = NULL;
 	}
 
@@ -693,30 +689,27 @@ int HardTileSelector::loadSurface(int hard_tile_num)
 	unsigned char *source_ptr = buffer;
 
 	// lock the display surface
-	hardTileSurface[hard_tile_num]->Lock(NULL, &ddsd, (DDLOCK_WAIT | DDLOCK_SURFACEMEMORYPTR), NULL);
+	if (SDL_MUSTLOCK(hardTileSurface[hard_tile_num]))
+		SDL_LockSurface(hardTileSurface[hard_tile_num]);
 
 	// find the destination bitmap pointer
-	dest_ptr = (unsigned char *)ddsd.lpSurface;
+	dest_ptr = (unsigned char *)hardTileSurface[hard_tile_num]->pixels;
 
 	// iterate thru each scanline and copy bitmap
 	for (y = 0; y < TILEHEIGHT; y++)
 	{
 		memcpy(dest_ptr, source_ptr, TILEWIDTH * colorformat);
 		source_ptr += TILEWIDTH * colorformat;
-		dest_ptr += ddsd.lPitch;
+		dest_ptr += hardTileSurface[hard_tile_num]->pitch;
 	}
 	// unlock the surface 
-	hardTileSurface[hard_tile_num]->Unlock(NULL);
+	if (SDL_MUSTLOCK(hardTileSurface[hard_tile_num]))
+		SDL_UnlockSurface(hardTileSurface[hard_tile_num]);
 
 	delete [] buffer;
 
-	// set color key to color 0
-	DDCOLORKEY color_key; // used to set color key
-	color_key.dwColorSpaceLowValue  = 0;
-	color_key.dwColorSpaceHighValue = 0;
-
-	// now set the color key for source blitting
-	hardTileSurface[hard_tile_num]->SetColorKey(DDCKEY_SRCBLT, &color_key);
+	// set color key to color 0, for source blitting
+	SDL_SetColorKey(hardTileSurface[hard_tile_num], SDL_SRCCOLORKEY, 0);
 
 	return true;
 }
@@ -776,7 +769,7 @@ void fillTriangle(unsigned char* matrix, int x1, int y1, int x2, int y2, int x3,
 	{
 		dest_ptr = matrix + y * tile_width * TILEWIDTH + int(start_x);
 
-		for (i = int(start_x); i < int(end_x); i++)
+		for (int i = int(start_x); i < int(end_x); i++)
 		{
 			*dest_ptr = 255^(*dest_ptr);
 			dest_ptr++;
@@ -795,11 +788,11 @@ void fillTriangle(unsigned char* matrix, int x1, int y1, int x2, int y2, int x3,
 		right_ratio = double(new_x[2] - new_x[1]) / double(new_y[2] - new_y[1]);
 	}
 
-	for (y = new_y[1]; y < new_y[2]; y++)
+	for (int y = new_y[1]; y < new_y[2]; y++)
 	{
 		dest_ptr = matrix + y * tile_width * TILEWIDTH + int(start_x);
 
-		for (i = int(start_x); i < int(end_x); i++)
+		for (int i = int(start_x); i < int(end_x); i++)
 		{
 			*dest_ptr = 255^(*dest_ptr);
 
@@ -897,7 +890,7 @@ void HardTileSelector::placeTileBox()
 	int cut_y = (tiles.top / SCREEN_TILE_HEIGHT) * (SCREEN_HEIGHT + screen_gap) + 
 		(tiles.top % SCREEN_TILE_HEIGHT) * TILEHEIGHT - current_map->window.top;
 
-	for (i = 0; i < MAX_TILE_BOX_POINTS; i++)
+	for (int i = 0; i < MAX_TILE_BOX_POINTS; i++)
 	{
 		tile_box_x[i] -= cut_x;
 		tile_box_y[i] -= cut_y;
@@ -916,7 +909,7 @@ void HardTileSelector::placeTileBox()
 	unsigned char* matrix = new unsigned char[y_tiles * TILEHEIGHT * x_tiles * TILEWIDTH];
 	memset(matrix, 0, y_tiles * TILEHEIGHT * x_tiles * TILEWIDTH);
 
-	for (i = 2; i < MAX_TILE_BOX_POINTS; i++)
+	for (int i = 2; i < MAX_TILE_BOX_POINTS; i++)
 	{
 		fillTriangle(matrix, tile_box_x[0], tile_box_y[0],
 			tile_box_x[i - 1], tile_box_y[i - 1], tile_box_x[i], tile_box_y[i], x_tiles, y_tiles);
@@ -940,7 +933,7 @@ void HardTileSelector::placeTileBox()
 
 			memset(tmp_tile_ptr, 0, TILEWIDTH * TILEHEIGHT);
 
-			for (i = 0; i < TILEHEIGHT; i++)
+			for (int i = 0; i < TILEHEIGHT; i++)
 			{
 				memcpy(tmp_tile_ptr, matrix + (y * TILEHEIGHT + i) * x_tiles * TILEWIDTH + x * TILEWIDTH, TILEWIDTH);
 				tmp_tile_ptr += TILEWIDTH;
@@ -982,8 +975,7 @@ void HardTileSelector::placeTileBox()
 	memset(action->hard_tile_multiple_change.new_hard_tiles, 0, sizeof(int) * width * height);
 
 	// save the old hard tile information
-	int m_y;
-	for (m_y = tiles.top, y = 0; y < height; m_y++, y++)
+	for (int m_y = tiles.top, y = 0; y < height; m_y++, y++)
 	{
 		for (int m_x = tiles.left, x = 0; x < width; m_x++, x++)
 		{
@@ -999,7 +991,7 @@ void HardTileSelector::placeTileBox()
 	}
 
 	// get the new hard tiles to use
-	for (m_y = tiles.top, y = 0; y < height; m_y++, y++)
+	for (int m_y = tiles.top, y = 0; y < height; m_y++, y++)
 	{
 		for (int m_x = tiles.left, x = 0; x < width; m_x++, x++)
 		{
@@ -1020,7 +1012,7 @@ void HardTileSelector::placeTileBox()
 				}
 			}
 
-			for (i = 0; i < 25; i++)
+			for (int i = 0; i < 25; i++)
 			{
 				if (memcmp(tile_hard_data[i], new_tile, 2) == 0)
 				{
@@ -1201,7 +1193,8 @@ int HardTileSelector::placeTiles()
 	//is there any tiles selected?
 	if (screen_first_x_tile == -1)
 	{
-		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be placed.", "Cannot Place Tile(s)", wxOK);
+		::wxMessageBox(_("You must click on one or more tile destinations before tile(s) can be placed."),
+			       _("Cannot Place Tile(s)"));
 		return false;
 	}
 	
@@ -1302,7 +1295,8 @@ int HardTileSelector::storeScreenTiles()
 {  
 	if (screen_first_x_tile == -1) 
 	{ 
-		wxMessageBox(NULL, "You must click on one or more tile destinations before tile(s) can be copied.", "Cannot Place Tile(s)", wxOK); 
+		wxMessageBox(_("You must click on one or more tile destinations before tile(s) can be copied."),
+			     _("Cannot Place Tile(s)")); 
 		return false;  
 	} 
 	x_tiles_selected = 0; 

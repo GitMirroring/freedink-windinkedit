@@ -10,13 +10,11 @@
 #include "SDL_gfxPrimitives.h"
 #include "SDL_port.h"
 
+#include "Colors.h"
 #include "Common.h"
 #include "Globals.h"
 #include "Map.h"
-#include "Colors.h"
 #include "Minimap.h"
-
-#include "MainFrm.h"
 
 #include <fstream>
 using namespace std;

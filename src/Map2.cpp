@@ -16,7 +16,6 @@ using namespace std;
 #include "Sequence.h"
 #include "Minimap.h"
 #include "Tile.h"
-#include "MainFrm.h"
 #include "HardTileSelector.h"
 #include "Structs.h"
 #include "SpriteLibrary.h"

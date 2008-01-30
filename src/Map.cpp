@@ -1,26 +1,22 @@
-#include <wx/wxprec.h>
+#include "Map.h"
 
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-
+#include <wx/string.h>
 
 #include "SDL.h"
 #include "rect.h"
 #include "SDL_port.h"
 
+#include "Colors.h"
+#include "Common.h"
+#include "Engine.h"
 #include "Globals.h"
-#include "Map.h"
+//#include "LeftView.h"
+#include "MainFrame.h"
+#include "Minimap.h"
 #include "Screen.h"
 #include "Sequence.h"
-#include "MainFrm.h"
-#include "GraphicsManager.h"
-//#include "LeftView.h"
-#include "Engine.h"
-#include "Minimap.h"
-#include "Colors.h"
+#include "Sprite.h"
 #include "Structs.h"
-#include "Common.h"
 #include "Undo.h"
 #include "Tools.h"
 
@@ -96,7 +92,7 @@ Map::~Map()
 	}
 
 	deallocate_map();
-//	hard_tile_selector.unloadAllBitmaps();
+	hard_tile_selector.unloadAllBitmaps();
 	release_tile_bmps();
 	deallocate_sequences();
 
@@ -354,7 +350,7 @@ void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 	
 	memcpy(mouseSprite, sprite, sizeof(Sprite));
 
-//  	sprite_selector.currentSequence = mouseSprite->sequence;
+ 	sprite_selector.currentSequence = mouseSprite->sequence;
  	sprite_selector.currentFrame = mouseSprite->frame;
  	sprite_selector.showFrames = true;
 
@@ -370,6 +366,7 @@ void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 	// center the mouse on the sprite
 //	SetCursorPos(mouseSprite->x + mapRect.left, mouseSprite->y + mapRect.top);
 //      -> SDL_WarpMouse(...)
+	printf("TODO: Map::loadMouseSprite: SetCursorPos()\n");
 }
 
 // stores sprite in mousesprite

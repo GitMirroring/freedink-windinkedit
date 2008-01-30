@@ -1,20 +1,12 @@
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-
-
 #include "SpriteSelector.h"
-#include "Map.h"
-#include "Globals.h"
 
-#include "Engine.h"
-#include "Sequence.h"
-#include "MainFrm.h"
 #include "Colors.h"
-#include "Structs.h"
 #include "Common.h"
+#include "Globals.h"
+#include "Map.h"
+#include "Sequence.h"
+#include "Sprite.h"
+#include "Structs.h"
 #include "Undo.h"
 
 SpriteSelector::SpriteSelector()
@@ -156,7 +148,8 @@ int SpriteSelector::drawGrid(int x, int y)
 
 	char buffer[50];
 	sprintf(buffer, "Sequence: %d, Frame: %d", currentSequence, currentFrame + 1);
-	mainWnd->SetStatusText(wxString(buffer, wxConvUTF8));
+//	mainWnd->SetStatusText(wxString(buffer, wxConvUTF8));
+	printf("SpriteSelector::drawGrid(): mainWnd->SetStatusText(%s): TODO\n", buffer);
 
 	return true;
 }
@@ -165,7 +158,8 @@ void SpriteSelector::getSprite(int x, int y)
 {  
 	if (showFrames)  
 	{ 
-		mainWnd->SetStatusText(wxT("")); 
+		printf("SpriteSelector::drawGrid(): mainWnd->SetStatusText(''): TODO\n");
+//		mainWnd->SetStatusText(wxT("")); 
 		current_map->render_state = SHOW_SCREEN; 
 		Sprite* new_mouse_sprite = new Sprite; 
   

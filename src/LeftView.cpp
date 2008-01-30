@@ -17,7 +17,6 @@
 // #include "SpriteLibrary.h"
 // #include "SpriteLibraryEntry.h"
 // #include "WinDinkeditView.h"
-#include "MainFrm.h"
 
 
 IMPLEMENT_DYNAMIC_CLASS(CLeftView, wxView)

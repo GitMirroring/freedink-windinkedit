@@ -4,7 +4,7 @@
 
 #include "WinDinkedit.h"
 
-#include "MainFrm.h"
+#include "MainFrame.h"
 #include "WinDinkeditDoc.h"
 #include "LeftView.h"
 
@@ -15,7 +15,7 @@
 // #include "NewDmodDialog.h"
 
 #include "OpenDmod.h"
-#include "MainFrm.h"
+#include "MainFrame.h"
 
 #include "SDL.h"
 #include "SDL_image.h"

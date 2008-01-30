@@ -11,7 +11,6 @@
 
 #include "WinDinkeditDoc.h"
 #include "WinDinkeditView.h"
-#include "MainFrm.h"
 
 #include "Engine.h"
 #include "Globals.h"

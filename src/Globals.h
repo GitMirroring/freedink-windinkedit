@@ -1,9 +1,16 @@
 #ifndef _GLOBALS_H_
 #define _GLOBALS_H_
 
+#include <wx/string.h>
+
 #include "SDL.h"
 #include "rect.h"
 #include "GraphicsManager.h"
+
+class Map;
+class Tile;
+class SpriteEditor;
+
 
 //#define new DEBUG_NEW
 
@@ -12,7 +19,7 @@
 // defined by the dink engine and can't be changed
 
 //use this by by pass MFC key codes.
-#define KEY_DOWN(vk_code) ((GetAsyncKeyState(vk_code) & 0x8000) ? 1 : 0)
+//#define KEY_DOWN(vk_code) ((GetAsyncKeyState(vk_code) & 0x8000) ? 1 : 0)
 
 
 #define SCREEN_WIDTH		600		// width in pixels, not memory size
@@ -95,12 +102,6 @@
 //timers
 #define TIMER_AUTO_SAVE 1
 #define TIMER_MOUSE_CHECK 2
-
-// STRUCTS ////////////////////////////////////////////////
-
-class Map;
-class Tile;
-class SpriteEditor;
 
 // GLOBALS ////////////////////////////////////////////////
 

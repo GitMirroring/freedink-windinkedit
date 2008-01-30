@@ -1,4 +1,4 @@
-#include "MainFrm.h"
+#include "MainFrame.h"
 //#include "LeftView.h"
 //#include "WinDinkeditView.h"
 #include "Engine.h"
@@ -99,15 +99,16 @@ CMainFrame::~CMainFrame()
 
 int CMainFrame::updateMousePos(int screen, int x, int y)
 {
+  printf("TODO: CMainFrame::updateMousePos(int screen, int x, int y)\n");
 // TODO:
 // 	int nIndex = m_wndStatusBar.CommandToIndex(ID_INDICATOR_MOUSE);
 
-// 	char buffer[50];
-
-// 	sprintf(buffer, "screen: %.3d, x: %.3d, y: %.3d", screen, x, y);
+  char buffer[50];
+  sprintf(buffer, "screen: %.3d, x: %.3d, y: %.3d", screen, x, y);
 
 // //	m_wndStatusBar.SetPaneStyle(nIndex, SBPS_NOBORDERS);
 // 	m_wndStatusBar.SetPaneText(nIndex, buffer);
+  printf("  %s\n", buffer);
 
 	return true;
 }
@@ -123,7 +124,7 @@ int CMainFrame::updateVision(int vision)
 
 int CMainFrame::updateScreenMatch(bool enabled)
 {
-  printf("CMainFrame::updateScreenMatch: TODO\n");
+  printf("TODO: CMainFrame::updateScreenMatch()\n");
 // 	int nIndex = m_wndStatusBar.CommandToIndex(ID_INDICATOR_SCR_MATCH);
 
 // 	if (enabled)
@@ -142,7 +143,7 @@ int CMainFrame::updateScreenMatch(bool enabled)
 
 int CMainFrame::updateSpriteHard(bool enabled)
 {
-  printf("CMainFrame::updateSpriteHard: TODO\n");
+  printf("TODO: CMainFrame::updateSpriteHard()\n");
 // 	int nIndex = m_wndStatusBar.CommandToIndex(ID_INDICATOR_SPR_HARD);
 
 // 	if (enabled)

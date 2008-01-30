@@ -12,7 +12,7 @@
 #include "SpriteLibrary.h"
 #include "Map.h"
 #include "LeftView.h"
-#include "MainFrm.h"
+#include "MainFrame.h"
 #include "Undo.h"
 
 // DEFINES ////////////////////////////////////////////////

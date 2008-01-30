@@ -2,30 +2,21 @@
 #define _MAP_H_
 
 #include "Globals.h"
-#include "GraphicsManager.h"
 #include "HardTileSelector.h"
 #include "SpriteSelector.h"
-#include "TileSelector.h"
 /* #include "SpriteLibrary.h" */
-#include "Structs.h"
-#include "Sprite.h"
-#include "Sequence.h"
+#include "Structs.h" /* TILEDATA */
+#include "TileSelector.h"
 
 #define MAX_MAP_X (MAP_COLUMNS * (SCREEN_WIDTH + screen_gap) - screen_gap)
 #define MAX_MAP_Y (MAP_ROWS * (SCREEN_HEIGHT + screen_gap) - screen_gap)
 
 class Minimap;
 class Screen;
-class GraphicsManager;
-/* class HardTileSelector; */
-/* class HardTileEditor; */
-/* class SpriteSelector; */
-class TileSelector;
-/* class SpriteLibrary; */
-class Undo;
-struct UNDO_TILES_CHANGE;
-class Sequence;
 class ImportMap;
+class Undo;
+class Sequence;
+class Sprite;
 
 class Map
 {
@@ -87,7 +78,7 @@ public:
 
 
 	Screen* screen[NUM_SCREENS];
-/* 	HardTileSelector hard_tile_selector; */
+	HardTileSelector hard_tile_selector;
 	SpriteSelector sprite_selector;
 	TileSelector tile_selector;
 /* 	SpriteLibrary sprite_library; */

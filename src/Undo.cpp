@@ -15,7 +15,7 @@
 #include "Sprite.h"
 #include "Tile.h"
 
-#include "MainFrm.h"
+#include "MainFrame.h"
 
 #include <deque>
 using namespace std;

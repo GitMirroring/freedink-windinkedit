@@ -8,7 +8,6 @@
 
 
 //#include "WinDinkeditView.h"
-#include "MainFrm.h"
 
 #include "SDL.h"
 #include "rect.h"  // include directdraw

@@ -8,7 +8,7 @@
 
 
 #include "WinDinkeditView.h"
-#include "MainFrm.h"
+#include "MainFrame.h"
 
 #include "Globals.h"
 #include "Common.h"

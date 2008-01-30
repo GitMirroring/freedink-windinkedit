@@ -1,24 +1,17 @@
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-
+#include "Minimap.h"
 
 #include "SDL.h"
 #include "SDL_image.h"
 #include "SDL_port.h"
 #include "rect.h"
 
-#include "Minimap.h"
-#include "Globals.h"
-
-#include "Map.h"
-#include "Engine.h"
-#include "Screen.h"
-#include "MainFrm.h"
 #include "Colors.h"
 #include "Common.h"
+#include "Engine.h"
+#include "Globals.h"
+#include "Map.h"
+#include "MainFrame.h"
+#include "Screen.h"
 
 Minimap::Minimap()
 {
@@ -144,6 +137,7 @@ int Minimap::drawMap()
 
 // TODO:
 //	mainWnd->m_wndStatusBar.SetRange(1,768);
+	printf("TODO: Minimap::drawMap(): statusbar.SetRange(1,768)\n");
 
 	for (int y = 0; y < MAP_ROWS; y++)
 	{
@@ -189,11 +183,13 @@ int Minimap::drawMap()
 			dst_rect.right += SQUARE_WIDTH;
 
 //			mainWnd->m_wndStatusBar.OnProgress(cur_screen);
+			printf("TODO: Minimap::drawMap(): statusbar.onprogress(%d)\n", cur_screen);
 		}
 		dst_rect.top += SQUARE_HEIGHT;
 		dst_rect.bottom += SQUARE_HEIGHT;
 	}
-	mainWnd->SetStatusText(wxT("Finished Minimap Detailing"));
+//	mainWnd->SetStatusText(wxT("Finished Minimap Detailing"));
+	printf("TODO: Minimap::drawMap(): statusbar.onprogress(%s)\n", "Finished Minimap Detailing");
 	return 1;
 }
 
@@ -325,7 +321,7 @@ int Minimap::drawGrid()
 
 void Minimap::updateHoverPosition(int x, int y)
 {
-// displays screen coordinates of mouse pointer
+	// displays screen coordinates of mouse pointer
 	hover_x_screen = int(double(x) / x_scale);
 	hover_y_screen = int(double(y) / y_scale);
 	hover_screen = hover_y_screen * MAP_COLUMNS + hover_x_screen;
