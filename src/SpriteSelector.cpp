@@ -14,11 +14,6 @@ SpriteSelector::SpriteSelector()
 	showFrames = false;
 }
 
-SpriteSelector::~SpriteSelector()
-{
-
-}
-
 void SpriteSelector::nextPage()
 {
 	if ((selectorScreen + 1) * max_pics < max_sprite)

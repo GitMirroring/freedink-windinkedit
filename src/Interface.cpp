@@ -10,19 +10,20 @@
 #include "WinDinkeditView.h"
 #include "MainFrame.h"
 
-#include "Globals.h"
 #include "Common.h"
 #include "Colors.h"
 #include "Engine.h"
+#include "Globals.h"
 #include "ImportMap.h"
-#include "Sequence.h"
+#include "Interface.h"
+#include "Map.h"
 #include "Minimap.h"
 #include "Screen.h"
-#include "Map.h"
+#include "Sequence.h"
+#include "Sprite.h"
 #include "SpriteSelector.h"
 #include "SpriteEditor.h"
 #include "TileSelector.h"
-#include "Interface.h"
 #include "Structs.h"
 #include "Undo.h"
 
@@ -250,12 +251,12 @@ void keyPressed(int key)
 					current_map->render_state = SHOW_SPRITE_HARDNESS_EDITOR;
 				}
 
-				if (keys_pressed[KEY_SHIFT])
+				if (keys_pressed[KEY_RSHIFT] || keys_pressed[KEY_LSHIFT])
 				{
 					trim_amount = TRIM_BIG;
 				}
 				
-				if (keys_pressed[KEY_CTRL])
+				if (keys_pressed[KEY_RCTRL] || keys_pressed[KEY_LCTRL])
 				{
 					trim_amount = TRIM_SMALL;
 				}
@@ -312,7 +313,7 @@ void keyPressed(int key)
 
 				}
 
-				if (key == KEY_SHIFT)
+				if (keys_pressed[KEY_RSHIFT] || keys_pressed[KEY_LSHIFT])
 				{
 					// lock the screen
 					current_map->lock_screen();
@@ -457,7 +458,7 @@ void keyReleased(int key)
 	if (current_map->screenMode != HARDBOX_MODE)
 		displayhardness = false;
 
-	if (key == KEY_SHIFT)
+	if (keys_pressed[KEY_RSHIFT] || keys_pressed[KEY_LSHIFT])
 	{
 // 		current_map->hard_tile_selector.tile_box_points = 0;
 	}
@@ -481,7 +482,7 @@ int mouseLeftPressed(int x, int y)
 	if (current_map->render_state == SHOW_SCREEN)
 	{
 		// prepare the map to be moved
-		if (keys_pressed[KEY_CTRL])
+		if (keys_pressed[KEY_RCTRL] || keys_pressed[KEY_LCTRL])
 		{
 			screen_move = true;
 			map_x_origin = current_map->window.left;		// set original x location
@@ -520,7 +521,7 @@ int mouseLeftPressed(int x, int y)
 			}
 			else if (current_map->screenMode == HARDBOX_MODE)
 			{
-				if (keys_pressed[KEY_SHIFT])
+				if (keys_pressed[KEY_RSHIFT] || keys_pressed[KEY_LSHIFT])
 				{
 // 					current_map->hard_tile_selector.placeTileBoxPoint(x, y);
 				} else {
@@ -720,7 +721,7 @@ int mouseMove(int x, int y)
 		}
 		else if (current_map->screenMode == HARDBOX_MODE)
 		{
-			if (keys_pressed[KEY_SHIFT])
+			if (keys_pressed[KEY_RSHIFT] || keys_pressed[KEY_LSHIFT])
 			{
 				//current_map->hard_tile_selector.placeTileBoxMouse(x, y);
 			} else if (draw_box) {

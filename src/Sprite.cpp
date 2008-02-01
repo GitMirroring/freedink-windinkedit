@@ -52,11 +52,6 @@ Sprite::Sprite(DUMMY_SPRITE &sprite_data)
 	memcpy(script, sprite_data.script, MAX_SCRIPT_NAME_LENGTH);
 }
 
-Sprite::~Sprite()
-{
-
-}
-
 void Sprite::formatOutput(DUMMY_SPRITE &sprite_data)
 {
 	memset(&sprite_data, 0 , sizeof(DUMMY_SPRITE));

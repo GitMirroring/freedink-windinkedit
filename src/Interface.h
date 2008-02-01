@@ -1,12 +1,16 @@
 #ifndef _INTERFACE_H
 #define _INTERFACE_H
 
+#include <wx/string.h>
+
 // defines
 
 #define KEY_ESC		SDLK_ESCAPE
 #define KEY_DELETE	SDLK_DELETE
-#define KEY_CTRL	KMOD_CTRL // TODO: works?
-#define KEY_SHIFT	KMOD_SHIFT // TODO: works?
+#define KEY_LCTRL	SDLK_LCTRL
+#define KEY_RCTRL	SDLK_RCTRL
+#define KEY_LSHIFT	SDLK_LSHIFT
+#define KEY_RSHIFT	SDLK_RSHIFT
 #define KEY_TAB		SDLK_TAB
 #define KEY_ENTER	SDLK_RETURN
 #define KEY_BACKQUOTE	SDLK_BACKQUOTE

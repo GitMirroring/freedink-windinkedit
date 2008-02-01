@@ -2,13 +2,7 @@
 #define _IMPORT_MAP_H_
 
 #include "Globals.h"
-#include "Tile.h"
-
-// DEFINES ////////////////////////////////////////////////
-
-// STRUCTS ////////////////////////////////////////////////
-
-// GLOBALS ////////////////////////////////////////////////
+#include <wx/string.h>
 
 void removeImportMap();
 
@@ -16,7 +10,7 @@ class ImportMap
 {
 public:
 	ImportMap();
-	~ImportMap();
+
 	int loadMap(wxString pathname);
 	int importScreen(wxString pathname, int cur_screen, int new_screen);
 	bool render();

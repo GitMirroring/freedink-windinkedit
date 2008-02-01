@@ -2,15 +2,13 @@
 #define __SPRITE_EDITOR__
 #pragma once
 
-#include "Sprite.h"
-
 class Sequence;
 
 class SpriteEditor
 {
 public:
 	SpriteEditor();
-	~SpriteEditor();
+
 	void DrawSprite();
 	void DrawHardness();
 	void Save();

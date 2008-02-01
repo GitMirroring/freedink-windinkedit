@@ -5,7 +5,7 @@
 #include "rect.h"
 
 #include "Globals.h"
-#include "Screen.h"
+#include "Structs.h"
 
 class TileSelector
 {

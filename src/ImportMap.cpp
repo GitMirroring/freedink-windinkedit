@@ -1,20 +1,16 @@
-#include <wx/wxprec.h>
+#include "ImportMap.h"
 
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-
+#include <wx/string.h>
+#include <wx/msgdlg.h>
 
 #include <fstream>
 #include <string.h>
 
-#include "ImportMap.h"
 #include "Globals.h"
-#include "Screen.h"
 #include "Engine.h"
 #include "Map.h"
 #include "Minimap.h"
-#include "Interface.h"
+#include "Screen.h"
 #include "Sprite.h"
 #include "Undo.h"
 
@@ -40,11 +36,6 @@ ImportMap::ImportMap()
 	loadMap(src_dmod_path);
 	source_tile = -1;
 	dest_tile = -1;
-}
-
-ImportMap::~ImportMap()
-{
-
 }
 
 int ImportMap::loadMap(wxString pathname)

@@ -1,7 +1,6 @@
 #ifndef _GRAPHICS_MANAGER_H_
 #define _GRAPHICS_MANAGER_H_
 
-#include "Globals.h"
 #include "SDL.h"
 #include "rect.h"
 

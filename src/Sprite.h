@@ -66,7 +66,6 @@ class Sprite
 public:
 	Sprite();
 	Sprite(DUMMY_SPRITE &sprite_data);
-	~Sprite();
 
 	void formatOutput(DUMMY_SPRITE &sprite_data);
 	/*BOOL*/int getImageBounds(struct rect &bounds);

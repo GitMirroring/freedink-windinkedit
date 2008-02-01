@@ -17,10 +17,11 @@ windinkedit_SOURCES = Colors.cpp Colors.h Common.cpp Common.h		\
 	WinDinkedit.h WinDinkeditDoc.cpp WinDinkeditDoc.h		\
 	WinDinkeditView.cpp WinDinkeditView.h
 # Additional .h, matching .cpp's aren't ported yet
+windinkedit_SOURCES += SpriteEditor.h SpriteLibrary.h
+# MFC dialogs
 windinkedit_SOURCES += DmodPropertiesDialog.h Fastfile.h		\
 	ImportScreen.h Options.h ScreenProperties.h ScriptCompressor.h	\
-	SpriteEditor.h SpriteLibrary.h SpriteLibraryEntry.h		\
-	SpriteProperties.h VisionChange.h
+	SpriteLibraryEntry.h SpriteProperties.h VisionChange.h
 
 # Those will be automatically generated before the rest of the source
 # code. In addition, they will be included in tarballs, so people

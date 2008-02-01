@@ -7,7 +7,7 @@ class SpriteSelector
 {
 public:
 	SpriteSelector();
-	~SpriteSelector();
+
 	int render();
 	int drawGrid(int x, int y);
 	void getSprite(int x, int y);

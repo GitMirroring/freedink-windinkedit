@@ -7,8 +7,6 @@
 //
 
 
-#include "WinDinkedit.h"
-
 #include "WinDinkeditDoc.h"
 #include "LeftView.h"
 #include "Globals.h"

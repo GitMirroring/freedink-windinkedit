@@ -2,7 +2,7 @@
 #define _HARD_TILE_SELECTOR_H_
 
 #define HARD_TILE_SELECTOR_BMP_GAP		4
-#define MAX_TILE_BOX_POINTS				4
+#define MAX_TILE_BOX_POINTS			4
 
 #include "Globals.h"
 #include "Screen.h"

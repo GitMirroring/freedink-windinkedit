@@ -18,10 +18,6 @@ class SpriteEditor;
 
 // defined by the dink engine and can't be changed
 
-//use this by by pass MFC key codes.
-//#define KEY_DOWN(vk_code) ((GetAsyncKeyState(vk_code) & 0x8000) ? 1 : 0)
-
-
 #define SCREEN_WIDTH		600		// width in pixels, not memory size
 #define SCREEN_HEIGHT		400
 

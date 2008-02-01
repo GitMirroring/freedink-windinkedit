@@ -5,6 +5,8 @@
 #ifndef WINDINKEDITDOC_H
 #define WINDINKEDITDOC_H
 
+#include <wx/docview.h>
+
 class CWinDinkeditDoc : public wxDocument
 {
 protected: // create from serialization only
