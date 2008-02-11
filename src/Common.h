@@ -9,8 +9,6 @@
 
 // PROTOTYPES /////////////////////////////////////////////
 
-int Draw_Text_GDI(const char *text, int x, int y, int color, SDL_Surface* lpdds);
-
 bool  readDinksmallwoodIni(char* path);
 bool writeDinksmallwoodIni(char *path);
 

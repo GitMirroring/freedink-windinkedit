@@ -20,33 +20,33 @@
 
 #include "Engine.h"
 
-unsigned int color_black;
-unsigned int color_white;
-unsigned int color_red;
-unsigned int color_green;
-unsigned int color_blue;
-unsigned int color_yellow;
+Uint32 color_black;
+Uint32 color_white;
+Uint32 color_red;
+Uint32 color_green;
+Uint32 color_blue;
+Uint32 color_yellow;
 
-unsigned int color_tile_grid;
-unsigned int color_mouse_box;
-unsigned int color_blank_screen_fill;
-unsigned int color_tile_grid_in_boundary;
-unsigned int color_tile_grid_out_boundary;
-unsigned int color_map_screen_grid;
-unsigned int color_minimap_screen_selected;
-unsigned int color_screen_selected_box;
-unsigned int color_sprite_info_text;
-unsigned int color_sprite_hover_box;
+Uint32 color_tile_grid;
+Uint32 color_mouse_box;
+Uint32 color_blank_screen_fill;
+Uint32 color_tile_grid_in_boundary;
+Uint32 color_tile_grid_out_boundary;
+Uint32 color_map_screen_grid;
+Uint32 color_minimap_screen_selected;
+Uint32 color_screen_selected_box;
+Uint32 color_sprite_info_text;
+Uint32 color_sprite_hover_box;
 
-unsigned int color_sprite_hardness;
-unsigned int color_warp_sprite_hardness;
-unsigned int color_normal_tile_hardness;
-unsigned int color_low_tile_hardness;
-unsigned int color_other_tile_hardness;
+Uint32 color_sprite_hardness;
+Uint32 color_warp_sprite_hardness;
+Uint32 color_normal_tile_hardness;
+Uint32 color_low_tile_hardness;
+Uint32 color_other_tile_hardness;
 
-unsigned int color_polygon_fill_hardness;
+Uint32 color_polygon_fill_hardness;
 
-unsigned int help_text_color;
+Uint32 help_text_color;
 
 int colorformat;
 
@@ -85,7 +85,7 @@ int setColors()
 // Name: DDColorMatch()
 // Desc: Convert a RGB color to a pysical color.
 //-----------------------------------------------------------------------------
-unsigned int DDColorMatch(SDL_Surface *pdds, unsigned char r, unsigned char g, unsigned char b)
+Uint32 DDColorMatch(SDL_Surface *pdds, Uint8 r, Uint8 g, Uint8 b)
 {
   return SDL_MapRGB(pdds->format, r, g, b);
 }

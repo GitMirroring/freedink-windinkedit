@@ -7,43 +7,43 @@
 // PROTOTYPES /////////////////////////////////////////////
 typedef struct COLORREF
 {
-  unsigned char r;
-  unsigned char g;
-  unsigned char b;
+  Uint8 r;
+  Uint8 g;
+  Uint8 b;
 } COLORREF;
 
 int setColors();
-unsigned int DDColorMatch(SDL_Surface * pdds, unsigned char r, unsigned char g, unsigned char b);
+Uint32 DDColorMatch(SDL_Surface * pdds, Uint8 r, Uint8 g, Uint8 b);
 
 // COLORS
 
-extern unsigned int color_black;
-extern unsigned int color_white;
-extern unsigned int color_red;
-extern unsigned int color_green;
-extern unsigned int color_blue;
-extern unsigned int color_yellow;
+extern Uint32 color_black;
+extern Uint32 color_white;
+extern Uint32 color_red;
+extern Uint32 color_green;
+extern Uint32 color_blue;
+extern Uint32 color_yellow;
 
-extern unsigned int color_tile_grid;
-extern unsigned int color_mouse_box;
-extern unsigned int color_blank_screen_fill;
-extern unsigned int color_tile_grid_in_boundary;
-extern unsigned int color_tile_grid_out_boundary;
-extern unsigned int color_map_screen_grid;
-extern unsigned int color_minimap_screen_selected;
-extern unsigned int color_screen_selected_box;
-extern unsigned int color_sprite_info_text;
-extern unsigned int color_sprite_hover_box;
+extern Uint32 color_tile_grid;
+extern Uint32 color_mouse_box;
+extern Uint32 color_blank_screen_fill;
+extern Uint32 color_tile_grid_in_boundary;
+extern Uint32 color_tile_grid_out_boundary;
+extern Uint32 color_map_screen_grid;
+extern Uint32 color_minimap_screen_selected;
+extern Uint32 color_screen_selected_box;
+extern Uint32 color_sprite_info_text;
+extern Uint32 color_sprite_hover_box;
 
-extern unsigned int color_sprite_hardness;
-extern unsigned int color_warp_sprite_hardness;
-extern unsigned int color_normal_tile_hardness;
-extern unsigned int color_low_tile_hardness;
-extern unsigned int color_other_tile_hardness;
+extern Uint32 color_sprite_hardness;
+extern Uint32 color_warp_sprite_hardness;
+extern Uint32 color_normal_tile_hardness;
+extern Uint32 color_low_tile_hardness;
+extern Uint32 color_other_tile_hardness;
 
-extern unsigned int color_polygon_fill_hardness;
+extern Uint32 color_polygon_fill_hardness;
 
-extern unsigned int help_text_color;
+extern Uint32 help_text_color;
 
 extern int colorformat;
 

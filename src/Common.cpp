@@ -12,6 +12,7 @@
 
 #include "Colors.h"
 #include "Common.h"
+#include "gfx_fonts.h"
 #include "Globals.h"
 #include "Map.h"
 #include "Minimap.h"
@@ -554,41 +555,6 @@ bool createDmodList(char* dink_path, wxListBox *dmod_list)
 
 // 	FindClose(hFind);
 
-	return true;
-}
-
-int Draw_Text_GDI(const char *text, int x, int y, int color, SDL_Surface* lpdds)
-{
-// TODO:
-// 	// this function draws the sent text on the sent surface 
-// 	// using color index as the color in the palette
-
-// 	//if it's out of bounds, kill it.
-// 	if (x < 0)
-// 		x = 0;
-
-// 	if (y < 0)
-// 		y = 0;
-
-// 	HDC xdc; // the working dc
-
-// 	// get the dc from surface
-// 	if (lpdds->GetDC(&xdc) != DD_OK)
-// 	   return false;
-
-// 	// set the colors for the text up
-// 	SetTextColor(xdc, color);
-
-// 	// set background mode to transparent so black isn't copied
-// 	SetBkMode(xdc, TRANSPARENT);
-
-// 	// draw the text a
-// 	TextOut(xdc, x, y, text, strlen(text));
-
-// 	// release the dc
-// 	lpdds->ReleaseDC(xdc);
-
-// 	// return success
 	return true;
 }
 
