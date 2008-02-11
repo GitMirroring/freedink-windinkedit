@@ -1,6 +1,0 @@
-Using/mixing C within Python (Pyrex, Shed-skin, PyPy):
-http://www.imitationpickles.org/ludum/author/philhassey/page/2/
-
-Passing pygame pixel data to C functions (SWIG typemap):
-http://wiki.laptop.org/go/Extending_PyGame_with_C%2B%2B
-
