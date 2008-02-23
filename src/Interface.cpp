@@ -309,7 +309,9 @@ void keyPressed(int key)
 				// stamp sprite
 				if (key == 's')
 				{
-					current_map->placeSprite(mouse_x_position, mouse_y_position, true);
+				  // TODO: (x,y) may refer to another screen than screen_hover
+				  current_map->placeSprite(current_map->screen_hover,
+							   mouse_x_position, mouse_y_position, true);
 
 				}
 
@@ -320,7 +322,9 @@ void keyPressed(int key)
 				}
 				if (key == KEY_ENTER)
 				{
-					current_map->placeSprite(mouse_x_position, mouse_y_position, false);
+				  // TODO: (x,y) may refer to another screen than screen_hover
+				  current_map->placeSprite(current_map->screen_hover,
+							   mouse_x_position, mouse_y_position, false);
 				}
 			}	
 
@@ -501,8 +505,12 @@ int mouseLeftPressed(int x, int y)
 				}
 				else
 				{
-					// there is a mouse sprite, now place it on the screen if possible
-					if (current_map->placeSprite(x, y, false))
+				  // there is a mouse sprite, now place it on the screen if possible
+				  // TODO: (x,y) may refer to another screen than screen_hover
+				  if (current_map->placeSprite(current_map->screen_hover,
+								     x + current_map->mouseSprite_dx,
+								     y + current_map->mouseSprite_dy,
+								     false))
 					{
 						// mouse sprite was placed, update the screen
 						Game_Main();
@@ -709,8 +717,8 @@ int mouseMove(int x, int y)
 			Sprite* mouseSprite = current_map->getMouseSprite();
 			if (mouseSprite != NULL)
 			{
-				mouseSprite->x = x;
-				mouseSprite->y = y;	
+				mouseSprite->x = x + current_map->mouseSprite_dx;
+				mouseSprite->y = y + current_map->mouseSprite_dy;
 			}
 			else
 			{

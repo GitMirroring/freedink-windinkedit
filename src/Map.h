@@ -26,7 +26,7 @@ public:
 	~Map();
 
 	int drawScreens();
-	int placeSprite(int x, int y, bool stamp);
+	int placeSprite(int screen, int x, int y, bool stamp);
 	int pickupSprite();
 	Sprite* getSpriteClick(int &sprite_num);
 	void updateMapPosition(int x, int y);
@@ -118,10 +118,20 @@ public:
 	int render_state;
 	int screenMode;
 	Sprite* mouseSprite;
+	// postponement between mouse click and sprite center
+	int mouseSprite_dx;
+	int mouseSprite_dy;
 
 	ImportMap* import_map;
 
 private:
+	/* If != -1, 'locked_screen' is the screen where sprites will
+	   be placed (when stamping a new sprite or moving an existing
+	   one). Or at least that was the original intent, but due to
+	   the way keys events are repeted when 'shift' is left
+	   pressed, 'locked_screen' is always equal to the mouse hover
+	   screen, which defeats the point of this feature. It still
+	   cancels 'screen_match'.. */
 	int locked_screen;
 	// calculate possible screens to draw
 };

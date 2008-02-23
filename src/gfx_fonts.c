@@ -44,6 +44,8 @@ int Draw_Text_GDI(const char *text, int x, int y, int color, SDL_Surface* lpdds)
       }
       font = TTF_OpenFontRW(SDL_RWFromMem(vgasys_fon, sizeof(vgasys_fon)),
 			    1, FONT_SIZE);
+      // Note: vgasys.fon has fixed height, so FONT_SIZE is not really
+      // taken into account
     }
 
   //if it's out of bounds, kill it.

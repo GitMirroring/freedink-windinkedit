@@ -53,7 +53,7 @@ bool hover_sprite_hardness = false;
 bool help_text = true;
 bool update_minimap = false;
 
-int screen_gap = 1;
+int screen_gap = 10;
 int max_undo_level = 50;
 int auto_save_time = 0;
 int tile_brush_size = 0;

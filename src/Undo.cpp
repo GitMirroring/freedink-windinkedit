@@ -306,9 +306,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		
 		// load the sprite into the mouse sprite
 		Sprite* pickup_sprite = action->sprite_pickup.new_mouse_sprite;
-		pickup_sprite->x -= SIDEBAR_WIDTH;
 		current_map->loadMouseSprite(pickup_sprite, screen_num);
-		pickup_sprite->x += SIDEBAR_WIDTH;
 		
 		current_map->miniupdated[screen_num] = false;
 
@@ -322,11 +320,8 @@ void Undo::doAction(UNDO_ACTION* action)
 		{
 			Sprite* place_sprite = (*action->sprite_place.sprite_list)[i];
 			int sprite_num = (*action->sprite_place.sprite_num)[i];
-			//place_sprite->x -= SIDEBAR_WIDTH;
 			current_map->screen[(*action->sprite_place.screen_num)[i]]->addSprite(sprite_num, place_sprite);
-			
 			current_map->miniupdated[(*action->sprite_place.screen_num)[i]] = false;
-			//place_sprite->x += SIDEBAR_WIDTH;
 		}
 
 		if (action->sprite_place.stamp == false)
@@ -391,6 +386,9 @@ void Undo::doAction(UNDO_ACTION* action)
 	Game_Main();
 }
 
+/**
+ * Edit -> Undo menu action
+ */
 void Undo::undoAction()
 {
 	if (undo_list.size() == 0)
@@ -635,10 +633,7 @@ void Undo::undoAction()
 		int sprite_num = action->sprite_pickup.sprite_num;
 		
 		// place the mouseSprite back on the screen
-		//place_sprite->x -= SIDEBAR_WIDTH;
 		current_map->screen[action->sprite_pickup.screen_num]->addSprite(sprite_num, place_sprite);
-		//place_sprite->x += SIDEBAR_WIDTH;
-
 		current_map->miniupdated[action->sprite_pickup.screen_num] = false;
 
 		mainWnd->SetStatusText(wxT("Undo Action: Picked sprite up"));
@@ -658,10 +653,8 @@ void Undo::undoAction()
 		
 		// load the sprite into the mouse sprite
 		Sprite* place_sprite = (*action->sprite_place.sprite_list)[0];
-		place_sprite->x -= SIDEBAR_WIDTH;
 		current_map->loadMouseSprite((*action->sprite_place.sprite_list)[0], 
 			(*action->sprite_place.screen_num)[0]);
-		place_sprite->x += SIDEBAR_WIDTH;
 
 		mainWnd->SetStatusText(wxT("Undo Action: Placed a sprite"));
 	}
@@ -687,7 +680,11 @@ void Undo::undoAction()
 	Game_Main();
 }
 
-// redoes the next action
+/**
+ * Edit -> Redo menu action
+ *
+ * redoes the next action
+ */
 void Undo::redoAction()
 {
 	if (redo_list.size() == 0)
@@ -719,6 +716,12 @@ void Undo::redoAction()
 //	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
 }
 
+/**
+ * Performs an automated action, that could be otherwise be done
+ * through "Edit -> Redo". It's not a Undo/Redo per se, it just
+ * happens to share the same code (not a very intuitive concept
+ * indeed).
+ */
 // adds an action to the undo buffer
 void Undo::addUndo(UNDO_ACTION *undo_action)
 {

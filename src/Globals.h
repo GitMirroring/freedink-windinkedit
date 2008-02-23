@@ -38,9 +38,11 @@ class SpriteEditor;
 #define TILEWIDTH			50
 #define TILEHEIGHT			50
 
-/* Beuc: I think this is the size of the game side-bar (the one who
-   gets "Screen Locked" written on it). This is used in the
-   coordinates computations AFAICS */
+/* This is the size of the game side-bar (the one who gets "Screen
+   Locked" written on it). Game sprite coordinates take it into
+   account. In this multi-scren editor, we simplify coordinates by
+   removing those extra 'x' pixels. This is still used in some
+   coordinates computations. */
 #define SIDEBAR_WIDTH		20
 
 #define MAX_SPRITES			100	// only 99 used, 100 available in map.dat though

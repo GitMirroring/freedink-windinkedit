@@ -226,7 +226,7 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 		mouseSprite_x_old = mouseSprite->x;
 		mouseSprite_y_old = mouseSprite->y;
 
-		mouseSprite->x -= x_offset - SIDEBAR_WIDTH;
+		mouseSprite->x -= x_offset;
 		mouseSprite->y -= y_offset;
 
 		// compensate for screen gap

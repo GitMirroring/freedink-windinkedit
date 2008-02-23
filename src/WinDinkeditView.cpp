@@ -357,7 +357,7 @@ void CWinDinkeditView::OnSpriteProperties()
 // 		newdlg.saveSpriteData();
 
 // 		//if (sprite_clicked == current_map->mouseSprite)
-// 		//	temp_sprite->x = current_map->x_hover + SIDEBAR_WIDTH;
+// 		//	temp_sprite->x = current_map->x_hover;
 
 // 		current_map->changeSpriteProperties(screen_num_clicked, sprite_num_clicked, temp_sprite, sprite_clicked);
 // 		current_map->miniupdated[screen_num_clicked] = false;

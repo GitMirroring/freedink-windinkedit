@@ -220,7 +220,7 @@ void Map::placeTiles(int first_x_tile, int first_y_tile, int width, int height,
 /**
  * Add a new sprite to the current screen?
  */
-int Map::placeSprite(int x, int y, bool stamp)
+int Map::placeSprite(int dest_screen, int x, int y, bool stamp)
 {
 	bool sprite_placed = false;
 
@@ -244,9 +244,6 @@ int Map::placeSprite(int x, int y, bool stamp)
 		if (mouseSprite->getImageBounds(sprite_bounds) == false)
 			return false;
 
-		sprite_bounds.left += SIDEBAR_WIDTH;
-		sprite_bounds.right += SIDEBAR_WIDTH;
-
 		int first_x_screen = (window.left + sprite_bounds.left) / (SCREEN_WIDTH + screen_gap);
 		int last_x_screen = (window.left + sprite_bounds.right) / (SCREEN_WIDTH + screen_gap);
 		int first_y_screen = (window.top + sprite_bounds.top) / (SCREEN_HEIGHT + screen_gap);
@@ -264,7 +261,7 @@ int Map::placeSprite(int x, int y, bool stamp)
 					memcpy(new_sprite, mouseSprite, sizeof(Sprite));
 
 					// add sprite to screen
-					new_sprite->x = x + window.left - (x_screen * (SCREEN_WIDTH + screen_gap)) + SIDEBAR_WIDTH;
+					new_sprite->x = x + window.left - (x_screen * (SCREEN_WIDTH + screen_gap));
 					new_sprite->y = y + window.top - (y_screen * (SCREEN_HEIGHT + screen_gap));
 					compensateScreenGap(new_sprite->x, new_sprite->y);
 
@@ -304,7 +301,7 @@ int Map::placeSprite(int x, int y, bool stamp)
 		Sprite *new_sprite = new Sprite;
 		memcpy(new_sprite, mouseSprite, sizeof(Sprite));
 
-		new_sprite->x = x + window.left - (x_screen * (SCREEN_WIDTH + screen_gap)) + SIDEBAR_WIDTH;
+		new_sprite->x = x + window.left - (x_screen * (SCREEN_WIDTH + screen_gap));
 		new_sprite->y = y + window.top - (y_screen * (SCREEN_HEIGHT + screen_gap));
 
 		// make sure it returns true before deleting mouseSprite
@@ -360,13 +357,13 @@ void Map::loadMouseSprite(Sprite* sprite, int screen_num)
 	int x_offset = (screen_x * (SCREEN_WIDTH + screen_gap)) - window.left;
 	int y_offset = (screen_y * (SCREEN_HEIGHT + screen_gap)) - window.top;
 
-	mouseSprite->x += x_offset;
-	mouseSprite->y += y_offset;
+ 	mouseSprite->x += x_offset;
+ 	mouseSprite->y += y_offset;
+// 	mouseSprite->x = x_hover;
+// 	mouseSprite->y = y_hover;
 
 	// center the mouse on the sprite
-//	SetCursorPos(mouseSprite->x + mapRect.left, mouseSprite->y + mapRect.top);
-//      -> SDL_WarpMouse(...)
-	printf("TODO: Map::loadMouseSprite: SetCursorPos()\n");
+	//SetCursorPos(mouseSprite->x + mapRect.left, mouseSprite->y + mapRect.top);
 }
 
 // stores sprite in mousesprite
@@ -389,18 +386,24 @@ int Map::pickupSprite()
 	action->sprite_pickup.new_mouse_sprite = new Sprite;
 	memcpy(action->sprite_pickup.new_mouse_sprite, temp_sprite, sizeof(Sprite));
 
+	mouseSprite_dx = temp_sprite->x - x_hover;
+	mouseSprite_dy = temp_sprite->y - y_hover;
+
 	{
 	  int seq = screen[screen_hover]->sprite[sprite_num]->sequence;
 	  int frame = screen[screen_hover]->sprite[sprite_num]->frame;
-	  printf("picked up (s%d,f%d) - (%d,%d)x%dx%d\n",
+	  printf("picked up (s%d,f%d) - (%d,%d)x%dx%d - m(%d,%d) - d(%d,%d)\n",
 		 seq,
 		 frame,
 		 screen[screen_hover]->sprite[sprite_num]->x,
 		 screen[screen_hover]->sprite[sprite_num]->y,
 		 sequence[seq]->frame_width[frame-1],
-		 sequence[seq]->frame_height[frame-1]);
+		 sequence[seq]->frame_height[frame-1],
+		 x_hover, y_hover,
+		 mouseSprite_dx, mouseSprite_dy);
 	}
 
+	// Don't show bounding box anymore
 	hover_sprite = NULL;
 	hover_sprite_num = -1;
 

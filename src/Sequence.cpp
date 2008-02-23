@@ -208,6 +208,13 @@ bool Sequence::getBounds(int frame, int size, struct rect &rect)
 	return true;
 }
 
+/**
+ * Get the depth center. 'size' isn't currently used, yet maybe it
+ * should be taken into account for the computation - that is, if a
+ * sprite is 200% of the original size, should we return the pixel
+ * coordinates of the center of the sprite in its original size or in
+ * its resized size?
+ */
 bool Sequence::getCenter(int frame, int size, int& x, int& y) 
 {
 	if (frame < 0 || frame >= MAX_FRAMES)
@@ -402,9 +409,9 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct 
 	if (getBounds(cur_frame, cur_sprite->size, dest_rect) == false)
 		return false;
 
-	dest_rect.left		+= x - SIDEBAR_WIDTH;
+	dest_rect.left		+= x;
 	dest_rect.top		+= y;
-	dest_rect.right		+= x - SIDEBAR_WIDTH;
+	dest_rect.right		+= x;
 	dest_rect.bottom	+= y;
 
 	double size_ratio = double(cur_sprite->size) / 100.0;
@@ -552,8 +559,8 @@ int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int
 	if (getCenter(cur_frame, size, center_x2, center_y2) == false)
 		return false;
 
-	center_x2 = x_offset + cur_sprite->x - center_x2 - SIDEBAR_WIDTH;
-	center_y2 = y_offset + cur_sprite->y - center_y2 - SIDEBAR_WIDTH;
+	center_x2 = x_offset + cur_sprite->x - center_x2;
+	center_y2 = y_offset + cur_sprite->y - center_y2;
 
 	char buffer[50];
 
@@ -627,9 +634,9 @@ int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite,
 	// fill in the destination rect
 	if (frame_info[cur_frame] != NULL)
 	{
-		dest_rect.left		= (x + (frame_info[cur_frame]->left_boundary * mysize) - SIDEBAR_WIDTH);
+		dest_rect.left		= (x + (frame_info[cur_frame]->left_boundary * mysize));
 		dest_rect.top		= (y + (frame_info[cur_frame]->top_boundary * mysize));
-		dest_rect.right		= (x + (frame_info[cur_frame]->right_boundary * mysize) - SIDEBAR_WIDTH);
+		dest_rect.right		= (x + (frame_info[cur_frame]->right_boundary * mysize));
 		dest_rect.bottom	= (y + (frame_info[cur_frame]->bottom_boundary * mysize));
 	}
 	else
@@ -638,16 +645,16 @@ int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite,
 		if (((center_x == 0) & (center_y == 0)) | ((type != NOTANIM) & 
 			(left_boundary == 0) & (top_boundary == 0) & (right_boundary == 0) & (bottom_boundary == 0)))
 		{
-			dest_rect.left		= (x - (frame_width[cur_frame] * mysize) / 4 - SIDEBAR_WIDTH);
+			dest_rect.left		= (x - (frame_width[cur_frame] * mysize) / 4);
 			dest_rect.top		= (y - ((frame_height[cur_frame] * mysize)) / 10);
-			dest_rect.right		= (x + (frame_width[cur_frame]* mysize) / 4 - SIDEBAR_WIDTH);
+			dest_rect.right		= (x + (frame_width[cur_frame]* mysize) / 4);
 			dest_rect.bottom	= (y + ((frame_height[cur_frame] * mysize)) / 10);
 		}
 		else
 		{
-			dest_rect.left		= (x + (left_boundary * mysize) - SIDEBAR_WIDTH);
+			dest_rect.left		= (x + (left_boundary * mysize));
 			dest_rect.top		= (y + (top_boundary * mysize));
-			dest_rect.right		= (x + (right_boundary * mysize) - SIDEBAR_WIDTH);
+			dest_rect.right		= (x + (right_boundary * mysize));
 			dest_rect.bottom	= (y + (bottom_boundary * mysize));
 		}
 	}

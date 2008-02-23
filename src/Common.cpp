@@ -458,7 +458,6 @@ void CopyAllFiles(char path_in[PATH_MAX], char path_out[PATH_MAX], char sub_path
 void compensateScreenGap(int &x, int &y)
 {
 	// compensate for screen gap
-	x -= SIDEBAR_WIDTH;
 	if (x > SCREEN_WIDTH)
 	{
 		x -= screen_gap;
@@ -474,7 +473,6 @@ void compensateScreenGap(int &x, int &y)
 		if (x > 0)
 			x = 0;
 	}
-	x += SIDEBAR_WIDTH;
 
 	if (y > SCREEN_HEIGHT)
 	{
