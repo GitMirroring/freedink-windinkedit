@@ -15,3 +15,9 @@ aptitude install libwxgtk2.6-dev libsdl-gfx1.2-dev libsdl-ttf2.0-dev \
 
 # Compile
 ./configure
+
+
+===========
+
+# Gtk attempt
+aptitude install glade-gnome python-gnome2

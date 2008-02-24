@@ -1,1 +1,4 @@
 1.4.1: in progress
+
+ * Don't center the mouse on the sprites when clicking them - this
+   allows to place sprites more easily near the edges of the screen
