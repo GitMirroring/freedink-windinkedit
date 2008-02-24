@@ -1,15 +1,86 @@
 #!/bin/env python
 
+# WinDinkedit startup
+
+# Copyright (C) 2003-2006 Rubens Ramos (GnoCHM)
+# Copyright (C) 2008  Sylvain Beucler
+
+# This file is part of GNU FreeDink
+
+# GNU FreeDink is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+
+# GNU FreeDink is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see
+# <http://www.gnu.org/licenses/>.
+
+
+import os, sys
+
 import gtk
 import gnome
 import gnome.ui, gtk.glade
 
+# When we autoconfiscate later, rename this file to .in and add it to
+# configure.ac's AC_CONFIG_FILES
+#version = '@VERSION@'
+#appdatadir = '@APPDATADIR@'
+ac_PACKAGE = 'windinkedit'
+ac_PACKAGE_VERSION='1.4.1'
+
+# Relocatable program tips
+# http://pycage.blogspot.com/2007/12/tablet-python-1-relocatable-software.html
+mydir = os.path.dirname(__file__)
+PKGDATADIR=os.path.join(mydir, '..', 'share',ac_PACKAGE)
+
+class MainWin:
+    class AboutBox:
+        def __init__(self, win):
+            self.win = win
+            win.connect('delete_event', self.delete_event)
+
+        # User clicked on "Close" button, or otherwise closed the
+        # window
+        def on_response(self, dialog, response, *args):
+            self.win.hide()
+
+        # Window is closed but we don't destroy it so we can show it
+        # again later on
+        def delete_event(self, *args):
+            self.win.hide()
+            return True # don't destroy the window
+
+    # Main editor window
+    def __init__(self):
+        self.xml = gtk.glade.XML(os.path.join(PKGDATADIR, 'windinkedit.glade'),
+                                 domain=ac_PACKAGE)
+
+        self.win = self.xml.get_widget('wde_mainwin')
+        if (self.win is None):
+            print "Cannot load main window user interface."
+            sys.exit(1)
+        self.xml.signal_autoconnect(self)
+        self.win.connect("destroy", gtk.main_quit)
+
+	self.aboutbox = self.xml.get_widget('wde_aboutbox')
+        tmp = self.AboutBox(self.aboutbox)
+        self.xml.signal_autoconnect(tmp)
+
+        self.win.show()
+
+    def on_about_activate(self, *args):
+        self.aboutbox.show()
+        
 def main():
-    gnome_program = gnome.init('windinkedit', '1.4.1')
-    xml = gtk.glade.XML('windinkedit.glade')
-    app = xml.get_widget('app1')
-    app.connect("destroy", gtk.main_quit)
-    app.show_all()
+    gnome_program = gnome.init('windinkedit', ac_PACKAGE_VERSION)
+    inst = MainWin()
     gtk.main()
 
 if __name__ == "__main__":

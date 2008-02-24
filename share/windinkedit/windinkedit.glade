@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE glade-interface SYSTEM "glade-2.0.dtd">
-<!--Generated with glade3 3.4.1 on Sun Feb 24 08:55:52 2008 -->
+<!--Generated with glade3 3.4.1 on Sun Feb 24 13:59:14 2008 -->
 <glade-interface>
   <requires lib="bonobo"/>
   <requires lib="gnome"/>
-  <widget class="GnomeApp" id="app1">
+  <widget class="GnomeApp" id="wde_mainwin">
     <property name="events">GDK_POINTER_MOTION_MASK | GDK_POINTER_MOTION_HINT_MASK | GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK</property>
+    <property name="icon">windinkedit.png</property>
     <child internal-child="dock">
       <widget class="BonoboDock" id="app1-dock1">
         <child>
@@ -156,7 +157,7 @@
                             <property name="label" translatable="yes">gtk-about</property>
                             <property name="use_underline">True</property>
                             <property name="use_stock">True</property>
-                            <signal name="activate" handler="gtk_widget_show"/>
+                            <signal name="activate" handler="on_about_activate"/>
                           </widget>
                         </child>
                       </widget>
@@ -192,7 +193,7 @@
       </packing>
     </child>
   </widget>
-  <widget class="GtkAboutDialog" id="aboutdialog1">
+  <widget class="GtkAboutDialog" id="wde_aboutbox">
     <property name="events">GDK_POINTER_MOTION_MASK | GDK_POINTER_MOTION_HINT_MASK | GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK</property>
     <property name="border_width">5</property>
     <property name="title" translatable="yes">À propos de Glade</property>
@@ -200,6 +201,25 @@
     <property name="window_position">GTK_WIN_POS_CENTER_ON_PARENT</property>
     <property name="type_hint">GDK_WINDOW_TYPE_HINT_DIALOG</property>
     <property name="has_separator">False</property>
+    <property name="program_name">WinDinkedit</property>
+    <property name="version">1.4.1</property>
+    <property name="copyright" translatable="yes">Copyright (C) 2002, 2003 Gary Hertel (Nexis)
+Copyright (C) 2003 Michael S. Braecklein Jr. (WC)
+Copyright (C) 2008 Sylvain Beucler (Beuc)</property>
+    <property name="comments" translatable="yes">Windowed-mode Dink editor</property>
+    <property name="website">http://www.freedink.org/</property>
+    <property name="website_label" translatable="yes">GNU FreeDink website</property>
+    <property name="license" translatable="yes">GNU FreeDink is free software, and you are welcome to redistribute it under certain conditions; see the GNU GPL for details.
+http://www.gnu.org/licenses/gpl-3.0.html
+</property>
+    <property name="authors">Gary Hertel
+Michael S. Braecklein Jr.
+Sylvain Beucler</property>
+    <property name="documenters"></property>
+    <property name="artists"></property>
+    <property name="logo">windinkedit.png</property>
+    <property name="wrap_license">True</property>
+    <signal name="response" handler="on_response"/>
     <child internal-child="vbox">
       <widget class="GtkVBox" id="dialog-vbox1">
         <property name="visible">True</property>
