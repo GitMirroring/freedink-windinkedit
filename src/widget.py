@@ -39,13 +39,19 @@ if gtk.pygtk_version < (2, 8):
 # A quite simple gtk.Widget subclass which demonstrates how to add
 # include the SDL display in your application.
 
-class PyGtkWidget(gtk.Widget):
+class PyGtkSDL(gtk.Widget):
     def __init__(self, width, height, resize_hook=None):
         # width, height: initial size of the SDL window
         # regen_hook: a function to call when the regenerate the SDL
         # screen surface after a resize event
         gtk.Widget.__init__(self)
+        
+        # Set the widget size - unfortunately this becomes the minimal
+        # size as well. Gtk+ apparently doesn't have a "preferred" or
+        # "natural" size concept, only a "minimum size". I don't know
+        # if there's a work-around for this.
         self.set_size_request(width, height)
+        
         self.resize_hook = resize_hook
         self.invalidate = False
 
@@ -58,8 +64,12 @@ class PyGtkWidget(gtk.Widget):
 
         # First set an internal flag telling that we're realized
         self.set_flags(self.flags() | gtk.REALIZED)
-        #self.unset_flags(gtk.DOUBLE_BUFFERED)
+
+        # Prevent Gtk from overwritting us with the widget backbuffer
         self.set_double_buffered(False)
+
+        # Doesn't help
+        #self.set_app_paintable(True)
 
         # Create a new gdk.Window which we can draw on.
         # Also say that we want to receive exposure events by setting
@@ -76,13 +86,10 @@ class PyGtkWidget(gtk.Widget):
         # between the widget and the gdk window
         self.window.set_user_data(self)
 
-        # Attach the style to the gdk.Window, a style contains colors and
-        # GC contextes used for drawing
-        self.style.attach(self.window)
+        # Do not to try to draw a background
+        self.window.set_back_pixmap(None, False)
 
-        # The default color of the background should be what
-        # the style (theme engine) tells us.
-        self.style.set_background(self.window, gtk.STATE_NORMAL)
+        # Place the window where the widget was created
         self.window.move_resize(*self.allocation)
 
     def do_unrealize(self):
@@ -94,10 +101,12 @@ class PyGtkWidget(gtk.Widget):
     def do_map_event(self, *args):
         # 'realize' is too early, it causes a X error if SDL tries
         # to access the Window. 'map-event' is fine.
+
+        # Perform the SDL_WINDOWID hack
         handle = self.window.xid
-        size = self.size_request()
         os.environ['SDL_WINDOWID'] = str(handle)
         pygame.init()
+        size = (self.allocation.width, self.allocation.height)
         screen = pygame.display.set_mode(size, pygame.VIDEORESIZE)
 
     def do_size_allocate(self, allocation):
@@ -116,69 +125,93 @@ class PyGtkWidget(gtk.Widget):
             pygame.display.set_mode(size, pygame.VIDEORESIZE)
             if self.resize_hook != None:
                 self.resize_hook()
+
+            # Don't display.flush() here (see do_expose_event), let's
+            # wait until all other gdk.Window from other widgets are
+            # also move_resize'd (otherwise we might draw under them)
             self.invalidate = True
 
     def do_expose_event(self, event):
         if self.invalidate == True:
             self.invalidate = False
             # Flush to get the gdk.Window resize into account right
-            # now (so SDL won't be clipped in the previous Window
+            # now (so SDL won't be clipped in the previous gdk.Window
             # rectangle):
             display = self.get_display()
             display.flush()
-            # Ask to redraw the whole screen after we're done with the
-            # current graphics updates, including subwindow
-            # moves. Otherwise, SDL may be drawn under other windows
-            # (such as buttons) and not refreshed later on (because
-            # Gtk doesn't expect the screen to be flushed before all
-            # expose events are processed)
-            self.window.invalidate_rect(None, False)
-            return
         
-        # Don't allow Gtk+ to believe we didn't touch the
-        # graphics (expose-event signal is not sent in some
-        # situation if we don't use the gc, and then parts of
-        # the window are left un-refreshed)
+        # Don't allow Gtk+ to believe we didn't touch the graphics
+        # (expose-event signal is optimized out in some situation if
+        # we don't use the GC, and then parts of the window are left
+        # un-refreshed)
         gc = self.window.new_gc()
 
         # Redraw the exposed portion of the window
         pygame.display.update(pygame.Rect(event.area.x, event.area.y,
                                           event.area.width, event.area.height))
 
-gobject.type_register(PyGtkWidget)
+gobject.type_register(PyGtkSDL)
 
-
-def main(args):
-    win = gtk.Window()
-    win.set_border_width(5)
-    win.set_title('Widget test')
-    win.connect('delete-event', gtk.main_quit)
-
-    pane = gtk.HPaned()
-    win.add(pane)
-
-    def regen_screen():
-        screen = pygame.display.get_surface()
-        screen.fill((0, 0, 255))
-    w = PyGtkWidget(640, 480, regen_screen)
-    pane.add(w)
-
-    button = gtk.Button('Quit')
-    button.connect('clicked', gtk.main_quit)
-    pane.add(button)
-
-    def init():
-        # <initialize your engine>
-        regen_screen()
-        pygame.display.flip()
-        return False # only once
-    	# or:
-        #time.sleep(0.1)
-        #return True # do it again
-    gobject.idle_add(init)
-
-    win.show_all()
-    gtk.main()
 
 if __name__ == '__main__':
+    import random
+
+    def main(args):
+        # Sample SDL app that changes the background color every 5
+        # seconds.
+
+        # It's a bare window because display bugs show up more easily
+        # than when within a Box (which tries harder to refresh its
+        # children than a top-level window) and hence the widget can
+        # be better tested. Another good test is to instantiate a
+        # GnomeApp and add it the widget using .set_contents(): the
+        # status bar contains a gdk.Window that may stay on top of
+        # SDL's if you display.flush() at the wrong time.
+
+        # The SDL surface is also reconstructed every 5 seconds only -
+        # it's not redrawn each time the 'init' is called. In between,
+        # screen is refreshed using the SDL backbuffer, instead of
+        # redrawing everything. This supports applications that redraw
+        # screen as needed instead of doing so in a loop.
+
+        # The screen is also reconstructed when the widget is
+        # resized. This is mandatory to take the new size into
+        # account, and because SDL clears the backbuffer anyway.
+        
+        win = gtk.Window()
+        win.set_border_width(5)
+        win.set_title('PyGtkSDL test')
+        win.connect('delete-event', gtk.main_quit)
+
+        def regen_screen():
+            global color
+            screen = pygame.display.get_surface()
+            screen.fill(color)
+
+        w = PyGtkSDL(640, 480, regen_screen)
+        win.add(w)
+
+        def init():
+            # <initialize your engine>
+            global color
+            global last_update
+            if (pygame.time.get_ticks() - last_update) > 5000:
+                last_update = pygame.time.get_ticks()
+                # change color every 5 seconds
+                r = random.randrange(255)
+                g = random.randrange(255)
+                b = random.randrange(255)
+                color = (r, g, b)
+                regen_screen()
+                pygame.display.flip()
+            #return False # only once
+            time.sleep(.1)
+            return True # do it again
+        gobject.idle_add(init)
+        
+        win.show_all()
+        gtk.main()
+
+    last_update = -3000
+    color = None
     sys.exit(main(sys.argv))

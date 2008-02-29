@@ -80,7 +80,7 @@ class MainWin:
         tmp = self.AboutBox(self.aboutbox)
         self.xml.signal_autoconnect(tmp)
 
-        custom = widget.PyGtkWidget(640, 480, self.regen_screen)
+        custom = widget.PyGtkSDL(640, 480, self.regen_screen)
         self.win.set_contents(custom)
         self.win.show()
 
