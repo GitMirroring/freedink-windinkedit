@@ -1,4 +1,4 @@
-#!/bin/env python
+#!/usr/bin/env python
 
 # WinDinkedit startup
 
@@ -27,6 +27,12 @@ import os, sys
 import gtk
 import gnome
 import gnome.ui, gtk.glade
+
+import pygame
+import random
+import time
+import gobject
+import widget
 
 # When we autoconfiscate later, rename this file to .in and add it to
 # configure.ac's AC_CONFIG_FILES
@@ -63,6 +69,7 @@ class MainWin:
                                  domain=ac_PACKAGE)
 
         self.win = self.xml.get_widget('wde_mainwin')
+	#self.win = gtk.Window()
         if (self.win is None):
             print "Cannot load main window user interface."
             sys.exit(1)
@@ -73,14 +80,36 @@ class MainWin:
         tmp = self.AboutBox(self.aboutbox)
         self.xml.signal_autoconnect(tmp)
 
+        custom = widget.PyGtkWidget(640, 480, self.regen_screen)
+        self.win.set_contents(custom)
         self.win.show()
 
+    def regen_screen(self):
+        screen = pygame.display.get_surface()
+        screen.fill((0, 0, 255))
+
+        
+    def on_refresh(self, *args):
+        # Button "Refresh"
+        self.regen_screen()
+        pygame.display.flip()
+
     def on_about_activate(self, *args):
+        # Help->About menu entry
         self.aboutbox.show()
         
 def main():
     gnome_program = gnome.init('windinkedit', ac_PACKAGE_VERSION)
     inst = MainWin()
+    def init():
+        # <initialize your engine>
+        inst.regen_screen()
+        pygame.display.flip()
+        return False # only once
+    	# or:
+        #time.sleep(0.1)
+        #return True # do it again
+    gobject.idle_add(init)
     gtk.main()
 
 if __name__ == "__main__":
