@@ -34,6 +34,9 @@ import time
 import gobject
 import widget
 
+sys.path.insert(0, './py')
+import pywindinkedit
+
 # When we autoconfiscate later, rename this file to .in and add it to
 # configure.ac's AC_CONFIG_FILES
 #version = '@VERSION@'
@@ -44,7 +47,7 @@ ac_PACKAGE_VERSION='1.4.1'
 # Relocatable program tips
 # http://pycage.blogspot.com/2007/12/tablet-python-1-relocatable-software.html
 mydir = os.path.dirname(__file__)
-PKGDATADIR=os.path.join(mydir, '..', 'share',ac_PACKAGE)
+PKGDATADIR=os.path.join(mydir, '..', 'share', ac_PACKAGE)
 
 class MainWin:
     class AboutBox:
@@ -81,13 +84,22 @@ class MainWin:
         self.xml.signal_autoconnect(tmp)
 
         custom = widget.PyGtkSDL(640, 480, self.regen_screen)
-        self.win.set_contents(custom)
-        self.win.show()
+        def on_map_event(self, *args):
+            print "on_map_event"
+            a = pywindinkedit.Main()
+            a.init()
+        custom.connect_after('map-event', on_map_event)
+
+        #self.win.set_contents(custom)
+        hpaned1 = self.xml.get_widget('hpaned1')
+        hpaned1.pack2(custom)
+        self.win.show_all()
 
     def regen_screen(self):
-        screen = pygame.display.get_surface()
-        screen.fill((0, 0, 255))
-
+        #screen = pygame.display.get_surface()
+        #screen.fill((0, 0, 255))
+        a = pywindinkedit.Main()
+        a.refresh()
         
     def on_refresh(self, *args):
         # Button "Refresh"
@@ -101,15 +113,6 @@ class MainWin:
 def main():
     gnome_program = gnome.init('windinkedit', ac_PACKAGE_VERSION)
     inst = MainWin()
-    def init():
-        # <initialize your engine>
-        inst.regen_screen()
-        pygame.display.flip()
-        return False # only once
-    	# or:
-        #time.sleep(0.1)
-        #return True # do it again
-    gobject.idle_add(init)
     gtk.main()
 
 if __name__ == "__main__":

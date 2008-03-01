@@ -1,0 +1,40 @@
+#ifndef WINDINKEDIT_MAIN_H
+#define WINDINKEDIT_MAIN_H
+
+#include <glib-object.h>
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+#define WINDINKEDIT_TYPE_MAIN		  (windinkedit_main_get_type ())
+#define WINDINKEDIT_MAIN(obj)		  (G_TYPE_CHECK_INSTANCE_CAST ((obj), WINDINKEDIT_TYPE_MAIN, WindinkeditMain))
+#define WINDINKEDIT_MAIN_CLASS(klass)	  (G_TYPE_CHECK_CLASS_CAST ((klass), WINDINKEDIT_TYPE_MAIN, WindinkeditMainClass))
+#define MAMAN_IS_BAR(obj)	  (G_TYPE_CHECK_INSTANCE_TYPE ((obj), WINDINKEDIT_TYPE_MAIN))
+#define MAMAN_IS_BAR_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((klass), WINDINKEDIT_TYPE_MAIN))
+#define WINDINKEDIT_MAIN_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), WINDINKEDIT_TYPE_MAIN, WindinkeditMainClass))
+
+  typedef struct _WindinkeditMain WindinkeditMain;
+  typedef struct _WindinkeditMainClass WindinkeditMainClass;
+
+  struct _WindinkeditMain {
+    GObject parent;
+  };
+
+  struct _WindinkeditMainClass {
+    GObjectClass parent;
+  };
+
+  /* used by WINDINKEDIT_TYPE_MAIN */
+  GType windinkedit_main_get_type (void);
+
+  /* API. */
+  void windinkedit_main_init (WindinkeditMain *self);
+  void windinkedit_main_refresh (WindinkeditMain *self);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* WINDINKEDIT_MAIN_H */

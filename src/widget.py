@@ -189,26 +189,32 @@ if __name__ == '__main__':
             screen.fill(color)
 
         w = PyGtkSDL(640, 480, regen_screen)
-        win.add(w)
 
-        def init():
+        def on_map_event(*args):
             # <initialize your engine>
-            global color
-            global last_update
-            if (pygame.time.get_ticks() - last_update) > 5000:
-                last_update = pygame.time.get_ticks()
-                # change color every 5 seconds
-                r = random.randrange(255)
-                g = random.randrange(255)
-                b = random.randrange(255)
-                color = (r, g, b)
-                regen_screen()
-                pygame.display.flip()
-            #return False # only once
-            time.sleep(.1)
-            return True # do it again
-        gobject.idle_add(init)
+            def game_loop():
+                global color
+                global last_update
+                if (pygame.time.get_ticks() - last_update) > 5000:
+                    last_update = pygame.time.get_ticks()
+                    # change color every 5 seconds
+                    r = random.randrange(255)
+                    g = random.randrange(255)
+                    b = random.randrange(255)
+                    color = (r, g, b)
+                    regen_screen()
+                    pygame.display.flip()
+        	#return False # only once
+                time.sleep(.1)  # avoid 100% CPU utilization
+                return True     # do it again asap
+            # Attach game loop to Gtk
+            gobject.idle_add(game_loop)
         
+        # Tell the engine to initialize after the SDL widget is mapped
+        # on the screen (SDL screen initialized and visible)
+        w.connect_after('map-event', on_map_event)
+        
+        win.add(w)
         win.show_all()
         gtk.main()
 
