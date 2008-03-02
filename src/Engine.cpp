@@ -121,13 +121,10 @@ void Game_Shutdown()
 
 int Game_Main(void)
 {
-  printf("Game_Main\n");
-  fflush(stdout);
 	// if a dmod isn't open or the screen doesn't have focus don't do anything
 	if (!current_map)
 	  {
-	    printf("current_map is NULL\n");
-	    fflush(stdout);
+	    printf("Game_Main: current_map is NULL\n");
 	    return false;
 	  }
 

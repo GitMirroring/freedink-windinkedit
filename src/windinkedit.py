@@ -83,29 +83,36 @@ class MainWin:
         tmp = self.AboutBox(self.aboutbox)
         self.xml.signal_autoconnect(tmp)
 
-        custom = widget.PyGtkSDL(640, 480, self.regen_screen)
+        custom = widget.PyGtkSDL(640, 480)
+        custom.game_initialized = False
+        engine = pywindinkedit.Main()
         def on_map_event(self, *args):
-            print "on_map_event"
-            a = pywindinkedit.Main()
-            a.init()
+            print self.sdl_initialized
+            # Init engine
+            if self.game_initialized == False:
+                engine.init()
+                self.game_initialized = True
+        def on_motion_notify_event(self, event):
+            print "on_motion_notify_event", event.x, event.y
+            engine.mouse_move(int(event.x), int(event.y))
+        def on_size_allocate(self, allocation):
+            engine.resize(allocation.width, allocation.height)
+            engine.rebuild_screen()
+        def on_button_press_event(self, event):
+            engine.mouse_left_pressed(int(event.x), int(event.y))
+
         custom.connect_after('map-event', on_map_event)
+        
+        custom.connect('size-allocate', on_size_allocate)
+        custom.connect('motion-notify-event', on_motion_notify_event)
+        custom.connect('button-press-event', on_button_press_event)
 
         #self.win.set_contents(custom)
         hpaned1 = self.xml.get_widget('hpaned1')
-        hpaned1.pack2(custom)
-        self.win.show_all()
-
-    def regen_screen(self):
-        #screen = pygame.display.get_surface()
-        #screen.fill((0, 0, 255))
-        a = pywindinkedit.Main()
-        a.refresh()
+        hpaned1.pack2(custom, resize=True, shrink=False)
+        custom.show()
+        self.win.show()
         
-    def on_refresh(self, *args):
-        # Button "Refresh"
-        self.regen_screen()
-        pygame.display.flip()
-
     def on_about_activate(self, *args):
         # Help->About menu entry
         self.aboutbox.show()

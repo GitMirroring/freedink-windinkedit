@@ -31,7 +31,10 @@ extern "C"
 
   /* API. */
   void windinkedit_main_init (WindinkeditMain *self);
-  void windinkedit_main_refresh (WindinkeditMain *self);
+  void windinkedit_main_rebuild_screen (WindinkeditMain *self);
+  void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y);
+  void windinkedit_main_resize (WindinkeditMain *self, int w, int h);
+  void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y);
 
 #ifdef __cplusplus
 }

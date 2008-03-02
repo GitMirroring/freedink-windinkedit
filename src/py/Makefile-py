@@ -3,16 +3,16 @@ export CFLAGS  += `pkg-config --cflags gobject-2.0` `sdl-config --cflags`  `pkg-
 export CXXFLAGS += $(CFLAGS)
 export LDFLAGS += `pkg-config --libs gobject-2.0` `sdl-config --libs`  `pkg-config --libs pygobject-2.0`  `wx-config --libs` -lSDL_gfx -lSDL_ttf -lSDL_image
 
-WDE_OBJS=../Colors.o ../Map.o ../Globals.o ../Engine.o			\
+WDE_OBJS=../Colors.o ../Map.o ../Globals.o ../Engine.o ../Interface.o	\
 									\
 	../Colors.o ../Common.o ../Engine.o ../gfx_fonts.o		\
 	../GraphicsManager.o ../HardTileSelector.o ../ImportMap.o	\
-	../Interface.o ../LeftView.o ../MainFrame_Base.o		\
-	../MainFrame.o ../Map.o ../Map2.o ../Minimap.o			\
-	../OpenDmod_Base.o ../rect.o ../SDL_port.o ../Screen.o		\
-	../Sequence.o ../Sprite.o ../SpriteSelector.o ../Tile.o		\
-	../TileSelector.o ../Tools.o ../Undo.o ../vgasys_fon.o		\
-	../WinDinkedit.o ../WinDinkeditDoc.o ../WinDinkeditView.o
+	../LeftView.o ../MainFrame_Base.o ../MainFrame.o ../Map.o	\
+	../Map2.o ../Minimap.o ../OpenDmod_Base.o ../rect.o		\
+	../SDL_port.o ../Screen.o ../Sequence.o ../Sprite.o		\
+	../SpriteSelector.o ../Tile.o ../TileSelector.o ../Tools.o	\
+	../Undo.o ../vgasys_fon.o ../WinDinkedit.o ../WinDinkeditDoc.o	\
+	../WinDinkeditView.o
 
 all: pywindinkedit.so
 

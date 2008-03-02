@@ -52,6 +52,7 @@ class PyGtkSDL(gtk.Widget):
         # if there's a work-around for this.
         self.set_size_request(width, height)
         
+        self.sdl_initialized = False
         self.resize_hook = resize_hook
         self.invalidate = False
 
@@ -80,7 +81,7 @@ class PyGtkSDL(gtk.Widget):
             height=self.allocation.height,
             window_type=gdk.WINDOW_CHILD,
             wclass=gdk.INPUT_OUTPUT, # a window for graphics and events
-            event_mask=self.get_events() | gdk.EXPOSURE_MASK)
+            event_mask=self.get_events() | gdk.EXPOSURE_MASK | gdk.ALL_EVENTS_MASK)
 
         # Associate the gdk.Window with ourselves, Gtk+ needs a reference
         # between the widget and the gdk window
@@ -102,12 +103,15 @@ class PyGtkSDL(gtk.Widget):
         # 'realize' is too early, it causes a X error if SDL tries
         # to access the Window. 'map-event' is fine.
 
-        # Perform the SDL_WINDOWID hack
-        handle = self.window.xid
-        os.environ['SDL_WINDOWID'] = str(handle)
-        pygame.init()
+        # map may be called several times, for example if the widget is hidden by a maximized pane
+        if self.sdl_initialized == False:
+            # Perform the SDL_WINDOWID hack
+            os.environ['SDL_WINDOWID'] = str(self.window.xid)
+            pygame.init()
+            self.sdl_initialized = True
+        
         size = (self.allocation.width, self.allocation.height)
-        screen = pygame.display.set_mode(size, pygame.VIDEORESIZE)
+        pygame.display.set_mode(size, pygame.VIDEORESIZE)
 
     def do_size_allocate(self, allocation):
         # The do_size_allocate is called by when the actual size is known
@@ -190,8 +194,10 @@ if __name__ == '__main__':
 
         w = PyGtkSDL(640, 480, regen_screen)
 
-        def on_map_event(*args):
-            # <initialize your engine>
+        def on_map_event(self, *args):
+            # Initialize game engine
+            if self.game_initialized == True:
+                return
             def game_loop():
                 global color
                 global last_update
@@ -209,9 +215,13 @@ if __name__ == '__main__':
                 return True     # do it again asap
             # Attach game loop to Gtk
             gobject.idle_add(game_loop)
+            game_initialized = True
         
         # Tell the engine to initialize after the SDL widget is mapped
-        # on the screen (SDL screen initialized and visible)
+        # on the screen (SDL screen initialized and visible). There
+        # may be several map events during the widget lifetime, so we
+        # need to tell if it's the first map event:
+        w.game_initialized = False
         w.connect_after('map-event', on_map_event)
         
         win.add(w)

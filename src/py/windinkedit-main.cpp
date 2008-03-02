@@ -4,6 +4,7 @@
 #include "../Colors.h"
 #include "../Map.h" /* new Map() */
 #include "../Engine.h" /* Game_Main() */
+#include "../Interface.h" /* mouseMove() */
 
 #include <wx/string.h>
 #include "SDL.h"
@@ -24,10 +25,25 @@ extern "C"
     current_map->finishLoading();
   }
 
-  void windinkedit_main_refresh (WindinkeditMain *self)
+  void windinkedit_main_rebuild_screen (WindinkeditMain *self)
   {
-    printf("windinkedit_main_refresh\n");
+    printf("windinkedit_main_rebuild_screen\n");
     Game_Main();
+  }
+
+  void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y)
+  {
+    mouseMove(x, y);
+  }
+
+  void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y)
+  {
+    mouseLeftPressed(x, y);
+  }
+
+  void windinkedit_main_resize (WindinkeditMain *self, int w, int h)
+  {
+    gui_OnSize(w, h);
   }
 
   GType windinkedit_main_get_type (void)
