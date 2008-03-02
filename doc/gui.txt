@@ -8,6 +8,9 @@
    of the Gtk+ tutorial:
    http://www.moeraki.com/pygtktutorial/pygtk2tutorial/
 
+ - Drawing with GTK tutorial: tips about hinted mouse motion events:
+   http://www.gtk.org/~otaylor/gtk/tutorial/drawing_tut-1.html
+
 - Differences between GtkBuilder and libglade:
 
  - libglade is older and apparently less maintained

@@ -1,0 +1,3 @@
+python.m4 is from PyGTK 2.12.1
+
+All the other files are managed by ACLOCAL_AMFLAGS's --install

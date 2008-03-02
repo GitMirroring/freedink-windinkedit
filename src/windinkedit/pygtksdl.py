@@ -87,8 +87,11 @@ class PyGtkSDL(gtk.Widget):
         # between the widget and the gdk window
         self.window.set_user_data(self)
 
-        # Do not to try to draw a background
-        self.window.set_back_pixmap(None, False)
+        # The following line prevents drawing an unnecessary
+        # background; however when the program is slow on startup, or
+        # crashes/freezes, this results in some kind of transparent
+        # window, and this is very confusing, so let's avoid it.
+        #self.window.set_back_pixmap(None, False)
 
         # Place the window where the widget was created
         self.window.move_resize(*self.allocation)

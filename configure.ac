@@ -22,11 +22,22 @@
 AC_PREREQ(2.61)
 AC_INIT([WinDinkedit],[1.4.1],[bug-freedink@gnu.org])
 AC_CONFIG_AUX_DIR(autotools)
+# For future version of aclocal (meanwhile see
+# Makefile.am:ACLOCAL_AMFLAGS)
+AC_CONFIG_MACRO_DIR(autotools/m4)
 AC_CONFIG_HEADER([config.h])
 AM_INIT_AUTOMAKE([gnits dist-bzip2 dist-zip])
+# Try disabling static objects to avoid double compilation
+LT_INIT([disable-static])
+LT_PREREQ([2.2])
 
 # Checks for programs.
 AC_PROG_CXX
+
+# Python dev
+AM_PATH_PYTHON([2.3])
+# $(PYTHON_INCLUDES), from autotools/m4/python.m4
+AM_CHECK_PYTHON_HEADERS(,[AC_MSG_ERROR(could not find Python headers)])
 
 dnl Check for SDL
 SDL_VERSION=1.2.0
@@ -111,9 +122,27 @@ if test x"$WXRC" = x""; then
 fi
 
 
+AC_CHECK_PROG(PYGTK_CODEGEN, pygtk-codegen-2.0, pygtk-codegen-2.0)
+if test x"$PYGTK_CODEGEN" = x""; then
+  AC_MSG_WARN([You need to install pygtk-codegen-2.0 (comes with PyGTK development files)])
+  LACK_PYGTK_CODEGEN=1
+fi
+
+PKG_CHECK_MODULES([GLIB], [glib-2.0],
+  AC_DEFINE([HAVE_GLIB], [], [glib library (-lglib-2.0)]),
+  AC_MSG_WARN($GLIB_PKG_ERRORS); LACK_GLIB=1)
+
+PKG_CHECK_MODULES([GOBJECT], [gobject-2.0],
+  AC_DEFINE([HAVE_GOBJECT], [], [gobject library (-lgobject-2.0)]),
+  AC_MSG_WARN($GOBJECT_PKG_ERRORS); LACK_GOBJECT=1)
+
+PKG_CHECK_MODULES([PYGOBJECT], [pygobject-2.0],
+  AC_DEFINE([HAVE_PYGOBJECT], [], [pygobject library ()]),
+  AC_MSG_WARN($PYGOBJECT_PKG_ERRORS); LACK_PYGOBJECT=1)
+
+
 # Efficient I/O block size (not available under woe) (BZip.cpp)
 AC_CHECK_MEMBERS([struct stat.st_blksize])
-
 
 # Somewhat optional. Defines matching contants in config.h
 # (e.g. HAVE_SDL_FRAMERATE_H). Using a temporary CPPFLAGS to include
@@ -181,7 +210,9 @@ else
 fi
 echo
 
-AC_CONFIG_FILES([Makefile src/Makefile])
+AC_CONFIG_FILES([Makefile share/windinkedit/Makefile src/Makefile \
+  src/windinkeditpy])
+
 AC_OUTPUT
 
 echo "Now you can type 'make' to compile $PACKAGE_STRING"

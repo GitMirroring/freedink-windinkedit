@@ -1,6 +1,14 @@
 *.o
 .deps
 windinkedit
+# libtool:
+.libs
+*.la
+*.lo
+# python:
+pywindinkedit.c
+*.pyc
+# wx-glade
 MainFrame_Base.cpp
 MainFrame_Base.h
 MainFrame_Base.xrc

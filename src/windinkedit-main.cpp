@@ -1,10 +1,10 @@
 #include "windinkedit-main.h"
 
-#include "../Globals.h"
-#include "../Colors.h"
-#include "../Map.h" /* new Map() */
-#include "../Engine.h" /* Game_Main() */
-#include "../Interface.h" /* mouseMove() */
+#include "Globals.h"
+#include "Colors.h"
+#include "Map.h" /* new Map() */
+#include "Engine.h" /* Game_Main() */
+#include "Interface.h" /* mouseMove() */
 
 #include <wx/string.h>
 #include "SDL.h"

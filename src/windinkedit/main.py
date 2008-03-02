@@ -32,10 +32,12 @@ import pygame
 import random
 import time
 import gobject
-import widget
+from pygtksdl import PyGtkSDL
 
-sys.path.insert(0, './py')
-import pywindinkedit
+from gettext import gettext as _
+
+import windinkedit._pywindinkedit
+from windinkedit._pywindinkedit import *
 
 # When we autoconfiscate later, rename this file to .in and add it to
 # configure.ac's AC_CONFIG_FILES
@@ -45,9 +47,7 @@ ac_PACKAGE = 'windinkedit'
 ac_PACKAGE_VERSION='1.4.1'
 
 # Relocatable program tips
-# http://pycage.blogspot.com/2007/12/tablet-python-1-relocatable-software.html
-mydir = os.path.dirname(__file__)
-PKGDATADIR=os.path.join(mydir, '..', 'share', ac_PACKAGE)
+PKGDATADIR=None
 
 class MainWin:
     class AboutBox:
@@ -83,9 +83,9 @@ class MainWin:
         tmp = self.AboutBox(self.aboutbox)
         self.xml.signal_autoconnect(tmp)
 
-        custom = widget.PyGtkSDL(640, 480)
+        custom = PyGtkSDL(640, 480)
         custom.game_initialized = False
-        engine = pywindinkedit.Main()
+        engine = Main()
         def on_map_event(self, *args):
             # Init engine
             if self.game_initialized == False:
@@ -118,7 +118,6 @@ class MainWin:
             engine.rebuild_screen()
         def on_button_press_event(self, event):
             engine.mouse_left_pressed(int(event.x), int(event.y))
-            return False
 
         custom.connect_after('map-event', on_map_event)
         
@@ -126,8 +125,22 @@ class MainWin:
         custom.connect('button-press-event', on_button_press_event)
 
         #self.win.set_contents(custom)
-        hpaned1 = self.xml.get_widget('hpaned1')
+        hpaned1 = self.xml.get_widget('wde_pane')
         hpaned1.pack2(custom, resize=True, shrink=False)
+
+        self.status = self.xml.get_widget('wde_appbar')
+
+        self.treestore = gtk.TreeStore(str)
+        visions = self.treestore.append(None, [_("Visions In Use")])
+        self.treestore.append(visions, ["0"])
+        self.treestore.append(None, [_("Scripts")])
+        self.treestore.append(None, [_("Sprite Library")])
+
+        self.treeview = self.xml.get_widget('wde_treeview')
+        self.treeview.set_model(self.treestore)
+        self.treeview.insert_column_with_attributes(0, 'Col0', gtk.CellRendererText(), text=0)
+        self.treeview.set_headers_visible(False)
+   
         custom.show()
         self.win.show()
         
@@ -135,9 +148,12 @@ class MainWin:
         # Help->About menu entry
         self.aboutbox.show()
         
-def main():
+def main(prefix):
+    global PKGDATADIR
+    PKGDATADIR=os.path.join(prefix, 'share', ac_PACKAGE)
     gnome_program = gnome.init('windinkedit', ac_PACKAGE_VERSION)
     inst = MainWin()
+    inst.status.set_status(_("Welcome to WinDinkedit!"))
     gtk.main()
 
 if __name__ == "__main__":
