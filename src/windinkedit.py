@@ -87,23 +87,41 @@ class MainWin:
         custom.game_initialized = False
         engine = pywindinkedit.Main()
         def on_map_event(self, *args):
-            print self.sdl_initialized
             # Init engine
             if self.game_initialized == False:
                 engine.init()
                 self.game_initialized = True
-        def on_motion_notify_event(self, event):
-            print "on_motion_notify_event", event.x, event.y
-            engine.mouse_move(int(event.x), int(event.y))
+            custom.connect('size-allocate', on_size_allocate)
+
+        def on_motion_notify_event(self, motion_event):
+            print "on_motion_notify_event", motion_event.x, motion_event.y, motion_event.is_hint
+            x = motion_event.x
+            y = motion_event.y
+            if (motion_event.is_hint):
+                state = motion_event.window.get_pointer()
+                x = state[0]
+                y = state[1]
+            engine.mouse_move(int(x), int(y))
+            # The last motion we get may be different than the final
+            # mouse position, in which case the display processing
+            # does not match the mouse position at the end of the
+            # series of mouse motions, which confuses the
+            # user. event_request_motions should fix this, by
+            # requesting more mouse events once we're done with the
+            # processing, but apparently it does not work if the mouse
+            # stopped moving when that function is called. So instead
+            # we use the gtk.window.get_pointer() trick above, which
+            # is not recommended by the documentation.
+            #gtk.gdk.event_request_motions(motion_event)
         def on_size_allocate(self, allocation):
             engine.resize(allocation.width, allocation.height)
             engine.rebuild_screen()
         def on_button_press_event(self, event):
             engine.mouse_left_pressed(int(event.x), int(event.y))
+            return False
 
         custom.connect_after('map-event', on_map_event)
         
-        custom.connect('size-allocate', on_size_allocate)
         custom.connect('motion-notify-event', on_motion_notify_event)
         custom.connect('button-press-event', on_button_press_event)
 

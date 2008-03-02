@@ -40,7 +40,7 @@ if gtk.pygtk_version < (2, 8):
 # include the SDL display in your application.
 
 class PyGtkSDL(gtk.Widget):
-    def __init__(self, width, height, resize_hook=None):
+    def __init__(self, width, height):
         # width, height: initial size of the SDL window
         # regen_hook: a function to call when the regenerate the SDL
         # screen surface after a resize event
@@ -53,7 +53,6 @@ class PyGtkSDL(gtk.Widget):
         self.set_size_request(width, height)
         
         self.sdl_initialized = False
-        self.resize_hook = resize_hook
         self.invalidate = False
 
     # GtkWidget
@@ -82,6 +81,7 @@ class PyGtkSDL(gtk.Widget):
             window_type=gdk.WINDOW_CHILD,
             wclass=gdk.INPUT_OUTPUT, # a window for graphics and events
             event_mask=self.get_events() | gdk.EXPOSURE_MASK | gdk.ALL_EVENTS_MASK)
+        # & ~gdk.POINTER_MOTION_HINT_MASK)
 
         # Associate the gdk.Window with ourselves, Gtk+ needs a reference
         # between the widget and the gdk window
@@ -127,8 +127,6 @@ class PyGtkSDL(gtk.Widget):
             size = (allocation.width, allocation.height)
             screen = pygame.display.get_surface()
             pygame.display.set_mode(size, pygame.VIDEORESIZE)
-            if self.resize_hook != None:
-                self.resize_hook()
 
             # Don't display.flush() here (see do_expose_event), let's
             # wait until all other gdk.Window from other widgets are
@@ -192,12 +190,19 @@ if __name__ == '__main__':
             screen = pygame.display.get_surface()
             screen.fill(color)
 
-        w = PyGtkSDL(640, 480, regen_screen)
+        w = PyGtkSDL(640, 480)
 
         def on_map_event(self, *args):
             # Initialize game engine
             if self.game_initialized == True:
                 return
+
+            # Rebuild the screen content on resize
+            def on_size_allocate(self, allocation):
+                regen_screen()
+            self.connect('size-allocate', on_size_allocate)
+
+            # Start the game loop
             def game_loop():
                 global color
                 global last_update
