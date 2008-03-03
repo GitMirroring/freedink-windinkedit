@@ -1,12 +1,13 @@
 *.o
 .deps
-windinkedit
+windinkeditwx
+windinkeditpy
 # libtool:
 .libs
 *.la
 *.lo
 # python:
-pywindinkedit.c
+_pywindinkedit.c
 *.pyc
 # wx-glade
 MainFrame_Base.cpp
