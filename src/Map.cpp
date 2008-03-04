@@ -24,12 +24,11 @@ Map::Map()
 {
 }
 
-Map::Map(wxString dmod_path)
+Map::Map(gchar *dmod_path)
 {
 	undo_buffer = new Undo();
 	
-	dmod_path.Append(wxT("/"));
-	this->dmod_path = dmod_path;
+	this->dmod_path = g_strconcat(dmod_path, "/", NULL);
 
 	need_resizing = true;
 	cur_vision = 0;
@@ -59,11 +58,7 @@ Map::Map(wxString dmod_path)
 	memset(vision_used, 0, VISIONS_TRACKED);
 
 	open_dmod();
-}
-
-void Map::finishLoading()
-{
-	minimap = new Minimap();
+	minimap = new Minimap(this);
 // 	sprite_library.readList();
 // 	sprite_selector.createList();
 //	mainWnd->GetLeftPane()->PopulateTree();
@@ -96,6 +91,7 @@ Map::~Map()
 	release_tile_bmps();
 	deallocate_sequences();
 
+	g_free(dmod_path);
 	Game_Shutdown();
 }
 

@@ -7,7 +7,6 @@
 //
 
 
-#include "WinDinkedit.h"
 #include "SpriteLibraryEntry.h"
 
 #ifdef _DEBUG

@@ -135,13 +135,12 @@ int Map::read_tile_bmps(void)
 
 int Map::save_hard_dat(void)
 {
-	FILE *stream; 
   
-	wxString filename;
-	filename = dmod_path;
-	filename.Append(wxT("hard.dat"));
-	 
-	if ((stream = fopen(filename.fn_str(), "wb")) == NULL) 
+  gchar *filename = g_strconcat(dmod_path, "hard.dat", NULL);
+	FILE *stream = stream = fopen(filename, "wb");
+	g_free(filename);
+
+	if (stream == NULL)
 	{ 
 	  ::wxMessageBox(wxT("Could not open hard.dat"), wxT("Error"));
 		return false; 
@@ -204,13 +203,10 @@ int Map::parse_hard_dat(void)
 
 	//unsigned char data[TILEWIDTH][TILEHEIGHT + 1];	// 1 extra garbage bit
 
-	FILE *stream;
-
-	wxString filename;
-	filename = dmod_path;
-	filename.Append(wxT("hard.dat"));
-
-	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
+  gchar *filename = g_strconcat(dmod_path, "hard.dat", NULL);
+	FILE *stream = stream = fopen(filename, "rb");
+	g_free(filename);
+	if (stream == NULL)
 	{
 		wxMessageBox(wxT("Could not open hard.dat"), wxT("Error"));
 		return false;
@@ -258,14 +254,13 @@ int Map::parse_hard_dat(void)
 
 int Map::parse_dink_dat(void)
 {
-	FILE *stream;
 	int screen_order[NUM_SCREENS];
 
-	wxString filename;
-	filename = dmod_path;
-	filename.Append(wxT("dink.dat"));
+	char *filename = g_strconcat(dmod_path, "dink.dat", NULL);
+	FILE *stream = fopen(filename, "rb");
+	g_free(filename);
 
-	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
+	if (stream == NULL)
 	{
 		// dink.dat not found, so clear the memory used by it
 		memset(screen_order, 0, sizeof(int) * NUM_SCREENS);
@@ -315,15 +310,15 @@ int Map::parse_map_dat(int screen_order[NUM_SCREENS])
 	FILE *stream;
 	int i;
 
-	wxString filename;
-	filename = dmod_path;
-	filename.Append(wxT("map.dat"));
+	gchar *filename;
+	filename = g_strconcat(dmod_path, "map.dat", NULL);
 
-	if ((stream = fopen(filename.fn_str(), "rb")) == NULL)
+	if ((stream = fopen(filename, "rb")) == NULL)
 	{
 		wxMessageBox(wxT("Could not open map.dat"), wxT("Error"));
 		return false;
 	}
+	g_free(filename);
 
 	int map_location;
 	Sprite* new_sprite;
@@ -404,12 +399,10 @@ int Map::save_dink_ini()
 {
 	char buffer[PATH_MAX];
 
-	wxString filename;
-	filename = dmod_path;
-	filename.Append(wxT("dink.ini"));
-
+	gchar *filename = g_strconcat(dmod_path, "dink.ini", NULL);
 	// open the dink.ini file
-	ofstream dink_ini(filename.fn_str());
+	ofstream dink_ini(filename);
+	g_free(filename);
 
 	for (int cur_seq = 1; cur_seq <= MAX_SEQUENCES; cur_seq++)
 	{
@@ -521,12 +514,10 @@ int Map::save_dink_ini()
 
 int Map::parse_dink_ini()
 {
-	wxString filename;
-	filename = dmod_path;
-	filename.Append(wxT("dink.ini"));
-
-	// open the dink.ini file
-	ifstream dink_ini(filename.fn_str());
+  gchar *filename = g_strconcat(dmod_path, "dink.ini", NULL);
+  // open the dink.ini file
+  ifstream dink_ini(filename);
+  g_free(filename);
 
 	char input_line[MAX_LINE_LENGTH];
 	char parse_inputs[MAX_PARSE_INPUTS][MAX_LINE_LENGTH];
@@ -693,16 +684,14 @@ int Map::parse_dink_ini()
 
 int Map::save_dink_dat()
 {
-	FILE *stream;
 	unsigned char dummy_array[2240];
 	memset(dummy_array, 0, 2240);
 
-	wxString filename;
-	filename = dmod_path;
-	filename.Append(wxT("dink.dat"));
-
-	if ((stream = fopen(filename.fn_str(), "wb")) == NULL)
-		return false;
+	gchar *filename = g_strconcat(dmod_path, "dink.dat", NULL);
+	FILE* stream = fopen(filename, "wb");
+	g_free(filename);
+	if (stream == NULL)
+	  return false;
 
 	if(!fwrite(DINK_HEADER_NAME, sizeof(DINK_HEADER_NAME), 1, stream))
 		return false;
@@ -766,16 +755,15 @@ int Map::save_map_dat()
 	unsigned char dummy_array[1024];
 	memset(dummy_array, 0, 1024);
 
-	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", (const char*)dmod_path.fn_str(), "map.dat");
-
 	//DUMMY_SPRITE sprite_data[MAX_SPRITES];
 	DUMMY_TILE tile_data[SCREEN_TILE_HEIGHT][SCREEN_TILE_WIDTH];
 	memset(tile_data, 0, SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH * sizeof(DUMMY_TILE));
 
 	// open the map file
-	FILE *stream;
-	if ((stream = fopen(filename, "wb")) == NULL)
+	gchar *filename = g_strconcat(dmod_path, "map.dat", NULL);
+	FILE *stream = fopen(filename, "wb");
+	g_free(filename);
+	if (stream == NULL)
 		return false;
 
 	for (int i = 0; i < NUM_SCREENS; i++)

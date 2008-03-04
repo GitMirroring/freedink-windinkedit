@@ -1,6 +1,7 @@
 #include "ImportMap.h"
 
-#include <wx/string.h>
+#include <glib.h>
+#include <glib/gprintf.h>
 #include <wx/msgdlg.h>
 
 #include <fstream>
@@ -38,12 +39,12 @@ ImportMap::ImportMap()
 	dest_tile = -1;
 }
 
-int ImportMap::loadMap(wxString pathname)
+int ImportMap::loadMap(gchar *pathname)
 {
 	FILE *stream;
 
 	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", (const char *)pathname.fn_str(), "dink.dat");
+	g_sprintf(filename, "%s%s", pathname, "dink.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;
@@ -114,12 +115,12 @@ bool ImportMap::render()
 }
 
 // import the selected screen to the destination screen
-int ImportMap::importScreen(wxString pathname, int src_screen, int dest_screen)
+int ImportMap::importScreen(gchar *pathname, int src_screen, int dest_screen)
 {
 	FILE *stream;
 
 	char filename[PATH_MAX];
-	sprintf(filename, "%s%s", (const char *)pathname.fn_str(), "map.dat");
+	g_sprintf(filename, "%s%s", pathname, "map.dat");
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 		return false;

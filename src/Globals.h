@@ -1,7 +1,7 @@
 #ifndef _GLOBALS_H_
 #define _GLOBALS_H_
 
-#include <wx/string.h>
+#include <glib.h>
 
 #include "SDL.h"
 #include "rect.h"
@@ -146,9 +146,7 @@ extern int tile_brush_size;
 
 extern bool update_minimap;
 
-extern wxString main_dink_path;	// pathname to dink directory
-extern wxString dink_path;	// pathname to dink dmod directory
-extern wxString Dmod_Name;	// used for bypassing crappy mfc document structures
-extern wxString WDE_path;	// path to the windinkedit directory
+extern gchar *main_dink_path;	// pathname to dink directory
+extern gchar *dink_path;	// pathname to dink dmod directory
 
 #endif

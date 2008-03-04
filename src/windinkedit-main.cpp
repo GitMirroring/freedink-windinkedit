@@ -6,7 +6,6 @@
 #include "Engine.h" /* Game_Main() */
 #include "Interface.h" /* mouseMove() */
 
-#include <wx/string.h>
 #include "SDL.h"
 
 extern "C"
@@ -21,8 +20,11 @@ extern "C"
     mapRect.bottom = lpddsback->h;
 
     colorformat = lpddsback->format->BytesPerPixel;
-    current_map = new Map(wxT("/downloads/dink/dink"));
-    current_map->finishLoading();
+    main_dink_path = g_strdup("/downloads/dink");      /* global var */
+    dink_path      = g_strdup("/downloads/dink/dink"); /* global var */
+
+    gchar *my_dmod_path = g_strdup("/downloads/dink/dink");
+    current_map = new Map(my_dmod_path);
   }
 
   void windinkedit_main_rebuild_screen (WindinkeditMain *self)

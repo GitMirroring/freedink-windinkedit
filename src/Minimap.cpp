@@ -14,7 +14,7 @@
 #include "MainFrame.h"
 #include "Screen.h"
 
-Minimap::Minimap()
+Minimap::Minimap(Map *map): map(map)
 {
 	SDL_Surface *tmp = SDL_CreateRGBSurface(SDL_SWSURFACE,
 					       SCREEN_WIDTH, SCREEN_HEIGHT, 24,
@@ -74,11 +74,11 @@ int Minimap::loadSquare(const char *filename, int square_num)
 	SDL_Surface *tmp_surface = NULL;
 	int error = 0;
 
-	sprintf(bmp_file, "%sTiles/%s", (const char *)current_map->dmod_path.fn_str(), filename);
+	sprintf(bmp_file, "%sTiles/%s", map->dmod_path, filename);
 	if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		sprintf(bmp_file, "%sTiles/%s", (const char*)dink_path.fn_str(), filename);
+		sprintf(bmp_file, "%sTiles/%s", dink_path, filename);
 		if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
 		  {
 		    fprintf(stderr, "Cannot load tile %s\n", bmp_file);
@@ -154,21 +154,21 @@ int Minimap::drawMap()
 			// UNUSED: int temp = double(double(double(cur_screen) / (MAP_ROWS * MAP_COLUMNS)) * 100);
 
 			//skip if it doesn't need to be updated and if the option is enabled
-			if (!current_map->miniupdated[cur_screen] || !fast_minimap_update)
+			if (!map->miniupdated[cur_screen] || !fast_minimap_update)
 			{
 				// fills the back buffer with black
-				if (current_map->screen[cur_screen] != NULL)
+				if (map->screen[cur_screen] != NULL)
 				{
 					fill_rect(lpddsback, &src_rect, grid_color);
-					current_map->screen[cur_screen]->drawTiles(0, 0, lpddsback);
-					current_map->screen[cur_screen]->drawSprites(0, 0, clip_box, lpddsback);
+					map->screen[cur_screen]->drawTiles(0, 0, lpddsback);
+					map->screen[cur_screen]->drawSprites(0, 0, clip_box, lpddsback);
 					// TODO: resize!
 					Blt(image, &dst_rect, lpddsback, &src_rect);
 	
 					// show progress is active
 					if (show_minimap_progress)
 					{
-						Blt(lpddsback, NULL, current_map->minimap->image, NULL);
+						Blt(lpddsback, NULL, map->minimap->image, NULL);
 						//Blt(lpddsprimary, &mapRect, lpddsback, NULL);
 						// TODO: only update &mapRect
 						SDL_Flip(lpddsback);
@@ -179,7 +179,7 @@ int Minimap::drawMap()
 					fill_rect(image, &dst_rect, grid_color);
 				}
 
-				current_map->miniupdated[cur_screen] = true;
+				map->miniupdated[cur_screen] = true;
 			}
 			dst_rect.left += SQUARE_WIDTH;
 			dst_rect.right += SQUARE_WIDTH;
@@ -208,7 +208,7 @@ int Minimap::renderMapSquare(int cur_screen)
 	dest.bottom = dest.top + SQUARE_HEIGHT;
 
 	// draw blank screen tile
-	if (current_map->screen[cur_screen] == NULL)
+	if (map->screen[cur_screen] == NULL)
 	{
 		Blt(image, &dest, mapSquareImage[SQUARE_EMPTY], NULL);
 	}	
@@ -216,9 +216,9 @@ int Minimap::renderMapSquare(int cur_screen)
 	{
 		// draw non-blank screen tile
 		Blt(image, &dest, mapSquareImage[SQUARE_USED], NULL);
-		if (current_map->midi_num[cur_screen] != 0)
+		if (map->midi_num[cur_screen] != 0)
 			Blt(image, &dest, mapSquareImage[SQUARE_MIDI], NULL);
-		if (current_map->indoor[cur_screen] == 1)
+		if (map->indoor[cur_screen] == 1)
 			Blt(image, &dest, mapSquareImage[SQUARE_INDOOR], NULL);
 	}
 
@@ -238,7 +238,7 @@ int Minimap::drawSquares()
 		for (int x = 0; x < MAP_COLUMNS; x++)
 		{
 			// draw blank screen tile
-			if (current_map->screen[cur_screen] == NULL)
+			if (map->screen[cur_screen] == NULL)
 			{
 				Blt(image, &dest, mapSquareImage[SQUARE_EMPTY], NULL);
 			}
@@ -246,9 +246,9 @@ int Minimap::drawSquares()
 			else
 			{
 				Blt(image, &dest, mapSquareImage[SQUARE_USED], NULL);
-				if (current_map->midi_num[cur_screen] != 0)
+				if (map->midi_num[cur_screen] != 0)
 					Blt(image, &dest, mapSquareImage[SQUARE_MIDI], NULL);
-				if (current_map->indoor[cur_screen] == 1)
+				if (map->indoor[cur_screen] == 1)
 					Blt(image, &dest, mapSquareImage[SQUARE_INDOOR], NULL);
 			}
 
@@ -333,17 +333,17 @@ void Minimap::updateHoverPosition(int x, int y)
 // calculates the x and y location of the screen
 void Minimap::loadScreen()
 {
-	int x_location = hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (current_map->window_width / 2);
-	int y_location = hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (current_map->window_height / 2);
+	int x_location = hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (map->window_width / 2);
+	int y_location = hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (map->window_height / 2);
 
-	current_map->updateMapPosition(x_location, y_location);
+	map->updateMapPosition(x_location, y_location);
 
-	current_map->render_state = SHOW_SCREEN;
+	map->render_state = SHOW_SCREEN;
 	Game_Main();
 }
 
 void Minimap::resizeScreen()
 {
-	x_scale = double(SQUARE_WIDTH) * double(current_map->window_width) / double(MINI_MAP_WIDTH);
-	y_scale = double(SQUARE_HEIGHT) * double(current_map->window_height) / double(MINI_MAP_HEIGHT);
+	x_scale = double(SQUARE_WIDTH) * double(map->window_width) / double(MINI_MAP_WIDTH);
+	y_scale = double(SQUARE_HEIGHT) * double(map->window_height) / double(MINI_MAP_HEIGHT);
 }

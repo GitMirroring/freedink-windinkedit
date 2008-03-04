@@ -3,6 +3,8 @@
 
 #include "SDL.h"
 
+#include "Map.h"
+
 #define MINI_MAP_WIDTH		SQUARE_WIDTH * MAP_COLUMNS
 #define MINI_MAP_HEIGHT		SQUARE_HEIGHT * MAP_ROWS
 
@@ -19,7 +21,7 @@
 class Minimap
 {
 public:
-	Minimap();
+	Minimap(Map *map);
 	~Minimap();
 
 	int drawSquares();
@@ -50,6 +52,7 @@ private:
 	Uint32 grid_color;
 	int hover_x_screen, hover_y_screen;
 	double x_scale, y_scale;
+	Map *map;
 };
 
 #endif

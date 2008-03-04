@@ -1,8 +1,8 @@
 #ifndef _IMPORT_MAP_H_
 #define _IMPORT_MAP_H_
 
+#include <glib.h>
 #include "Globals.h"
-#include <wx/string.h>
 
 void removeImportMap();
 
@@ -11,8 +11,8 @@ class ImportMap
 public:
 	ImportMap();
 
-	int loadMap(wxString pathname);
-	int importScreen(wxString pathname, int cur_screen, int new_screen);
+	int loadMap(gchar *pathname);
+	int importScreen(gchar *pathname, int cur_screen, int new_screen);
 	bool render();
 	void tileClicked();
 
@@ -23,7 +23,7 @@ public:
 private:
 	int source_tile;
 	int dest_tile;
-	wxString src_dmod_path;
+	gchar *src_dmod_path;
 };
 
 #endif

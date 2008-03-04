@@ -795,10 +795,11 @@ int setVision(int new_vision)
 // opens up the default editor for a script
 bool editScript(wxString filename)
 {
-	char full_path[250];
-	sprintf(full_path, "%sstory/%s.c",
-		(const char *)current_map->dmod_path.fn_str(),
-		(const char *)filename.fn_str());
+  g_warning("editScript: TODO\n");
+// 	char full_path[250];
+// 	sprintf(full_path, "%sstory/%s.c",
+// 		(const char *)current_map->dmod_path.fn_str(),
+// 		(const char *)filename.fn_str());
 
 // 	HINSTANCE temp = ShellExecute(NULL, "open", full_path , NULL, NULL, SW_SHOWNORMAL);
 

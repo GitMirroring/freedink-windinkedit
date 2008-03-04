@@ -2,6 +2,8 @@
 #include <config.h>
 #endif
 
+#include <glib.h>
+
 #include "WinDinkedit.h"
 
 #include "MainFrame.h"
@@ -54,11 +56,8 @@ bool CWinDinkeditApp::OnInit()
 	}
     }
 
-	wxString app_path = wxFileName::GetCwd();
+  gchar app_path = g_get_current_dir();
 
-	WDE_path = app_path;
-	WDE_path += wxT('/');
-	
 	// get the dink directory path
 
 	// first check in the dinksmallwood.ini file
@@ -75,8 +74,11 @@ bool CWinDinkeditApp::OnInit()
 //	}
 
 	dink_path = main_dink_path = app_path;
+	main_dink_path = g_strdup(app_path);
+	dink_path = g_strdup(app_path);
 //	dink_path += wxT("dink/");
-	dink_path = wxT("/downloads/dink/dink/");
+	g_free(dink_path);
+	dink_path = "/downloads/dink/dink/";
 
 
 	// check to make sure we have the right directory
@@ -150,17 +152,17 @@ bool CWinDinkeditApp::OnInit()
 
 
 
-	// Register the application's document templates.  Document templates
-	//  serve as the connection between documents, frame windows and views.
+// 	// Register the application's document templates.  Document templates
+// 	//  serve as the connection between documents, frame windows and views.
 
-	m_docManager = new wxDocManager;
-	m_docManager->SetMaxDocsOpen(1); // required?
+// 	m_docManager = new wxDocManager;
+// 	m_docManager->SetMaxDocsOpen(1); // required?
 
- 	wxDocTemplate* pDocTemplate;
- 	pDocTemplate = new wxDocTemplate(
-		m_docManager, wxT("D-Mod"), wxT("*"), wxT(""), wxT(""), wxT("Name-for-Doc"), wxT("Name-for-View"),
- 		CLASSINFO(CWinDinkeditDoc),
- 		CLASSINFO(CLeftView));
+//  	wxDocTemplate* pDocTemplate;
+//  	pDocTemplate = new wxDocTemplate(
+// 		m_docManager, wxT("D-Mod"), wxT("*"), wxT(""), wxT(""), wxT("Name-for-Doc"), wxT("Name-for-View"),
+//  		CLASSINFO(CWinDinkeditDoc),
+//  		CLASSINFO(CLeftView));
 
 
 
@@ -190,14 +192,14 @@ bool CWinDinkeditApp::OnInit()
 
 
 
-	wxXmlResource::Get()->InitAllHandlers();
-	//// Note: loading the first resource takes 1-2 seconds :/
-	//InitOpenDmod_Base();
-	InitMainFrame_Base();
+// 	wxXmlResource::Get()->InitAllHandlers();
+// 	//// Note: loading the first resource takes 1-2 seconds :/
+// 	//InitOpenDmod_Base();
+// 	InitMainFrame_Base();
 
 
 
-	CMainFrame* frame = new CMainFrame();
+// 	CMainFrame* frame = new CMainFrame();
 //	wxFrame* frame = new wxFrame(NULL, -1, wxT("Hello World"), wxPoint(50,50), wxSize(450,340) );
 //	OpenDmod* frame = new OpenDmod();
 // 	frame->Centre(wxBOTH);
@@ -209,11 +211,11 @@ bool CWinDinkeditApp::OnInit()
 
 	//wxDocParentFrame *main_frame = new wxDocParentFrame(m_docManager, (wxFrame *) NULL, wxID_ANY, _T("WinDinkedit"));
 
-	wxString choices[3];
-	choices[0] = wxT("dink");
-	choices[1] = wxT("island");
-	choices[2] = wxT("dinkmines");
-	//::wxMessageBox(::wxGetSingleChoice(wxT("Select your D-Mod"), wxT("Myy Title"), 3, choices, frame));
+// 	wxString choices[3];
+// 	choices[0] = wxT("dink");
+// 	choices[1] = wxT("island");
+// 	choices[2] = wxT("dinkmines");
+// 	//::wxMessageBox(::wxGetSingleChoice(wxT("Select your D-Mod"), wxT("Myy Title"), 3, choices, frame));
 
 //	if (open_file)
 //	{
@@ -221,9 +223,9 @@ bool CWinDinkeditApp::OnInit()
 
 
 	//m_docManager->CreateDocument(wxT("dink"), wxDOC_NEW);
-	current_map = new Map(wxT("/downloads/dink/dink"));
+	current_map = new Map(dmod_path);
 	current_map->finishLoading();
-	mainWnd = frame;
+// 	mainWnd = frame;
 	//SDL_BlitSurface(current_map->minimap->image, NULL, lpddsback, NULL);
 	//SDL_BlitSurface(IMG_Load("artwork.bmp"), NULL, lpddsback, NULL);
 	//Game_Main();

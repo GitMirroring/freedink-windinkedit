@@ -91,6 +91,7 @@ class MainWin:
             if self.game_initialized == False:
                 engine.init()
                 self.game_initialized = True
+                engine.rebuild_screen()
             custom.connect('size-allocate', on_size_allocate)
 
         def on_motion_notify_event(self, motion_event):

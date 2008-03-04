@@ -15,24 +15,26 @@ libwindinkedit_la_SOURCES = Colors.cpp Colors.h Common.cpp Common.h	\
 	Sequence.cpp Sequence.h Sprite.cpp Sprite.h SpriteSelector.cpp	\
 	SpriteSelector.h Structs.h Tile.cpp Tile.h TileSelector.cpp	\
 	TileSelector.h Tools.cpp Tools.h Undo.cpp Undo.h vgasys_fon.c	\
-	vgasys_fon.h WinDinkedit.cpp WinDinkedit.h WinDinkeditDoc.cpp	\
-	WinDinkeditDoc.h WinDinkeditView.cpp WinDinkeditView.h		\
-	windinkedit-main.cpp windinkedit-main.h
+	vgasys_fon.h WinDinkeditDoc.cpp WinDinkeditDoc.h		\
+	WinDinkeditView.cpp WinDinkeditView.h windinkedit-main.cpp	\
+	windinkedit-main.h
 libwindinkedit_la_CFLAGS = $(GLIB_CFLAGS) $(GOBJECT_CFLAGS)
 libwindinkedit_la_CXXFLAGS = $(libwindinkedit_la_CFLAGS)
 libwindinkedit_la_LIBS = $(GLIB_LIBS) $(GOBJECT_LIBS)
 
 
 ## Old C++&wxWidgets executable
-bin_PROGRAMS = windinkeditwx
-windinkeditwx_SOURCES = 
-# Additional .h, matching .cpp's aren't ported yet
-windinkeditwx_SOURCES += SpriteEditor.h SpriteLibrary.h
-# MFC dialogs
-windinkeditwx_SOURCES += DmodPropertiesDialog.h Fastfile.h		\
-	ImportScreen.h Options.h ScreenProperties.h ScriptCompressor.h	\
-	SpriteLibraryEntry.h SpriteProperties.h VisionChange.h
-windinkeditwx_LDADD = libwindinkedit.la
+#bin_PROGRAMS = windinkeditwx
+#windinkeditwx_SOURCES = 
+## Additional .h, matching .cpp's aren't ported yet
+#windinkeditwx_SOURCES += SpriteEditor.h SpriteLibrary.h
+## MFC dialogs
+#windinkeditwx_SOURCES += DmodPropertiesDialog.h Fastfile.h		\
+#	ImportScreen.h Options.h ScreenProperties.h ScriptCompressor.h	\
+#	SpriteLibraryEntry.h SpriteProperties.h VisionChange.h
+##wxWidget startup:
+#windinkeditwx_SOURCES += WinDinkedit.cpp WinDinkedit.h
+#windinkeditwx_LDADD = libwindinkedit.la
 
 # Those will be automatically generated before the rest of the source
 # code. In addition, they will be included in tarballs, so people

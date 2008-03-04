@@ -42,21 +42,21 @@ bool CWinDinkeditDoc::OnNewDocument()
 /*BOOL*/int CWinDinkeditDoc::OnOpenDocument(char* dmod_name) 
 {	
 	printf("Creating new document\n");
-	// check if a map exists already and kill it if one does
-	if (current_map)
-	{
-		delete current_map;
-		current_map = NULL;
-	}
+// 	// check if a map exists already and kill it if one does
+// 	if (current_map)
+// 	{
+// 		delete current_map;
+// 		current_map = NULL;
+// 	}
 
-	// dmod being opened has not been modified yet
-	Modify(false);
+// 	// dmod being opened has not been modified yet
+// 	Modify(false);
 
-	wxString dmod_path = main_dink_path + Dmod_Name;
+// 	wxString dmod_path = main_dink_path + Dmod_Name;
 
-	// pass filename to dink game
-	current_map = new Map(dmod_path.GetData());
-	current_map->finishLoading();
+// 	// pass filename to dink game
+// 	current_map = new Map(dmod_path.GetData());
+// 	current_map->finishLoading();
 	
 	return /*TRUE*/1;
 }

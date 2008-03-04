@@ -1,6 +1,6 @@
 #include "Sequence.h"
 
-#include <string.h>
+#include <glib/gprintf.h>
 #include "SDL.h"
 #include "SDL_image.h"
 #include "SDL_port.h"
@@ -325,14 +325,14 @@ bool Sequence::loadFrame(int cur_frame)
 	else if (graphic_location == UNKNOWN_GRAPHIC)
 	{
 		// try the dmod directory first
-		sprintf(bmp_file, "%s%s%.2d.bmp", (const char*)current_map->dmod_path.fn_str(), graphics_path, 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, graphics_path, 1);
 		if (loadFrame(0, bmp_file) == true)
 		{
 			graphic_location = DMOD_GRAPHIC;
 		}
 		else
 		{
-			sprintf(bmp_file, "%s%s%.2d.bmp", (const char*)dink_path.fn_str(), graphics_path, 1);
+			g_sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, 1);
 			if (loadFrame(0, bmp_file) == true)
 			{
 				graphic_location = DINK_GRAPHIC;
@@ -348,13 +348,13 @@ bool Sequence::loadFrame(int cur_frame)
 	if (graphic_location == DMOD_GRAPHIC)
 	{
 		sprintf(bmp_file, "%s%s%.2d.bmp",
-			(const char*)current_map->dmod_path.fn_str(),
+			current_map->dmod_path,
 			graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 	else if (graphic_location == DINK_GRAPHIC)
 	{
-		sprintf(bmp_file, "%s%s%.2d.bmp", (const char*)dink_path.fn_str(), graphics_path, cur_frame + 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, graphics_path, cur_frame + 1);
 		return loadFrame(cur_frame, bmp_file);
 	}
 

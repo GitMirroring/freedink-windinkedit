@@ -58,7 +58,5 @@ int max_undo_level = 50;
 int auto_save_time = 0;
 int tile_brush_size = 0;
 
-wxString main_dink_path;	// pathname to dink directory
-wxString dink_path;	// pathname to dink dmod directory
-wxString Dmod_Name;
-wxString WDE_path;
+gchar *main_dink_path;	// pathname to dink directory
+gchar *dink_path;	// pathname to dink dmod directory

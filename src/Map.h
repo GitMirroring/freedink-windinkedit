@@ -22,7 +22,7 @@ class Map
 {
 public:
 	Map();
-	Map(wxString dmod_path);
+	Map(gchar *dmod_path);
 	~Map();
 
 	int drawScreens();
@@ -31,7 +31,6 @@ public:
 	Sprite* getSpriteClick(int &sprite_num);
 	void updateMapPosition(int x, int y);
 	void updateHoverPosition(int x, int y);
-	void finishLoading();
 	void deleteScreen(int screen_num);
 	void newScreen(int screen_num);
 	void pasteScreen(int screen_num, Screen* source_screen, int midi_num, int indoor);
@@ -100,8 +99,8 @@ public:
 	void lock_screen() {if (screen[screen_hover] != NULL) locked_screen = screen_hover;}
 	void unlock_screen() {locked_screen = -1;}
 
-	wxString dmod_path;	// pathname to dmod directory
-	wxString import_dmod_path;
+	gchar *dmod_path;	// pathname to dmod directory
+	gchar *import_dmod_path;
 
 /* 	DDBLTFX	blankscreen;	// used for drawing a blank screen */
 
