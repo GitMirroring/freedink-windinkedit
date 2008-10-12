@@ -3,7 +3,7 @@ AUTOMAKE_OPTIONS = gnits
 # shared (/usr/share/aclocal) macros that we use there
 ACLOCAL_AMFLAGS = -I autotools/m4 --install
 
-SUBDIRS = share/windinkedit src
+SUBDIRS = bin lib share/windinkedit
 
 # Copy those directly and recursively:
 EXTRA_DIST = bootstrap doc

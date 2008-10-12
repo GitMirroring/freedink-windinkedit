@@ -1,5 +1,0 @@
-#!@PYTHON@
-# -*-Python-*-
-import os
-import windinkedit.main
-windinkedit.main.main(prefix=os.path.join(os.path.dirname(__file__), '..'))

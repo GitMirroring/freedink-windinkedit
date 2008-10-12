@@ -163,6 +163,7 @@ echo "Errors recap:"
 error=0
 warning=0
 
+# SDL
 if test "$LACK_LIBSDL" = 1; then
    echo "* You need to install the libSDL";
    error=1
@@ -180,12 +181,25 @@ if test "$LACK_LIBSDL_IMAGE" = 1; then
    error=1
 fi
 
-if test "$error" = 0 -a "$LACK_HEADERS" = 1; then
-   echo "* You lack some library headers (.h) - see warnings above."
-   #error=1
-   warning=1
+# glib/gobject
+if test "$LACK_GLIB" = 1; then
+   echo "* You need to install the glib library";
+   error=1
+fi
+if test "$LACK_GOBJECT" = 1; then
+   echo "* You need to install the gobject library";
+   error=1
+fi
+if test "$LACK_PYGOBJECT" = 1; then
+   echo "* You need to install the pygobject library";
+   error=1
+fi
+if test "$LACK_PYGTK_CODEGEN" = 1; then
+   echo "* You need to install pygtk-codegen-2.0 (comes with PyGTK development files)";
+   error=1
 fi
 
+# Necessary until the Gtk transition is complete
 if test "$LACK_WXGLADE" = 1; then
    echo "* You need to install wxGlade (for GUI code generation)";
    error=1
@@ -193,6 +207,12 @@ fi
 if test "$LACK_WXRC" = 1; then
    echo "* You need to install wxrc (wxWidgets .xrc resource compiler)";
    error=1
+fi
+
+if test "$error" = 0 -a "$LACK_HEADERS" = 1; then
+   echo "* You lack some library headers (.h) - see warnings above."
+   #error=1
+   warning=1
 fi
 
 if test "$error" = 1; then
@@ -210,8 +230,9 @@ else
 fi
 echo
 
-AC_CONFIG_FILES([Makefile share/windinkedit/Makefile src/Makefile \
-  src/windinkeditpy])
+AC_CONFIG_FILES([Makefile bin/Makefile bin/windinkedit lib/Makefile
+  lib/python2.x/site-packages/windinkedit/Makefile \
+  share/windinkedit/Makefile ])
 
 AC_OUTPUT
 

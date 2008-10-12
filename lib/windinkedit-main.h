@@ -30,7 +30,6 @@ extern "C"
   GType windinkedit_main_get_type (void);
 
   /* API. */
-  void windinkedit_main_init (WindinkeditMain *self);
   void windinkedit_main_rebuild_screen (WindinkeditMain *self);
   void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y);
   void windinkedit_main_resize (WindinkeditMain *self, int w, int h);
@@ -40,4 +39,5 @@ extern "C"
 }
 #endif
 
-#endif /* WINDINKEDIT_MAIN_H */
+#endif
+
