@@ -13,7 +13,7 @@ public:
 	Screen(Screen* copy_screen);
 	~Screen();
 
-	Sprite* getSprite(int x, int y, int &sprite_num);
+	Sprite* getSprite(int x, int y, int* psprite_num);
 	int addSprite(int sprite_num, Sprite *new_sprite);
 	void removeSprite(int sprite_num);
 	int findFirstAvailableSpriteSlot();

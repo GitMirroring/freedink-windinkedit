@@ -10,7 +10,7 @@
 #include "Globals.h"
 #include "Engine.h"
 #include "windinkedit-map.h"
-#include "Minimap.h"
+#include "windinkedit-minimap.h"
 #include "Screen.h"
 #include "Sprite.h"
 #include "Undo.h"
@@ -25,7 +25,7 @@ void removeImportMap()
 		current_map->import_map = NULL;
 	}
 	// show screen
-	current_map->minimap->drawSquares();
+	windinkedit_minimap_drawSquares(current_map->minimap);
 	current_map->render_state = SHOW_MINIMAP;
 	Game_Main();
 }
@@ -67,7 +67,7 @@ int ImportMap::loadMap(gchar *pathname)
 
 	fclose(stream);
 
-	current_map->minimap->renderImportMap(screen_order, midi_num, indoor);
+	windinkedit_minimap_renderImportMap(current_map->minimap, screen_order, midi_num, indoor);
 
 	return true;
 }
@@ -82,7 +82,7 @@ void ImportMap::tileClicked()
 
 		source_tile = current_map->minimap->hover_screen;
 
-		current_map->minimap->drawSquares();
+		windinkedit_minimap_drawSquares(current_map->minimap);
 		Game_Main();
 	}
 	else
@@ -100,7 +100,7 @@ void ImportMap::tileClicked()
 	
 		importScreen(src_dmod_path, source_tile, dest_tile);
 
-		current_map->minimap->drawSquares();
+		windinkedit_minimap_drawSquares(current_map->minimap);
 		
 		removeImportMap();
 	}
@@ -109,7 +109,7 @@ void ImportMap::tileClicked()
 // draw the import map
 bool ImportMap::render()
 {
-	current_map->minimap->render();
+	windinkedit_minimap_render(current_map->minimap);
 
 	return true;
 }

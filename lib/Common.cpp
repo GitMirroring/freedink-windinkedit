@@ -15,7 +15,7 @@
 #include "gfx_fonts.h"
 #include "Globals.h"
 #include "windinkedit-map.h"
-#include "Minimap.h"
+//#include "windinkedit-minimap.h"
 
 #include <fstream>
 using namespace std;

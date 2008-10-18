@@ -11,7 +11,7 @@ extern "C"
 #include "Structs.h" /* TILEDATA */
 #include "TileSelector.h"
 #include "SpriteSelector.h"
-class Minimap;
+#include "windinkedit-minimap.h"
 class HardTileSelector;
 class Sprite;
 class ImportMap;
@@ -45,7 +45,7 @@ class Sequence;
     
     /* 	DDBLTFX	blankscreen;	// used for drawing a blank screen */
     
-    Minimap* minimap;
+    WindinkeditMinimap* minimap;
     
     int screen_hover, x_hover, y_hover;	// x and y coordinates of mouse in relation to current screen
     int screen_x_hover, screen_y_hover;	// gives the row and column of the screen
@@ -111,9 +111,9 @@ class Sequence;
   void windinkedit_map_mouse_left_pressed (WindinkeditMap *self, int x, int y);
 
   int windinkedit_map_drawScreens(WindinkeditMap *self);
-  int windinkedit_map_placeSprite(WindinkeditMap *self, int screen, int x, int y, bool stamp);
+  int windinkedit_map_placeSprite(WindinkeditMap *self, int screen, int x, int y, int stamp_p);
   int windinkedit_map_pickupSprite(WindinkeditMap *self);
-  Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int &sprite_num);
+  Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num);
   void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y);
   void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y);
   void windinkedit_map_deleteScreen(WindinkeditMap *self, int screen_num);
@@ -142,7 +142,7 @@ class Sequence;
   int windinkedit_map_open_dmod(WindinkeditMap *self);
   int windinkedit_map_parse_dink_ini(WindinkeditMap *self);
   int windinkedit_map_parse_dink_dat(WindinkeditMap *self);
-  int windinkedit_map_parse_map_dat(WindinkeditMap *self, int screen_order[NUM_SCREENS]);
+  int windinkedit_map_parse_map_dat(WindinkeditMap *self, int *screen_order);
   int windinkedit_map_parse_hard_dat(WindinkeditMap *self);
   int windinkedit_map_read_tile_bmps(WindinkeditMap *self);
 

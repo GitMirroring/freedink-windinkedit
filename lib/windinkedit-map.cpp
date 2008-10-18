@@ -3,7 +3,7 @@
 #include "SDL.h"
 #include "Engine.h"
 #include "Undo.h"
-#include "Minimap.h"
+#include "windinkedit-minimap.h"
 #include "Sprite.h"
 #include "MainFrame.h"
 #include "Sequence.h"
@@ -19,34 +19,13 @@ using namespace std;
 
 static GObjectClass *parent_class = NULL;
 
-void windinkedit_map_rebuild_screen (WindinkeditMap *self)
-{
-  printf("windinkedit_map_rebuild_screen\n");
-  Game_Main();
-}
-
-void windinkedit_map_mouse_move (WindinkeditMap *self, int x, int y)
-{
-//    mouseMove(x, y);
-}
-
-void windinkedit_map_mouse_left_pressed (WindinkeditMap *self, int x, int y)
-{
-//    mouseLeftPressed(x, y);
-}
-
-void windinkedit_map_resize (WindinkeditMap *self, int w, int h)
-{
-//    gui_OnSize(w, h);
-}
-
 enum {
         WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH = 1,
 };
 
 static void
-___instance_init (GTypeInstance   *instance,
-		  gpointer         g_class)
+___instance_init(GTypeInstance   *instance,
+		 gpointer         g_class)
 {
   WindinkeditMap* self = (WindinkeditMap*)instance;
 
@@ -90,7 +69,7 @@ ___constructed(GObject* object)
   self->dmod_path = g_strconcat(self->dmod_path, "/", NULL);
 
   windinkedit_map_open_dmod(self);
-  self->minimap = new Minimap(self);
+  self->minimap = WINDINKEDIT_MINIMAP(g_object_new(WINDINKEDIT_TYPE_MINIMAP, "map", self, NULL));
 // 	sprite_library.readList();
 // 	sprite_selector.createList();
 //	mainWnd->GetLeftPane()->PopulateTree();
@@ -99,10 +78,10 @@ ___constructed(GObject* object)
 
 
 static void
-___get_property (GObject      *object,
-		 guint         property_id,
-		 GValue       *value,
-		 GParamSpec   *pspec)
+___get_property(GObject      *object,
+		guint         property_id,
+		GValue       *value,
+		GParamSpec   *pspec)
 {
   WindinkeditMap *self = (WindinkeditMap *) object;
   
@@ -286,7 +265,7 @@ void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y)
 	// Update status bar
 	mainWnd->updateMousePos(self->screen_hover + 1, self->x_hover + SIDEBAR_WIDTH, self->y_hover);
 
-	Sprite* new_hover_sprite = windinkedit_map_getSpriteClick(self, self->hover_sprite_num);
+	Sprite* new_hover_sprite = windinkedit_map_getSpriteClick(self, &self->hover_sprite_num);
 
 	if (new_hover_sprite != self->hover_sprite)
 	{
@@ -333,7 +312,7 @@ void windinkedit_map_setVision(WindinkeditMap *self, int new_vision)
 
 // triggered by an undo action
 void windinkedit_map_placeTiles(WindinkeditMap *self, int first_x_tile, int first_y_tile, int width, int height, 
-					 TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2])
+				TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2])
 {
 	int cur_screen, x_tile, y_tile;
 	for (int y = first_y_tile, y_temp = 0; y_temp < height; y++, y_temp++)
@@ -356,7 +335,7 @@ void windinkedit_map_placeTiles(WindinkeditMap *self, int first_x_tile, int firs
 /**
  * Add a new sprite to the current screen?
  */
-int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, int y, bool stamp)
+int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, int y, int stamp_p)
 {
 	bool sprite_placed = false;
 
@@ -464,7 +443,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 	action->sprite_place.screen_num = screen_num;
 	action->sprite_place.sprite_num = sprite_num;
 	action->sprite_place.sprite_list = sprite_list;
-	action->sprite_place.stamp = stamp;
+	action->sprite_place.stamp_p = stamp_p;
 
 	current_map->undo_buffer->addUndo(action);
 
@@ -511,7 +490,7 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 	
 	int sprite_num;
 	Sprite* temp_sprite;
-	if ((temp_sprite = self->screen[self->screen_hover]->getSprite(self->x_hover, self->y_hover, sprite_num)) == NULL)
+	if ((temp_sprite = self->screen[self->screen_hover]->getSprite(self->x_hover, self->y_hover, &sprite_num)) == NULL)
 		return false;
 	
 
@@ -549,13 +528,13 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 }
 
 // returns pointer to sprite that was clicked on
-Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int &sprite_num)
+Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num)
 {
 	// make sure the screen is valid
 	if (self->screen[self->screen_hover] == NULL)
 		return NULL;
 
-	return self->screen[self->screen_hover]->getSprite(self->x_hover, self->y_hover, sprite_num);
+	return self->screen[self->screen_hover]->getSprite(self->x_hover, self->y_hover, psprite_num);
 }
 
 int windinkedit_map_drawScreens(WindinkeditMap *self)
@@ -689,7 +668,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 		y_total_offset += (SCREEN_HEIGHT + screen_gap);
 	}
 
-	self->hover_sprite = windinkedit_map_getSpriteClick(self, self->hover_sprite_num);
+	self->hover_sprite = windinkedit_map_getSpriteClick(self, &self->hover_sprite_num);
 
 	
 	struct rect bounds;

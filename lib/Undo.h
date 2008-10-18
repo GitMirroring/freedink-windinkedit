@@ -111,7 +111,7 @@ struct UNDO_SPRITE_PLACE
 	vector<int> *screen_num;
 	vector<int> *sprite_num;
 	vector<Sprite*> *sprite_list;
-	bool stamp;
+	int stamp_p;
 };
 
 struct UNDO_SPRITE_DELETE

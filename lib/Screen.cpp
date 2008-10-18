@@ -15,7 +15,6 @@
 #include "Engine.h"
 #include "Sequence.h"
 #include "HardTileSelector.h"
-#include "Minimap.h"
 #include "Sprite.h"
 #include "Common.h"
 
@@ -315,12 +314,12 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 }
 
 // returns the sprite located at the x and y locations and detaches it from the screen if erase=true
-Sprite* Screen::getSprite(int x, int y, int &sprite_num)
+Sprite* Screen::getSprite(int x, int y, int* psprite_num)
 {
 	struct rect bounds; 
   
     int old_area = 9999999; //silly rig
-    sprite_num = -1; 
+    *psprite_num = -1; 
   
     for (int i = 0; i < MAX_SPRITES; i++) 
     { 
@@ -338,7 +337,7 @@ Sprite* Screen::getSprite(int x, int y, int &sprite_num)
                         if (area < old_area) 
                         { 
                              old_area = area; 
-                             sprite_num = i; 
+                             *psprite_num = i; 
                         } 
                    } 
               } 
@@ -346,10 +345,10 @@ Sprite* Screen::getSprite(int x, int y, int &sprite_num)
 	} 
  
 	
-	if (sprite_num == -1)
+	if (*psprite_num == -1)
 		return NULL;
 
-    return sprite[sprite_num]; 
+    return sprite[*psprite_num]; 
 }
 
 // places a sprite on the screen

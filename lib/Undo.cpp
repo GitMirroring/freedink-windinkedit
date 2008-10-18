@@ -9,7 +9,7 @@
 #include "Globals.h"
 #include "windinkedit-map.h"
 #include "Screen.h"
-#include "Minimap.h"
+#include "windinkedit-minimap.h"
 #include "Engine.h"
 #include "SpriteSelector.h"
 #include "Sprite.h"
@@ -177,7 +177,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		current_map->miniupdated[screen_num] = false;
 
 		// update the screen on the minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 
 /*		mainWnd->SetStatusText(wxT("Action: Created new screen"));*/
 	}
@@ -194,7 +194,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		current_map->miniupdated[screen_num] = false;
 
 		// update the screen on the minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 
 /*		mainWnd->SetStatusText(wxT("Action: Deleted screen"));*/
 	}
@@ -208,7 +208,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		current_map->midi_num[screen_num] = action->screen_paste.midi_num;
 		
 		// update the screen on the minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 
 		current_map->miniupdated[screen_num] = false;
 
@@ -226,7 +226,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		current_map->miniupdated[screen_num] = false;
 
 		//update screen on minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 
 /*		mainWnd->SetStatusText(wxT("Action: Screen imported"));*/
 	}
@@ -325,7 +325,7 @@ void Undo::doAction(UNDO_ACTION* action)
 			current_map->miniupdated[(*action->sprite_place.screen_num)[i]] = false;
 		}
 
-		if (action->sprite_place.stamp == false)
+		if (action->sprite_place.stamp_p == 0)
 		{
 			windinkedit_map_setMouseSprite(current_map, NULL);
 		}
@@ -479,7 +479,7 @@ void Undo::undoAction()
 		current_map->screen[screen_num] = NULL;
 		
 		// update the screen on the minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 		current_map->miniupdated[screen_num] = false;
 
 /*		mainWnd->SetStatusText(wxT("Undo Action: Created new screen"));*/
@@ -493,7 +493,7 @@ void Undo::undoAction()
 		current_map->screen[screen_num] = NULL;
 
 		//update the screen on the minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 
 		current_map->miniupdated[screen_num] = false;
 
@@ -509,7 +509,7 @@ void Undo::undoAction()
 		current_map->midi_num[screen_num] = action->screen_delete.midi_num;
 
 		// update the screen on the minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 
 		current_map->miniupdated[screen_num] = false;
 
@@ -524,7 +524,7 @@ void Undo::undoAction()
 		current_map->screen[screen_num] = NULL;
 		
 		// update the screen on the minimap
-		current_map->minimap->renderMapSquare(screen_num);
+		windinkedit_minimap_renderMapSquare(current_map->minimap, screen_num);
 
 		current_map->miniupdated[screen_num] = false;
 
@@ -650,7 +650,7 @@ void Undo::undoAction()
 			current_map->miniupdated[(*action->sprite_place.screen_num)[i]] = false;
 		}
 
-		if (action->sprite_place.stamp)
+		if (action->sprite_place.stamp_p == 1)
 			return;
 		
 		// load the sprite into the mouse sprite

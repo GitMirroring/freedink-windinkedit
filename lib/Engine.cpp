@@ -17,7 +17,7 @@
 #include "Globals.h"
 #include "Engine.h"
 #include "Sequence.h"
-#include "Minimap.h"
+#include "windinkedit-minimap.h"
 #include "Screen.h"
 #include "GraphicsManager.h"
 #include "windinkedit-map.h"
@@ -85,7 +85,7 @@ int resize_map_window(int new_width, int new_height)
 
 	current_map->sprite_selector.resizeScreen();
 // 	current_map->hard_tile_selector.resizeScreen();
-	current_map->minimap->resizeScreen();
+	windinkedit_minimap_resizeScreen(current_map->minimap);
 
 	return /*TRUE*/1;
 }
@@ -203,7 +203,7 @@ int Game_Main(void)
 	else if (current_map->render_state == SHOW_MINIMAP)
 	{
 		// draw a box around the selected tile
-		current_map->minimap->render();
+		windinkedit_minimap_render(current_map->minimap);
 
 		ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
 		ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
