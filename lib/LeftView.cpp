@@ -10,7 +10,7 @@
 #include "WinDinkeditDoc.h"
 #include "LeftView.h"
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 // #include "Interface.h"
 // #include "SpriteLibrary.h"
 // #include "SpriteLibraryEntry.h"

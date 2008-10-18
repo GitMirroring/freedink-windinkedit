@@ -7,7 +7,7 @@
 
 #include "Globals.h"
 
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Engine.h"
 #include "Screen.h"
 #include "Colors.h"

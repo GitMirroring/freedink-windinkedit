@@ -8,7 +8,7 @@
 #include "Sprite.h"
 #include "Sequence.h"
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 
 Sprite::Sprite()
 {

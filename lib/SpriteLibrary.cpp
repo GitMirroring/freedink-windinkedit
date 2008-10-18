@@ -10,7 +10,7 @@
 #include "Globals.h"
 #include "Sequence.h"
 #include "SpriteLibrary.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "LeftView.h"
 #include "MainFrame.h"
 #include "Undo.h"

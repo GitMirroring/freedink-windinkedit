@@ -13,7 +13,7 @@
 #include "gfx_fonts.h"
 #include "Globals.h"
 #include "GraphicsManager.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Sprite.h"
 #include "Structs.h"
 

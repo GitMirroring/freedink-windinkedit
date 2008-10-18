@@ -9,7 +9,7 @@
 
 #include "Globals.h"
 #include "Engine.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Minimap.h"
 #include "Screen.h"
 #include "Sprite.h"

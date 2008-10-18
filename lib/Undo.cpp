@@ -7,7 +7,7 @@
 
 #include "Undo.h"
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Screen.h"
 #include "Minimap.h"
 #include "Engine.h"
@@ -103,11 +103,12 @@ void Undo::doAction(UNDO_ACTION* action)
 	{
 		current_map->screenMode = TILE_MODE;
 		
-		current_map->placeTiles(action->tiles_change.first_x_tile, 
-								action->tiles_change.first_y_tile, 
-								action->tiles_change.width, 
-								action->tiles_change.height, 
-								action->tiles_change.new_tiles);
+		windinkedit_map_placeTiles(current_map,
+					   action->tiles_change.first_x_tile, 
+					   action->tiles_change.first_y_tile, 
+					   action->tiles_change.width, 
+					   action->tiles_change.height, 
+					   action->tiles_change.new_tiles);
 
 		int screen_num = action->hard_tile_change.screen_num;
 
@@ -280,10 +281,10 @@ void Undo::doAction(UNDO_ACTION* action)
 		current_map->screenMode = SPRITE_MODE;
 		
 		// now create a sprite with the sequence
-		current_map->setMouseSprite(action->sprite_create.new_mouse_sprite);
+		windinkedit_map_setMouseSprite(current_map, action->sprite_create.new_mouse_sprite);
 
-		current_map->getMouseSprite()->x = mouse_x_position;
-		current_map->getMouseSprite()->y = mouse_y_position;
+		windinkedit_map_getMouseSprite(current_map)->x = mouse_x_position;
+		windinkedit_map_getMouseSprite(current_map)->y = mouse_y_position;
 
 /*		mainWnd->SetStatusText(wxT("Action: Created new sprite"));*/
 	}
@@ -292,7 +293,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		current_map->screenMode = SPRITE_MODE;
 		
 		// should always be a mouse sprite but just in case
-		current_map->setMouseSprite(NULL);
+		windinkedit_map_setMouseSprite(current_map, NULL);
 
 /*		mainWnd->SetStatusText(wxT("Action: Deleted sprite"));*/
 	}
@@ -306,7 +307,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		
 		// load the sprite into the mouse sprite
 		Sprite* pickup_sprite = action->sprite_pickup.new_mouse_sprite;
-		current_map->loadMouseSprite(pickup_sprite, screen_num);
+		windinkedit_map_loadMouseSprite(current_map, pickup_sprite, screen_num);
 		
 		current_map->miniupdated[screen_num] = false;
 
@@ -326,7 +327,7 @@ void Undo::doAction(UNDO_ACTION* action)
 
 		if (action->sprite_place.stamp == false)
 		{
-			current_map->setMouseSprite(NULL);
+			windinkedit_map_setMouseSprite(current_map, NULL);
 		}
 
 /*		mainWnd->SetStatusText(wxT("Action: Placed a sprite"));*/
@@ -337,9 +338,9 @@ void Undo::doAction(UNDO_ACTION* action)
 		
 		if (action->sprite_property_change.sprite_num == -1)
 		{
-			// modified sprite was the mouse sprite
-			current_map->setMouseSprite(action->sprite_property_change.new_sprite);
-			current_map->miniupdated[action->sprite_property_change.screen_num] = false;
+		  // modified sprite was the mouse sprite
+		  windinkedit_map_setMouseSprite(current_map, action->sprite_property_change.new_sprite);
+		  current_map->miniupdated[action->sprite_property_change.screen_num] = false;
 		}
 		else
 		{	
@@ -415,20 +416,21 @@ void Undo::undoAction()
 	}
 
 	// change the vision to the vision that was used during the action
-	current_map->setVision(action->vision);
+	windinkedit_map_setVision(current_map, action->vision);
 
 	// update the map position to the spot the action took place
-	current_map->updateMapPosition(action->x_coord, action->y_coord);
+	windinkedit_map_updateMapPosition(current_map, action->x_coord, action->y_coord);
 
 	if (action->type == UT_TILES_CHANGE)
 	{
 		current_map->screenMode = TILE_MODE;
 		
-		current_map->placeTiles(action->tiles_change.first_x_tile, 
-								action->tiles_change.first_y_tile, 
-								action->tiles_change.width, 
-								action->tiles_change.height, 
-								action->tiles_change.old_tiles);
+		windinkedit_map_placeTiles(current_map,
+					   action->tiles_change.first_x_tile, 
+					   action->tiles_change.first_y_tile, 
+					   action->tiles_change.width, 
+					   action->tiles_change.height, 
+					   action->tiles_change.old_tiles);
 
 /*		mainWnd->SetStatusText(wxT("Undo Action: Placed tiles on screen"));*/
 	}
@@ -603,10 +605,10 @@ void Undo::undoAction()
 		current_map->screenMode = SPRITE_MODE;
 		
 		// change the mouse sprite to the new one
-		current_map->setMouseSprite(action->sprite_create.old_mouse_sprite);
+		windinkedit_map_setMouseSprite(current_map, action->sprite_create.old_mouse_sprite);
 
-		current_map->getMouseSprite()->x = mouse_x_position;
-		current_map->getMouseSprite()->y = mouse_y_position;
+		windinkedit_map_getMouseSprite(current_map)->x = mouse_x_position;
+		windinkedit_map_getMouseSprite(current_map)->y = mouse_y_position;
 
 /*		mainWnd->SetStatusText(wxT("Undo Action: Created new sprite"));*/
 	}
@@ -615,10 +617,10 @@ void Undo::undoAction()
 		current_map->screenMode = SPRITE_MODE;
 		
 		// change the mouse sprite to the new one
-		current_map->setMouseSprite(action->sprite_delete.mouse_sprite);
+		windinkedit_map_setMouseSprite(current_map, action->sprite_delete.mouse_sprite);
 
-		current_map->getMouseSprite()->x = mouse_x_position;
-		current_map->getMouseSprite()->y = mouse_y_position;
+		windinkedit_map_getMouseSprite(current_map)->x = mouse_x_position;
+		windinkedit_map_getMouseSprite(current_map)->y = mouse_y_position;
 
 /*		mainWnd->SetStatusText(wxT("Undo Action: Deleted sprite"));*/
 	}
@@ -627,7 +629,7 @@ void Undo::undoAction()
 		current_map->screenMode = SPRITE_MODE;
 		
 		// delete the mouseSprite
-		current_map->setMouseSprite(NULL);
+		windinkedit_map_setMouseSprite(current_map, NULL);
 
 		Sprite* place_sprite = action->sprite_pickup.new_mouse_sprite;
 		int sprite_num = action->sprite_pickup.sprite_num;
@@ -653,7 +655,7 @@ void Undo::undoAction()
 		
 		// load the sprite into the mouse sprite
 		Sprite* place_sprite = (*action->sprite_place.sprite_list)[0];
-		current_map->loadMouseSprite((*action->sprite_place.sprite_list)[0], 
+		windinkedit_map_loadMouseSprite(current_map, (*action->sprite_place.sprite_list)[0], 
 			(*action->sprite_place.screen_num)[0]);
 
 /*		mainWnd->SetStatusText(wxT("Undo Action: Placed a sprite"));*/
@@ -664,7 +666,7 @@ void Undo::undoAction()
 		if (action->sprite_property_change.sprite_num == -1)
 		{
 			// modified sprite was the mouse sprite
-			current_map->setMouseSprite(action->sprite_property_change.old_sprite);
+			windinkedit_map_setMouseSprite(current_map, action->sprite_property_change.old_sprite);
 		}
 		else
 		{
@@ -707,10 +709,10 @@ void Undo::redoAction()
 	doAction(action);
 
 	// change the vision to the vision that was used during the action
-	current_map->setVision(action->vision);
+	windinkedit_map_setVision(current_map, action->vision);
 
 	// update the map position to the spot the action took place
-	current_map->updateMapPosition(action->x_coord, action->y_coord);
+	windinkedit_map_updateMapPosition(current_map, action->x_coord, action->y_coord);
 
 // TODO:
 //	mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);

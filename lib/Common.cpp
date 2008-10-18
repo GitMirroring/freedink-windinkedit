@@ -14,7 +14,7 @@
 #include "Common.h"
 #include "gfx_fonts.h"
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Minimap.h"
 
 #include <fstream>

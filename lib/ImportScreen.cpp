@@ -10,7 +10,7 @@
 #include "WinDinkedit.h"
 #include "ImportScreen.h"
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "ImportMap.h"
 #include "Common.h"
 

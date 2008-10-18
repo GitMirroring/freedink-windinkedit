@@ -3,7 +3,10 @@
 
 #include "SDL.h"
 
-#include "Map.h"
+#ifndef __TYPEDEF_WINDINKEDIT_MAP__
+#define __TYPEDEF_WINDINKEDIT_MAP__
+  typedef struct _WindinkeditMap WindinkeditMap;
+#endif
 
 #define MINI_MAP_WIDTH		SQUARE_WIDTH * MAP_COLUMNS
 #define MINI_MAP_HEIGHT		SQUARE_HEIGHT * MAP_ROWS
@@ -21,7 +24,7 @@
 class Minimap
 {
 public:
-	Minimap(Map *map);
+	Minimap(WindinkeditMap *map);
 	~Minimap();
 
 	int drawSquares();
@@ -52,7 +55,7 @@ private:
 	Uint32 grid_color;
 	int hover_x_screen, hover_y_screen;
 	double x_scale, y_scale;
-	Map *map;
+	WindinkeditMap *map;
 };
 
 #endif

@@ -9,7 +9,7 @@
 #include <stdio.h>
 
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Tools.h"
 /* #include <io.h> */
 #include <sys/stat.h>

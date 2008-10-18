@@ -11,7 +11,7 @@
 #include "Screen.h"
 #include "Globals.h"
 #include "Tile.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Engine.h"
 #include "Sequence.h"
 #include "HardTileSelector.h"
@@ -220,7 +220,7 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 		}
 	}
 
-	Sprite* mouseSprite = current_map->getMouseSprite();
+	Sprite* mouseSprite = windinkedit_map_getMouseSprite(current_map);
 	if (mouseSprite != NULL)
 	{
 		mouseSprite_x_old = mouseSprite->x;

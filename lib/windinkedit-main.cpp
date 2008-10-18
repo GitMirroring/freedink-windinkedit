@@ -2,15 +2,17 @@
 
 #include "Globals.h"
 #include "Colors.h"
-#include "Map.h" /* new Map() */
+#include "windinkedit-map.h"
 #include "Engine.h" /* Game_Main() */
 
 #include "SDL.h"
 
 extern "C"
 {
-
-  void windinkedit_main_init (WindinkeditMain *self)
+  /**
+   * Static bootstrap method
+   */
+  void windinkedit_main_init ()
   {
     printf("windinkedit_main_init\n");
     lpddsback = SDL_GetVideoSurface();
@@ -23,7 +25,7 @@ extern "C"
     dink_path      = g_strdup("/downloads/dink/dink"); /* global var */
 
     gchar *my_dmod_path = g_strdup("/downloads/dink/dink");
-    current_map = new Map(my_dmod_path);
+    current_map = WINDINKEDIT_MAP(g_object_new (WINDINKEDIT_TYPE_MAP, "dmod-path", my_dmod_path, NULL));
   }
 
   void windinkedit_main_rebuild_screen (WindinkeditMain *self)

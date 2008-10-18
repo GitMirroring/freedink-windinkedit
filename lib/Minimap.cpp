@@ -9,11 +9,11 @@
 #include "Common.h"
 #include "Engine.h"
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "MainFrame.h"
 #include "Screen.h"
 
-Minimap::Minimap(Map *map): map(map)
+Minimap::Minimap(WindinkeditMap *map): map(map)
 {
 	SDL_Surface *tmp = SDL_CreateRGBSurface(SDL_SWSURFACE,
 					       SCREEN_WIDTH, SCREEN_HEIGHT, 24,
@@ -336,7 +336,7 @@ void Minimap::loadScreen()
 	int x_location = hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (map->window_width / 2);
 	int y_location = hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (map->window_height / 2);
 
-	map->updateMapPosition(x_location, y_location);
+	windinkedit_map_updateMapPosition(map, x_location, y_location);
 
 	map->render_state = SHOW_SCREEN;
 	Game_Main();

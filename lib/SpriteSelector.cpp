@@ -3,7 +3,7 @@
 #include "Colors.h"
 #include "Common.h"
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Sequence.h"
 #include "Sprite.h"
 #include "Structs.h"
@@ -173,14 +173,14 @@ void SpriteSelector::getSprite(int x, int y)
 		UNDO_ACTION* action = new UNDO_ACTION;  
 		action->type = UT_SPRITE_CREATE;  
 
-		if (current_map->getMouseSprite() == NULL)  
+		if (windinkedit_map_getMouseSprite(current_map) == NULL)  
 		{ 
 			action->sprite_create.old_mouse_sprite = NULL; 
 		} 
 		else 
 		{ 
 			action->sprite_create.old_mouse_sprite = new Sprite();  
-			memcpy(action->sprite_create.old_mouse_sprite, current_map->getMouseSprite(), sizeof(Sprite));  
+			memcpy(action->sprite_create.old_mouse_sprite, windinkedit_map_getMouseSprite(current_map), sizeof(Sprite));  
 		}
 
 		action->sprite_create.new_mouse_sprite = new_mouse_sprite; 

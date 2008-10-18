@@ -10,7 +10,7 @@
 
 #include "TileSelector.h"
 #include "Tile.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Globals.h"
 
 #include "Engine.h"

@@ -10,7 +10,7 @@
 #include "WinDinkedit.h"
 #include "DmodPropertiesDialog.h"
 #include "Common.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Globals.h"
 
 #ifdef _DEBUG

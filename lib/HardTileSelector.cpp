@@ -6,7 +6,7 @@
 #include "SDL_port.h"
 
 #include "HardTileSelector.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Globals.h"
 
 #include "Engine.h"
@@ -264,21 +264,21 @@ int HardTileSelector::renderHardness(int hard_tile_num, bool transparent)
 	struct rect src_rect = {0, 0, TILEWIDTH, TILEHEIGHT};
 	struct rect dest_rect = {0, 0, box_width * 50, box_height * 50};
 
-	if (current_map->hard_tile_selector.hardTileSurface[hard_tile_num] == NULL)
-		current_map->hard_tile_selector.loadSurface(hard_tile_num);
+	if (current_map->hard_tile_selector->hardTileSurface[hard_tile_num] == NULL)
+		current_map->hard_tile_selector->loadSurface(hard_tile_num);
 
-  	if (current_map->hard_tile_selector.hardTileSurface[hard_tile_num])
+  	if (current_map->hard_tile_selector->hardTileSurface[hard_tile_num])
 	{
-		graphics_manager.moveLocation(current_map->hard_tile_selector.graphic_que_location[hard_tile_num]);
+		graphics_manager.moveLocation(current_map->hard_tile_selector->graphic_que_location[hard_tile_num]);
 
 		if (transparent)
 		{
 			// blt to destination surface
-			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector.hardTileSurface[hard_tile_num], &src_rect);
+			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector->hardTileSurface[hard_tile_num], &src_rect);
 		}
 		else
 		{
-			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector.hardTileSurface[hard_tile_num], &src_rect);
+			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector->hardTileSurface[hard_tile_num], &src_rect);
 		}
 	}
 	

@@ -10,7 +10,7 @@
 
 #include "Globals.h"
 #include "Engine.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 
 #include "resource.h"
 

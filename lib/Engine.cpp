@@ -20,8 +20,7 @@
 #include "Minimap.h"
 #include "Screen.h"
 #include "GraphicsManager.h"
-
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "SpriteSelector.h"
 #include "SpriteEditor.h"
 #include "Colors.h"
@@ -82,7 +81,7 @@ int resize_map_window(int new_width, int new_height)
 	// reset the map position, only right and bottom side change
 	current_map->window_width = new_width;
 	current_map->window_height = new_height;
-	current_map->updateMapPosition(current_map->window.left, current_map->window.top);
+	windinkedit_map_updateMapPosition(current_map, current_map->window.left, current_map->window.top);
 
 	current_map->sprite_selector.resizeScreen();
 // 	current_map->hard_tile_selector.resizeScreen();
@@ -152,7 +151,7 @@ int Game_Main(void)
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
 		
 		// draw the screen(s)
-		current_map->drawScreens();
+		windinkedit_map_drawScreens(current_map);
 
 		if (current_map->screenMode == TILE_MODE)
 		{

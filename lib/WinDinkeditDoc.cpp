@@ -10,7 +10,7 @@
 #include "DmodPropertiesDialog.h"
 
 #include "Globals.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 
 IMPLEMENT_DYNAMIC_CLASS(CWinDinkeditDoc, wxDocument)
 
@@ -96,7 +96,7 @@ bool CWinDinkeditDoc::OnCloseDocument()
 
 		if (result == wxYES)
 		{
-			current_map->save_dmod();
+			windinkedit_map_save_dmod(current_map);
 		}
 		else if (result == wxNO)
 		{

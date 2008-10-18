@@ -3,7 +3,7 @@
 #include "Tile.h"
 #include "Globals.h"
 
-#include "Map.h"
+#include "windinkedit-map.h"
 #include "Engine.h"
 #include "GraphicsManager.h"
 #include "Colors.h"

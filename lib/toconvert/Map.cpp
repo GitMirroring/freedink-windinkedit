@@ -1,7 +1,5 @@
 #include "Map.h"
 
-#include <wx/string.h>
-
 #include "SDL.h"
 #include "rect.h"
 #include "SDL_port.h"
@@ -19,81 +17,6 @@
 #include "Structs.h"
 #include "Undo.h"
 #include "Tools.h"
-
-Map::Map()
-{
-}
-
-Map::Map(gchar *dmod_path)
-{
-	undo_buffer = new Undo();
-	
-	this->dmod_path = g_strconcat(dmod_path, "/", NULL);
-
-	need_resizing = true;
-	cur_vision = 0;
-	locked_screen = -1;
-	screenmatch = false;
-	render_state = SHOW_MINIMAP;
-	screenMode = SPRITE_MODE;
-
-	hover_sprite = NULL;
-	hover_sprite_num = -1;
-
-	screen_x_hover = 0;
-	screen_y_hover = 0;
-	screen_hover = 0;
-	x_hover = 0;
-	y_hover = 0;
-
-	mouseSprite = NULL;
-
-	// set the map position to the upper left corner, necessary???
-	window.left = 0;
-	window.top = 0;
-
-	//zero out the sequence memory
-	memset(sequence, 0, MAX_SEQUENCES * sizeof(Sequence*));
-
-	memset(vision_used, 0, VISIONS_TRACKED);
-
-	open_dmod();
-	minimap = new Minimap(this);
-// 	sprite_library.readList();
-// 	sprite_selector.createList();
-//	mainWnd->GetLeftPane()->PopulateTree();
-	Game_Main();
-}
-
-Map::~Map()
-{
-	if (minimap)
-	{
-		delete minimap;
-		minimap = NULL;
-	}
-
-	if (undo_buffer)
-	{
-		delete undo_buffer;
-		undo_buffer = NULL;
-	}
-
-	// mouse_sprite
-	if (mouseSprite != NULL)
-	{
-		delete mouseSprite;
-		mouseSprite = NULL;
-	}
-
-	deallocate_map();
-	hard_tile_selector.unloadAllBitmaps();
-	release_tile_bmps();
-	deallocate_sequences();
-
-	g_free(dmod_path);
-	Game_Shutdown();
-}
 
 // update the coordinates of the view window
 void Map::updateMapPosition(int x, int y)
@@ -816,3 +739,8 @@ void Map::drawScreen(int cur_screen)
 	//blit the buffer to the minimap
 	Blt(minimap->image, &dst_rect, lpddshidden, &src_rect);
 }
+
+Sprite* getMouseSprite() { return mouseSprite; }
+  
+  void lock_screen() {if (screen[screen_hover] != NULL) locked_screen = screen_hover;}
+  void unlock_screen() {locked_screen = -1;}

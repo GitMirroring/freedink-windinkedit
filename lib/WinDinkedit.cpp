@@ -12,7 +12,7 @@
 
 #include "Globals.h"
 #include "Colors.h"
-#include "Map.h"
+#include "windinkedit-map.h"
 // #include "Common.h"
 // #include "NewDmodDialog.h"
 
