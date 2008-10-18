@@ -110,18 +110,6 @@ CXXFLAGS="$CXXFLAGS $WX_CXXFLAGS_ONLY"
 CFLAGS="$CFLAGS $WX_CFLAGS_ONLY"
 LIBS="$LIBS $WX_LIBS"
 
-AC_CHECK_PROG(WXGLADE, wxglade, wxglade)
-if test x"$WXGLADE" = x""; then
-  AC_MSG_WARN([You need to install wxglade])
-  LACK_WXGLADE=1
-fi
-
-AC_CHECK_PROG(WXRC, wxrc, wxrc)
-if test x"$WXRC" = x""; then
-  AC_MSG_WARN([You need to install wxrc (comes with wxWidgets)])
-  LACK_WXRC=1
-fi
-
 
 AC_CHECK_PROG(PYGTK_CODEGEN, pygtk-codegen-2.0, pygtk-codegen-2.0)
 if test x"$PYGTK_CODEGEN" = x""; then
@@ -197,16 +185,6 @@ if test "$LACK_PYGOBJECT" = 1; then
 fi
 if test "$LACK_PYGTK_CODEGEN" = 1; then
    echo "* You need to install pygtk-codegen-2.0 (comes with PyGTK development files)";
-   error=1
-fi
-
-# Necessary until the Gtk transition is complete
-if test "$LACK_WXGLADE" = 1; then
-   echo "* You need to install wxGlade (for GUI code generation)";
-   error=1
-fi
-if test "$LACK_WXRC" = 1; then
-   echo "* You need to install wxrc (wxWidgets .xrc resource compiler)";
    error=1
 fi
 

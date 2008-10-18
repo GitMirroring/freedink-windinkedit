@@ -28,7 +28,6 @@ CMainFrame* mainWnd;
 //   };
 BEGIN_EVENT_TABLE(CMainFrame, wxFrame)
 	//{{AFX_MSG_MAP(CWinDinkeditApp)
-	EVT_MENU(XRCID("wxID_ABOUT"), CMainFrame::OnAppAbout)
 	EVT_MENU(XRCID("wxID_EXIT"), CMainFrame::OnExit)
 //	EVT_MENU(ID_NEW_DMOD, CMainFrame::OnNewDmod)
 	//}}AFX_MSG_MAP
@@ -397,24 +396,6 @@ int CMainFrame::updateSpriteHard(bool enabled)
 // 	else
 // 		pCmdUI->Enable(/*FALSE*/0);
 // }
-
-
-// create the about box
-void CMainFrame::OnAppAbout(wxCommandEvent &event)
-{
-  wxString msg;
-  msg.Append(_("WinDinkedit Version 1.4 Beta 1"));
-  msg.Append(wxT("\n"));
-  msg.Append(wxT("\n"));
-  msg.Append(_("Copyright (C) 2002, 2003 Gary Hertel (Nexis)"));
-  msg.Append(wxT("\n"));
-  msg.Append(_("Copyright (C) 2003 Michael S. Braecklein Jr. (WC)"));
-  msg.Append(wxT("\n"));
-  msg.Append(_("Copyright (C) 2008 Sylvain Beucler (Beuc)"));
-  msg.Append(wxT("\n"));
-  
-  wxMessageBox(msg, _("About WinDinkedit"), wxOK | wxICON_INFORMATION, this);
-}
 
 // void CMainFrame::OnNewDmod(wxCommandEvent &event)
 // {

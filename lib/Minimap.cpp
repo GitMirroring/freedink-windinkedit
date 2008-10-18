@@ -9,7 +9,6 @@
 #include "Common.h"
 #include "Engine.h"
 #include "Globals.h"
-#include "Interface.h"
 #include "Map.h"
 #include "MainFrame.h"
 #include "Screen.h"
@@ -142,10 +141,11 @@ int Minimap::drawMap()
 
 	for (int y = 0; y < MAP_ROWS; y++)
 	{
-		SDL_PumpEvents();
-		Uint8 *keystate = SDL_GetKeyState(NULL);
-		if (keystate[KEY_ESC])
-			return true;
+	  // Stop if ESC is pressed
+// 		SDL_PumpEvents();
+// 		Uint8 *keystate = SDL_GetKeyState(NULL);
+// 		if (keystate[KEY_ESC])
+// 			return true;
 
 		dst_rect.left = 0;
 		dst_rect.right = SQUARE_WIDTH;

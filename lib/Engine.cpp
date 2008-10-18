@@ -26,7 +26,6 @@
 #include "SpriteEditor.h"
 #include "Colors.h"
 #include "ImportMap.h"
-#include "Interface.h"
 #include "Structs.h"
 #include "Common.h"
 
@@ -62,8 +61,6 @@ int Game_Init()
 	// TODO: clean-up memory in case we're loading another D-Mod
 
 // 	spriteeditor = new SpriteEditor();
-
-	initializeInput();
 
 //	if (auto_save_time)
 //		SetTimer(mainWnd->GetSafeHwnd(), TIMER_AUTO_SAVE, auto_save_time * 60000, NULL);

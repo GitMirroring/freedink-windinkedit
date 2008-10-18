@@ -11,5 +11,5 @@ EXTRA_DIST = bootstrap doc
 dist-hook:
 	find $(distdir) -name '*~' | xargs -r rm -f
 
-run:
+run: all
 	PYTHONPATH=python_bindings:python bin/windinkedit

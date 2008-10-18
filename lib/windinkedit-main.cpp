@@ -4,7 +4,6 @@
 #include "Colors.h"
 #include "Map.h" /* new Map() */
 #include "Engine.h" /* Game_Main() */
-#include "Interface.h" /* mouseMove() */
 
 #include "SDL.h"
 
@@ -35,17 +34,17 @@ extern "C"
 
   void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y)
   {
-    mouseMove(x, y);
+//    mouseMove(x, y);
   }
 
   void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y)
   {
-    mouseLeftPressed(x, y);
+//    mouseLeftPressed(x, y);
   }
 
   void windinkedit_main_resize (WindinkeditMain *self, int w, int h)
   {
-    gui_OnSize(w, h);
+//    gui_OnSize(w, h);
   }
 
   GType windinkedit_main_get_type (void)

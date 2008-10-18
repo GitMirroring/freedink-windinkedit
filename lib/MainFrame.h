@@ -11,14 +11,13 @@
 #include <wx/treectrl.h>
 #include <wx/xrc/xmlres.h>
 #include <wx/docview.h>
-#include "MainFrame_Base.h"
 
 //#include "StatusBar.h"
 
 class CWinDinkeditView;
 //class CLeftView;
 
-class CMainFrame : public MainFrame_Base
+class CMainFrame : wxFrame
 {
 
 public:
@@ -49,7 +48,6 @@ public:
 	//}}AFX_VIRTUAL
 
 
-	void OnAppAbout(wxCommandEvent &event);
 	void OnNewDmod(wxCommandEvent &event);
 
 
