@@ -1,5 +1,3 @@
-SUBDIRS = . python2.x/site-packages/windinkedit
-
 # Look for either 'dink' or 'dink.exe':
 AM_CPPFLAGS = -DEXEEXT=\"$(EXEEXT)\"
 

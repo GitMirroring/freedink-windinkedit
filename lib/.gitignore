@@ -6,9 +6,6 @@ windinkeditpy
 .libs
 *.la
 *.lo
-# python:
-_pywindinkedit.c
-*.pyc
 # wx-glade
 MainFrame_Base.cpp
 MainFrame_Base.h

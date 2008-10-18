@@ -1,0 +1,4 @@
+*.pyc
+# Simulated module:
+_pywindinkedit.so
+windinkedit

@@ -6,19 +6,13 @@ pkgpyexec_LTLIBRARIES = _pywindinkedit.la
 # (see __init__.py).
 _pywindinkedit_la_SOURCES = _pywindinkedit.c _pywindinkeditmodule.c	\
 	_pywindinkedit.override _pywindinkedit.defs
-_pywindinkedit_la_LIBADD = ../../../libwindinkedit.la
-_pywindinkedit_la_CPPFLAGS = $(PYGOBJECT_CFLAGS) -I$(PYTHON_INCLUDES) -I../../..
+_pywindinkedit_la_LIBADD = ../lib/libwindinkedit.la
+_pywindinkedit_la_CPPFLAGS = $(PYGOBJECT_CFLAGS) -I$(PYTHON_INCLUDES) -I../lib
 _pywindinkedit_la_LIBS = $(PYGOBJECT_LIBS)
 # Not a classic shared library - see
 # http://sources.redhat.com/ml/automake/2003-07/msg00048.html
 _pywindinkedit_la_LDFLAGS = -module -avoid-version	\
 	-export-symbols-regex init_pywindinkedit
-
-# Make a symlink in the current directory, so we can test the Python sources
-all-local:
-	$(LN_S) -nfs .libs/_pywindinkedit.so
-clean-local:
-	$(RM) -f _pywindinkedit.so
 
 # The .defs can be bootstrapped automatically, but h2def is very
 # basic, so it's better to continue the maintenance manually. We leave
@@ -32,9 +26,6 @@ clean-local:
 #endif
 
 
-## Python sources
-pkgpython_PYTHON = windinkedit/main.py windinkedit/pygtksdl.py windinkedit/__init__.py
-
 # Generated bindings
 BUILT_SOURCES = _pywindinkedit.c
 _pywindinkedit.c: _pywindinkedit.defs _pywindinkedit.override
@@ -42,3 +33,5 @@ _pywindinkedit.c: _pywindinkedit.defs _pywindinkedit.override
 	--override _pywindinkedit.override \
 	_pywindinkedit.defs > $@
 
+../lib/libwindinkedit.la:
+	cd .. && $(MAKE) $(AM_MAKEFLAGS) $@

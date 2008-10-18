@@ -1,0 +1,8 @@
+# automake
+.deps
+# python:
+_pywindinkedit.c
+# libtool:
+.libs
+*.la
+*.lo
