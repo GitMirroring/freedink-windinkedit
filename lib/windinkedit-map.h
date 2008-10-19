@@ -104,62 +104,21 @@ class Sequence;
   /* used by WINDINKEDIT_TYPE_MAP */
   GType windinkedit_map_get_type (void);
 
+
   /* API. */
-  void windinkedit_map_rebuild_screen (WindinkeditMap *self);
-  void windinkedit_map_mouse_move (WindinkeditMap *self, int x, int y);
-  void windinkedit_map_resize (WindinkeditMap *self, int w, int h);
-  void windinkedit_map_mouse_left_pressed (WindinkeditMap *self, int x, int y);
-
   int windinkedit_map_drawScreens(WindinkeditMap *self);
-  int windinkedit_map_placeSprite(WindinkeditMap *self, int screen, int x, int y, int stamp_p);
-  int windinkedit_map_pickupSprite(WindinkeditMap *self);
-  Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num);
-  void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y);
-  void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y);
-  void windinkedit_map_deleteScreen(WindinkeditMap *self, int screen_num);
-  void windinkedit_map_newScreen(WindinkeditMap *self, int screen_num);
-  void windinkedit_map_pasteScreen(WindinkeditMap *self, int screen_num, Screen* source_screen, int midi_num, int indoor);
-  void windinkedit_map_changeScreenProperties(WindinkeditMap *self, int screen_num, const char* script, int midi_num, int indoor);
-  void windinkedit_map_changeSpriteProperties(WindinkeditMap *self, int screen_num, int sprite_num, Sprite* new_sprite, Sprite* old_sprite);
-  void windinkedit_map_setVision(WindinkeditMap *self, int new_vision);
-  void windinkedit_map_loadMouseSprite(WindinkeditMap *self, Sprite* sprite, int screen_num);
-  void windinkedit_map_setMouseSprite(WindinkeditMap *self, Sprite* sprite);
+
   Sprite* windinkedit_map_getMouseSprite(WindinkeditMap *self);
+  void    windinkedit_map_loadMouseSprite(WindinkeditMap *self, Sprite* sprite, int screen_num);
+  void    windinkedit_map_setMouseSprite(WindinkeditMap *self, Sprite* sprite);
   
-  void windinkedit_map_undoAction(WindinkeditMap *self);
-  void windinkedit_map_redoAction(WindinkeditMap *self);
-
   void windinkedit_map_placeTiles(WindinkeditMap *self, int first_x_tile, int first_y_tile, int width, int height, 
-		  TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2]);
+				  TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2]);
 
-  void windinkedit_map_trimSprite(WindinkeditMap *self, struct rect trim);
-  void windinkedit_map_screenshot(WindinkeditMap *self, char* filename);
-  void windinkedit_map_drawScreen(WindinkeditMap *self, int my_screen);
-  void windinkedit_map_toggleAutoUpdateMinimap(WindinkeditMap *self);
-
-
-  // io functions
-  int windinkedit_map_open_dmod(WindinkeditMap *self);
-  int windinkedit_map_parse_dink_ini(WindinkeditMap *self);
-  int windinkedit_map_parse_dink_dat(WindinkeditMap *self);
-  int windinkedit_map_parse_map_dat(WindinkeditMap *self, int *screen_order);
-  int windinkedit_map_parse_hard_dat(WindinkeditMap *self);
-  int windinkedit_map_read_tile_bmps(WindinkeditMap *self);
+  void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y);
+  void windinkedit_map_setVision(WindinkeditMap *self, int new_vision);
 
   int windinkedit_map_save_dmod(WindinkeditMap *self);
-  int windinkedit_map_save_dink_dat(WindinkeditMap *self);
-  int windinkedit_map_save_map_dat(WindinkeditMap *self);
-  int windinkedit_map_save_dink_ini(WindinkeditMap *self);
-  int windinkedit_map_save_hard_dat(WindinkeditMap *self);
-  
-  int windinkedit_map_deallocate_sequences(WindinkeditMap *self);
-  int windinkedit_map_deallocate_map(WindinkeditMap *self);
-  int windinkedit_map_release_tile_bmps(WindinkeditMap *self);
-  // end io functions
-  
-  void windinkedit_map_lock_screen(WindinkeditMap *self);
-  void windinkedit_map_unlock_screen(WindinkeditMap *self);
-
 
 #ifdef __cplusplus
 }

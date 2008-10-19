@@ -23,6 +23,48 @@ enum {
         WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH = 1,
 };
 
+
+/* Functions not currently used by the rest of the ported code */
+int windinkedit_map_placeSprite(WindinkeditMap *self, int screen, int x, int y, int stamp_p);
+int windinkedit_map_pickupSprite(WindinkeditMap *self);
+Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num);
+void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y);
+void windinkedit_map_deleteScreen(WindinkeditMap *self, int screen_num);
+void windinkedit_map_newScreen(WindinkeditMap *self, int screen_num);
+void windinkedit_map_pasteScreen(WindinkeditMap *self, int screen_num, Screen* source_screen, int midi_num, int indoor);
+void windinkedit_map_changeScreenProperties(WindinkeditMap *self, int screen_num, const char* script, int midi_num, int indoor);
+void windinkedit_map_changeSpriteProperties(WindinkeditMap *self, int screen_num, int sprite_num, Sprite* new_sprite, Sprite* old_sprite);
+
+void windinkedit_map_undoAction(WindinkeditMap *self);
+void windinkedit_map_redoAction(WindinkeditMap *self);
+
+void windinkedit_map_trimSprite(WindinkeditMap *self, struct rect trim);
+void windinkedit_map_screenshot(WindinkeditMap *self, char* filename);
+void windinkedit_map_drawScreen(WindinkeditMap *self, int my_screen);
+void windinkedit_map_toggleAutoUpdateMinimap(WindinkeditMap *self);
+
+// io functions
+int windinkedit_map_open_dmod(WindinkeditMap *self);
+int windinkedit_map_parse_dink_ini(WindinkeditMap *self);
+int windinkedit_map_parse_dink_dat(WindinkeditMap *self);
+int windinkedit_map_parse_map_dat(WindinkeditMap *self, int *screen_order);
+int windinkedit_map_parse_hard_dat(WindinkeditMap *self);
+int windinkedit_map_read_tile_bmps(WindinkeditMap *self);
+
+int windinkedit_map_save_dink_dat(WindinkeditMap *self);
+int windinkedit_map_save_map_dat(WindinkeditMap *self);
+int windinkedit_map_save_dink_ini(WindinkeditMap *self);
+int windinkedit_map_save_hard_dat(WindinkeditMap *self);
+
+int windinkedit_map_deallocate_sequences(WindinkeditMap *self);
+int windinkedit_map_deallocate_map(WindinkeditMap *self);
+int windinkedit_map_release_tile_bmps(WindinkeditMap *self);
+// end io functions
+
+void windinkedit_map_lock_screen(WindinkeditMap *self);
+void windinkedit_map_unlock_screen(WindinkeditMap *self);
+
+
 static void
 ___instance_init(GTypeInstance   *instance,
 		 gpointer         g_class)
@@ -69,6 +111,7 @@ ___constructed(GObject* object)
   self->dmod_path = g_strconcat(self->dmod_path, "/", NULL);
 
   windinkedit_map_open_dmod(self);
+  printf("ref_count = %d\n", self->parent.ref_count);
   self->minimap = WINDINKEDIT_MINIMAP(g_object_new(WINDINKEDIT_TYPE_MINIMAP, "map", self, NULL));
 // 	sprite_library.readList();
 // 	sprite_selector.createList();
@@ -212,7 +255,6 @@ GType windinkedit_map_get_type (void)
 /**  API  **/
 /**       **/
 /***********/
-
 
 // update the coordinates of the view window
 void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y)

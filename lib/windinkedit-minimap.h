@@ -9,19 +9,6 @@ extern "C"
 #include <glib-object.h>
 #include "SDL.h"
 
-#define MINI_MAP_WIDTH		SQUARE_WIDTH * MAP_COLUMNS
-#define MINI_MAP_HEIGHT		SQUARE_HEIGHT * MAP_ROWS
-
-#define SQUARE_EMPTY_NAME	"S06.bmp"
-#define SQUARE_EMPTY		0
-#define SQUARE_USED_NAME	"S07.bmp"
-#define SQUARE_USED			1
-#define SQUARE_MIDI_NAME	"S12.bmp"
-#define SQUARE_MIDI			2
-#define SQUARE_INDOOR_NAME	"S13.bmp"
-#define SQUARE_INDOOR		3
-
-
 #define WINDINKEDIT_TYPE_MINIMAP         (windinkedit_minimap_get_type ())
 #define WINDINKEDIT_MINIMAP(obj)         (G_TYPE_CHECK_INSTANCE_CAST ((obj), WINDINKEDIT_TYPE_MINIMAP, WindinkeditMinimap))
 #define WINDINKEDIT_MINIMAP_CLASS(klass) (G_TYPE_CHECK_CLASS_CAST ((klass), WINDINKEDIT_TYPE_MINIMAP, WindinkeditMinimapClass))
@@ -29,27 +16,16 @@ extern "C"
 #define WINDINKEDIT_IS_MINIMAP_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((klass), WINDINKEDIT_TYPE_MINIMAP))
 #define WINDINKEDIT_MINIMAP_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), WINDINKEDIT_TYPE_MINIMAP, WindinkeditMinimapClass))
 
-  /* For circular includes */
-#ifndef __TYPEDEF_WINDINKEDIT_MAP__
-#define __TYPEDEF_WINDINKEDIT_MAP__
-  typedef struct _WindinkeditMap WindinkeditMap;
-#endif
-
   typedef struct _WindinkeditMinimap WindinkeditMinimap;
   typedef struct _WindinkeditMinimapClass WindinkeditMinimapClass;
+  typedef struct _WindinkeditMinimapPrivate WindinkeditMinimapPrivate;
   
   struct _WindinkeditMinimap {
     GObject parent;
-
     SDL_Surface* image;
     int hover_screen;
-    SDL_Surface* mapSquareImage[4];
-
-    //private:
-    Uint32 grid_color;
-    int hover_x_screen, hover_y_screen;
-    double x_scale, y_scale;
-    WindinkeditMap *map;
+    /*< private >*/
+    WindinkeditMinimapPrivate* _priv;
   };
 
   struct _WindinkeditMinimapClass {

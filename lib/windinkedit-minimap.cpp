@@ -14,11 +14,31 @@
 #include "Screen.h"
 
 
+/*************/
+/**  Class  **/
+/**         **/
+/*************/
+
 static GObjectClass *parent_class = NULL;
 
 enum {
         WINDINKEDIT_MINIMAP_CONSTRUCT_MAP = 1,
 };
+
+
+/** Private fields **/
+
+#define selfp (self->_priv)
+
+struct _WindinkeditMinimapPrivate {
+  Uint32 grid_color;
+  int hover_x_screen, hover_y_screen;
+  double x_scale, y_scale;
+  WindinkeditMap* map;
+  SDL_Surface* mapSquareImage[4];
+};
+
+
 
 static void
 ___instance_init(GTypeInstance   *instance,
@@ -28,18 +48,19 @@ ___instance_init(GTypeInstance   *instance,
   SDL_Surface *tmp = SDL_CreateRGBSurface(SDL_SWSURFACE,
 					  SCREEN_WIDTH, SCREEN_HEIGHT, 24,
 					  0, 0, 0, 0);
+  self->_priv = G_TYPE_INSTANCE_GET_PRIVATE(self, WINDINKEDIT_TYPE_MINIMAP, WindinkeditMinimapPrivate);
   //image = SDL_DisplayFormat(tmp);
   self->image = NULL;
   free(tmp);
-  self->mapSquareImage[0] = NULL;
-  self->mapSquareImage[1] = NULL;
-  self->mapSquareImage[2] = NULL;
-  self->mapSquareImage[3] = NULL;
+  selfp->mapSquareImage[0] = NULL;
+  selfp->mapSquareImage[1] = NULL;
+  selfp->mapSquareImage[2] = NULL;
+  selfp->mapSquareImage[3] = NULL;
   
-  self->grid_color = color_black;
+  selfp->grid_color = color_black;
   
-  self->hover_x_screen = 0;
-  self->hover_y_screen = 0;
+  selfp->hover_x_screen = 0;
+  selfp->hover_y_screen = 0;
 }
 
 /**
@@ -64,7 +85,7 @@ ___get_property(GObject      *object,
   
   switch (property_id) {
   case WINDINKEDIT_MINIMAP_CONSTRUCT_MAP:
-    g_value_set_object(value, self->map);
+    g_value_set_object(value, selfp->map);
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
@@ -82,11 +103,10 @@ ___set_property (GObject      *object,
   
   switch (property_id) {
   case WINDINKEDIT_MINIMAP_CONSTRUCT_MAP:
-    /* TODO: may crash if self->map is NULL? */
-    g_object_unref(self->map);
-    /* TODO: check reference count (maybe use _dup_object depending on
-       how value is set to the value by the caller */
-    self->map = WINDINKEDIT_MAP(g_value_get_object(value));
+    if (selfp->map != NULL)
+      g_object_unref(selfp->map);
+    selfp->map = WINDINKEDIT_MAP(g_value_get_object(value));
+    /* map is passed by reference */
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
@@ -102,7 +122,7 @@ ___dispose (GObject *obj)
 {
   WindinkeditMinimap *self = (WindinkeditMinimap *)obj;
 
-  g_object_unref(self->map);
+  g_object_unref(selfp->map);
 
   /* Chain up to the parent class */
   G_OBJECT_CLASS (parent_class)->dispose (obj);
@@ -121,15 +141,15 @@ ___finalize(GObject *obj)
   
   for (int i = 0; i < 4; i++)
     {
-      if (self->mapSquareImage[i] != NULL)
-	SDL_FreeSurface(self->mapSquareImage[i]);
+      if (selfp->mapSquareImage[i] != NULL)
+	SDL_FreeSurface(selfp->mapSquareImage[i]);
     }
 }
 
 
 static void
 ___class_init (gpointer g_class,
-			    gpointer g_class_data)
+	       gpointer g_class_data)
 {
   GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
   WindinkeditMinimapClass *klass = WINDINKEDIT_MINIMAP_CLASS (g_class);
@@ -141,6 +161,7 @@ ___class_init (gpointer g_class,
   gobject_class->dispose = ___dispose;
   gobject_class->finalize = ___finalize;
 
+  g_type_class_add_private(g_class, sizeof(WindinkeditMinimapPrivate));
   parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));
   
   pspec = g_param_spec_object("map",
@@ -182,6 +203,19 @@ GType windinkedit_minimap_get_type (void)
 /***********/
 
 
+#define MINI_MAP_WIDTH		SQUARE_WIDTH * MAP_COLUMNS
+#define MINI_MAP_HEIGHT		SQUARE_HEIGHT * MAP_ROWS
+
+#define SQUARE_EMPTY_NAME	"S06.bmp"
+#define SQUARE_EMPTY		0
+#define SQUARE_USED_NAME	"S07.bmp"
+#define SQUARE_USED		1
+#define SQUARE_MIDI_NAME	"S12.bmp"
+#define SQUARE_MIDI		2
+#define SQUARE_INDOOR_NAME	"S13.bmp"
+#define SQUARE_INDOOR		3
+
+
 int windinkedit_minimap_unloadSurface(WindinkeditMinimap *self)
 {
   if (self->image != NULL)
@@ -199,32 +233,33 @@ int windinkedit_minimap_reloadSurface(WindinkeditMinimap *self)
 // loads the 
 int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filename, int square_num)
 {
-  if (self->mapSquareImage[square_num] != NULL)
+  if (selfp->mapSquareImage[square_num] != NULL)
     return false;
   
   // load the map squares
   char bmp_file[PATH_MAX];
-
-	SDL_Surface *tmp_surface = NULL;
-	int error = 0;
-
-	sprintf(bmp_file, "%sTiles/%s", self->map->dmod_path, filename);
-	if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
+  
+  SDL_Surface *tmp_surface = NULL;
+  int error = 0;
+  
+  sprintf(bmp_file, "%sTiles/%s", selfp->map->dmod_path, filename);
+  if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
+    {
+      fprintf(stderr, "Cannot load tile %s\n", bmp_file);
+      // try loading from the dink dmod directory
+      sprintf(bmp_file, "%sTiles/%s", dink_path, filename);
+      if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
 	{
-		// try loading from the dink dmod directory
-		sprintf(bmp_file, "%sTiles/%s", dink_path, filename);
-		if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
-		  {
-		    fprintf(stderr, "Cannot load tile %s\n", bmp_file);
-		    error = 1;
-		  }
+	  fprintf(stderr, "Cannot load tile %s\n", bmp_file);
+	  error = 1;
 	}
-	self->mapSquareImage[square_num] = SDL_DisplayFormat(tmp_surface);
-	SDL_FreeSurface(tmp_surface);
-
-	if (error == 1)
-	  return false;
-	return true;
+    }
+  selfp->mapSquareImage[square_num] = SDL_DisplayFormat(tmp_surface);
+  SDL_FreeSurface(tmp_surface);
+  
+  if (error == 1)
+    return false;
+  return true;
 }
 
 int windinkedit_minimap_restoreSurfaces(WindinkeditMinimap *self)
@@ -246,8 +281,8 @@ int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
   Uint32 color_key = color_black;
   
   // now set the color key for source blitting
-  SDL_SetColorKey(self->mapSquareImage[SQUARE_MIDI], SDL_SRCCOLORKEY, color_key);
-  SDL_SetColorKey(self->mapSquareImage[SQUARE_INDOOR], SDL_SRCCOLORKEY, color_key);
+  SDL_SetColorKey(selfp->mapSquareImage[SQUARE_MIDI], SDL_SRCCOLORKEY, color_key);
+  SDL_SetColorKey(selfp->mapSquareImage[SQUARE_INDOOR], SDL_SRCCOLORKEY, color_key);
   
   windinkedit_minimap_drawSquares(self);
   
@@ -288,21 +323,21 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 			// UNUSED: int temp = double(double(double(cur_screen) / (MAP_ROWS * MAP_COLUMNS)) * 100);
 
 			//skip if it doesn't need to be updated and if the option is enabled
-			if (!self->map->miniupdated[cur_screen] || !fast_minimap_update)
+			if (!selfp->map->miniupdated[cur_screen] || !fast_minimap_update)
 			{
 				// fills the back buffer with black
-				if (self->map->screen[cur_screen] != NULL)
+				if (selfp->map->screen[cur_screen] != NULL)
 				{
-					fill_rect(lpddsback, &src_rect, self->grid_color);
-					self->map->screen[cur_screen]->drawTiles(0, 0, lpddsback);
-					self->map->screen[cur_screen]->drawSprites(0, 0, clip_box, lpddsback);
+					fill_rect(lpddsback, &src_rect, selfp->grid_color);
+					selfp->map->screen[cur_screen]->drawTiles(0, 0, lpddsback);
+					selfp->map->screen[cur_screen]->drawSprites(0, 0, clip_box, lpddsback);
 					// TODO: resize!
 					Blt(self->image, &dst_rect, lpddsback, &src_rect);
 	
 					// show progress is active
 					if (show_minimap_progress)
 					{
-						Blt(lpddsback, NULL, self->map->minimap->image, NULL);
+						Blt(lpddsback, NULL, selfp->map->minimap->image, NULL);
 						//Blt(lpddsprimary, &mapRect, lpddsback, NULL);
 						// TODO: only update &mapRect
 						SDL_Flip(lpddsback);
@@ -310,10 +345,10 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 				}
 				else
 				{
-					fill_rect(self->image, &dst_rect, self->grid_color);
+					fill_rect(self->image, &dst_rect, selfp->grid_color);
 				}
 
-				self->map->miniupdated[cur_screen] = true;
+				selfp->map->miniupdated[cur_screen] = true;
 			}
 			dst_rect.left += SQUARE_WIDTH;
 			dst_rect.right += SQUARE_WIDTH;
@@ -342,18 +377,18 @@ int windinkedit_minimap_renderMapSquare(WindinkeditMinimap *self, int cur_screen
 	dest.bottom = dest.top + SQUARE_HEIGHT;
 
 	// draw blank screen tile
-	if (self->map->screen[cur_screen] == NULL)
+	if (selfp->map->screen[cur_screen] == NULL)
 	{
-		Blt(self->image, &dest, self->mapSquareImage[SQUARE_EMPTY], NULL);
+		Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_EMPTY], NULL);
 	}	
 	else
 	{
 		// draw non-blank screen tile
-		Blt(self->image, &dest, self->mapSquareImage[SQUARE_USED], NULL);
-		if (self->map->midi_num[cur_screen] != 0)
-			Blt(self->image, &dest, self->mapSquareImage[SQUARE_MIDI], NULL);
-		if (self->map->indoor[cur_screen] == 1)
-			Blt(self->image, &dest, self->mapSquareImage[SQUARE_INDOOR], NULL);
+		Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_USED], NULL);
+		if (selfp->map->midi_num[cur_screen] != 0)
+			Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_MIDI], NULL);
+		if (selfp->map->indoor[cur_screen] == 1)
+			Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_INDOOR], NULL);
 	}
 
 	return true;
@@ -372,18 +407,18 @@ int windinkedit_minimap_drawSquares(WindinkeditMinimap *self)
 		for (int x = 0; x < MAP_COLUMNS; x++)
 		{
 			// draw blank screen tile
-			if (self->map->screen[cur_screen] == NULL)
+			if (selfp->map->screen[cur_screen] == NULL)
 			{
-				Blt(self->image, &dest, self->mapSquareImage[SQUARE_EMPTY], NULL);
+				Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_EMPTY], NULL);
 			}
 			// draw non-blank screen tile
 			else
 			{
-				Blt(self->image, &dest, self->mapSquareImage[SQUARE_USED], NULL);
-				if (self->map->midi_num[cur_screen] != 0)
-					Blt(self->image, &dest, self->mapSquareImage[SQUARE_MIDI], NULL);
-				if (self->map->indoor[cur_screen] == 1)
-					Blt(self->image, &dest, self->mapSquareImage[SQUARE_INDOOR], NULL);
+				Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_USED], NULL);
+				if (selfp->map->midi_num[cur_screen] != 0)
+					Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_MIDI], NULL);
+				if (selfp->map->indoor[cur_screen] == 1)
+					Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_INDOOR], NULL);
 			}
 
 			cur_screen++;
@@ -412,15 +447,15 @@ int windinkedit_minimap_renderImportMap(WindinkeditMinimap *self, int screen_ord
 		{
 			if (screen_order[cur_screen] == 0)
 			{
-				Blt(self->image, &dest, self->mapSquareImage[SQUARE_EMPTY], NULL);
+				Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_EMPTY], NULL);
 			}
 			else
 			{
-				Blt(self->image, &dest, self->mapSquareImage[SQUARE_USED], NULL);
+				Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_USED], NULL);
 				if (midi_num[cur_screen] != 0)
-					Blt(self->image, &dest, self->mapSquareImage[SQUARE_MIDI], NULL);
+					Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_MIDI], NULL);
 				if (indoor[cur_screen] == 1)
-					Blt(self->image, &dest, self->mapSquareImage[SQUARE_INDOOR], NULL);
+					Blt(self->image, &dest, selfp->mapSquareImage[SQUARE_INDOOR], NULL);
 
 			}
 
@@ -448,8 +483,8 @@ bool windinkedit_minimap_render(WindinkeditMinimap *self)
 // draws a box around the currently highlighted screen
 int windinkedit_minimap_drawGrid(WindinkeditMinimap *self)
 {
-	struct rect dest = {int(self->x_scale * double(self->hover_x_screen)), int(self->y_scale * double(self->hover_y_screen)), 
-		int(self->x_scale * double(self->hover_x_screen + 1)), int(self->y_scale * double(self->hover_y_screen + 1))};
+	struct rect dest = {int(selfp->x_scale * double(selfp->hover_x_screen)), int(selfp->y_scale * double(selfp->hover_y_screen)), 
+		int(selfp->x_scale * double(selfp->hover_x_screen + 1)), int(selfp->y_scale * double(selfp->hover_y_screen + 1))};
 	drawBox(dest, color_minimap_screen_selected, 1);
 
 	return true;
@@ -458,28 +493,28 @@ int windinkedit_minimap_drawGrid(WindinkeditMinimap *self)
 void windinkedit_minimap_updateHoverPosition(WindinkeditMinimap *self, int x, int y)
 {
 	// displays screen coordinates of mouse pointer
-	self->hover_x_screen = int(double(x) / self->x_scale);
-	self->hover_y_screen = int(double(y) / self->y_scale);
-	self->hover_screen = self->hover_y_screen * MAP_COLUMNS + self->hover_x_screen;
+	selfp->hover_x_screen = int(double(x) / selfp->x_scale);
+	selfp->hover_y_screen = int(double(y) / selfp->y_scale);
+	self->hover_screen = selfp->hover_y_screen * MAP_COLUMNS + selfp->hover_x_screen;
 	mainWnd->updateMousePos(self->hover_screen + 1, 0, 0);
 }
 
 // calculates the x and y location of the screen
 void windinkedit_minimap_loadScreen(WindinkeditMinimap *self)
 {
-	int x_location = self->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (self->map->window_width / 2);
-	int y_location = self->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (self->map->window_height / 2);
+	int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
+	int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
 
-	windinkedit_map_updateMapPosition(self->map, x_location, y_location);
+	windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
 
-	self->map->render_state = SHOW_SCREEN;
+	selfp->map->render_state = SHOW_SCREEN;
 	Game_Main();
 }
 
 void windinkedit_minimap_resizeScreen(WindinkeditMinimap *self)
 {
-	self->x_scale = double(SQUARE_WIDTH) * double(self->map->window_width) / double(MINI_MAP_WIDTH);
-	self->y_scale = double(SQUARE_HEIGHT) * double(self->map->window_height) / double(MINI_MAP_HEIGHT);
+	selfp->x_scale = double(SQUARE_WIDTH) * double(selfp->map->window_width) / double(MINI_MAP_WIDTH);
+	selfp->y_scale = double(SQUARE_HEIGHT) * double(selfp->map->window_height) / double(MINI_MAP_HEIGHT);
 }
 
 int windinkedit_minimap_getScreen(WindinkeditMinimap *self)
