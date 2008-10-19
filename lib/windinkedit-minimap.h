@@ -46,7 +46,6 @@ extern "C"
   
   int  windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filename, int square_num);
   void windinkedit_minimap_loadScreen(WindinkeditMinimap *self);
-  int  windinkedit_minimap_restoreSurfaces(WindinkeditMinimap *self);
   
   int  windinkedit_minimap_loadSurface(WindinkeditMinimap *self);
   int  windinkedit_minimap_unloadSurface(WindinkeditMinimap *self);

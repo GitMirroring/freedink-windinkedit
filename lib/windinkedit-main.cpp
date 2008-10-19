@@ -15,6 +15,7 @@ extern "C"
   void windinkedit_main_init ()
   {
     printf("windinkedit_main_init\n");
+    /* Grab video buffer initialized with SDL_WINDOWID by the GUI */
     lpddsback = SDL_GetVideoSurface();
     mapRect.left = mapRect.top = 0;
     mapRect.right = lpddsback->w;

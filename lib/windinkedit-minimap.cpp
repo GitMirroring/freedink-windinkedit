@@ -262,12 +262,6 @@ int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filenam
   return true;
 }
 
-int windinkedit_minimap_restoreSurfaces(WindinkeditMinimap *self)
-{
-  windinkedit_minimap_drawMap(self);
-  return 1;
-}
-
 int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
 {
   self->image = graphics_manager.allocateSurface(MINI_MAP_WIDTH, MINI_MAP_HEIGHT);

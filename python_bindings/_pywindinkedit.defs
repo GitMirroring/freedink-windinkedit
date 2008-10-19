@@ -133,12 +133,6 @@
   (return-type "none")
 )
 
-(define-method restoreSurfaces
-  (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_restoreSurfaces")
-  (return-type "int")
-)
-
 (define-method loadSurface
   (of-object "WindinkeditMinimap")
   (c-name "windinkedit_minimap_loadSurface")
