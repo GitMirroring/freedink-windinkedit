@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-# WinDinkedit startup
+# Gtk widget to embed the SDL main surface
 
 # Copyright (C) 2008  Sylvain Beucler
 
@@ -39,7 +39,7 @@ if gtk.pygtk_version < (2, 8):
 # A quite simple gtk.Widget subclass which demonstrates how to add
 # include the SDL display in your application.
 
-class PyGtkSDL(gtk.Widget):
+class GtkSDL(gtk.Widget):
     def __init__(self, width, height):
         # width, height: initial size of the SDL window
         # regen_hook: a function to call when the regenerate the SDL
@@ -155,7 +155,7 @@ class PyGtkSDL(gtk.Widget):
         pygame.display.update(pygame.Rect(event.area.x, event.area.y,
                                           event.area.width, event.area.height))
 
-gobject.type_register(PyGtkSDL)
+gobject.type_register(GtkSDL)
 
 
 if __name__ == '__main__':
@@ -193,7 +193,7 @@ if __name__ == '__main__':
             screen = pygame.display.get_surface()
             screen.fill(color)
 
-        w = PyGtkSDL(640, 480)
+        w = GtkSDL(640, 480)
 
         def on_map_event(self, *args):
             # Initialize game engine

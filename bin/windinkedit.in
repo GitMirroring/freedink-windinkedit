@@ -3,10 +3,9 @@
 # @WARNING_INFILE@
 
 import os
-import sys
-import windinkedit.main
+import windinkedit.app
 
 # Relocatable prog
 prefix=os.path.join(os.path.dirname(__file__), '..')
 
-windinkedit.main.main(prefix)
+windinkedit.app.main(prefix)

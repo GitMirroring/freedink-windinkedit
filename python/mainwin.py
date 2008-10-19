@@ -1,0 +1,95 @@
+#!/usr/bin/env python
+
+# WinDinkedit GUI main window
+
+# Copyright (C) 2003-2006 Rubens Ramos (GnoCHM)
+# Copyright (C) 2008  Sylvain Beucler
+
+# This file is part of GNU FreeDink
+
+# GNU FreeDink is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+
+# GNU FreeDink is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see
+# <http://www.gnu.org/licenses/>.
+
+
+import os
+from gettext import gettext as _
+
+import gtk
+import gnome
+import gnome.ui
+import gtk.glade
+
+import app
+from multiplexer import Multiplexer
+
+class MainWin:
+    class AboutBox:
+        def __init__(self, win):
+            self.win = win
+            win.connect('delete_event', self.delete_event)
+
+        # User clicked on "Close" button, or otherwise closed the
+        # window
+        def on_response(self, dialog, response, *args):
+            self.win.hide()
+
+        # Window is closed but we don't destroy it so we can show it
+        # again later on
+        def delete_event(self, *args):
+            self.win.hide()
+            return True # don't destroy the window
+
+    # Main editor window
+    def __init__(self):
+        self.xml = gtk.glade.XML(os.path.join(app.PKGDATADIR, 'windinkedit.glade'),
+                                 domain=app.ac_PACKAGE)
+
+        self.win = self.xml.get_widget('wde_mainwin')
+	#self.win = gtk.Window()
+        if (self.win is None):
+            print "Cannot load main window user interface."
+            sys.exit(1)
+        self.xml.signal_autoconnect(self)
+        self.win.connect("destroy", gtk.main_quit)
+
+	self.aboutbox = self.xml.get_widget('wde_aboutbox')
+        tmp = self.AboutBox(self.aboutbox)
+        self.xml.signal_autoconnect(tmp)
+
+        multiplexer = Multiplexer()
+
+        #self.win.set_contents(custom)
+        hpaned1 = self.xml.get_widget('wde_pane')
+        hpaned1.pack2(multiplexer, resize=True, shrink=False)
+
+        self.status = self.xml.get_widget('wde_appbar')
+
+        self.treestore = gtk.TreeStore(str)
+        visions = self.treestore.append(None, [_("Visions In Use")])
+        self.treestore.append(visions, ["0"])
+        self.treestore.append(None, [_("Scripts")])
+        self.treestore.append(None, [_("Sprite Library")])
+
+        self.treeview = self.xml.get_widget('wde_treeview')
+        self.treeview.set_model(self.treestore)
+        self.treeview.insert_column_with_attributes(0, 'Col0', gtk.CellRendererText(), text=0)
+        self.treeview.set_headers_visible(False)
+   
+        self.status.set_status(_("Welcome to WinDinkedit!"))
+        multiplexer.show()
+        
+    def on_about_activate(self, *args):
+        # Help->About menu entry
+        self.aboutbox.show()
+        
