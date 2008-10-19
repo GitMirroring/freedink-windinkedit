@@ -19,10 +19,6 @@ class Screen;
 class Undo;
 class Sequence;
 
-#define MAX_MAP_X (MAP_COLUMNS * (SCREEN_WIDTH + screen_gap) - screen_gap)
-#define MAX_MAP_Y (MAP_ROWS * (SCREEN_HEIGHT + screen_gap) - screen_gap)
-
-
 #define WINDINKEDIT_TYPE_MAP		  (windinkedit_map_get_type ())
 #define WINDINKEDIT_MAP(obj)		  (G_TYPE_CHECK_INSTANCE_CAST ((obj), WINDINKEDIT_TYPE_MAP, WindinkeditMap))
 #define WINDINKEDIT_MAP_CLASS(klass)	  (G_TYPE_CHECK_CLASS_CAST ((klass), WINDINKEDIT_TYPE_MAP, WindinkeditMapClass))
@@ -31,11 +27,9 @@ class Sequence;
 #define WINDINKEDIT_MAP_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), WINDINKEDIT_TYPE_MAP, WindinkeditMapClass))
 
   /* For circular includes */
-#ifndef __TYPEDEF_WINDINKEDIT_MAP__
-#define __TYPEDEF_WINDINKEDIT_MAP__
   typedef struct _WindinkeditMap WindinkeditMap;
-#endif
   typedef struct _WindinkeditMapClass WindinkeditMapClass;
+  typedef struct _WindinkeditMapPrivate WindinkeditMapPrivate;
   
   struct _WindinkeditMap {
     GObject parent;
@@ -43,28 +37,13 @@ class Sequence;
     gchar *dmod_path;	// pathname to dmod directory
     gchar *import_dmod_path;
     
-    /* 	DDBLTFX	blankscreen;	// used for drawing a blank screen */
-    
     WindinkeditMinimap* minimap;
     
-    int screen_hover, x_hover, y_hover;	// x and y coordinates of mouse in relation to current screen
-    int screen_x_hover, screen_y_hover;	// gives the row and column of the screen
-    int screen_x_offset, screen_y_offset;	// how many pixels off the upper left screen is offset
-    Sprite* hover_sprite;
-    int hover_sprite_num;
-    struct rect screens_displayed;
-    
-    bool screenmatch;
     int render_state;
     int screenMode;
     Sprite* mouseSprite;
-    // postponement between mouse click and sprite center
-    int mouseSprite_dx;
-    int mouseSprite_dy;
     
     ImportMap* import_map;
-
-
     Screen* screen[NUM_SCREENS];
     HardTileSelector* hard_tile_selector; /* sizeof = 2010564 */
     SpriteSelector sprite_selector;
@@ -83,18 +62,9 @@ class Sequence;
     int window_width;
     int window_height;
     int cur_vision;
-    int cur_screen;
     
-
-    //private:
-    /* If != -1, 'locked_screen' is the screen where sprites will
-       be placed (when stamping a new sprite or moving an existing
-       one). Or at least that was the original intent, but due to
-       the way keys events are repeted when 'shift' is left
-       pressed, 'locked_screen' is always equal to the mouse hover
-       screen, which defeats the point of this feature. It still
-       cancels 'screen_match'.. */
-    int locked_screen;
+    /*< private >*/
+    WindinkeditMapPrivate* _priv;
   };
 
   struct _WindinkeditMapClass {

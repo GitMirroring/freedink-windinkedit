@@ -3,6 +3,7 @@ headers
 #include <Python.h>               
 #include "pygobject.h"
 #include "windinkedit-main.h"
+#include "windinkedit-minimap.h"
 %%
 modulename windinkedit
 %%

@@ -472,12 +472,10 @@ int windinkedit_minimap_renderImportMap(WindinkeditMinimap *self, int screen_ord
 }
 
 // draws the minimap onto the screen
-bool windinkedit_minimap_render(WindinkeditMinimap *self)
+void windinkedit_minimap_render(WindinkeditMinimap *self)
 {
   BltStretch(lpddsback, NULL, self->image, NULL);
   windinkedit_minimap_drawGrid(self);
-  
-  return true;
 }
 
 // draws a box around the currently highlighted screen

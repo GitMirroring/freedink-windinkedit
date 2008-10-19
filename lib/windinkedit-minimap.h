@@ -37,12 +37,11 @@ extern "C"
 
 
   /* API. */
-  void windinkedit_minimap_rebuild_screen (WindinkeditMinimap *self);
   int  windinkedit_minimap_drawSquares(WindinkeditMinimap *self);
   int  windinkedit_minimap_drawMap(WindinkeditMinimap *self);
   int  windinkedit_minimap_renderMapSquare(WindinkeditMinimap *self, int cur_screen);
   int  windinkedit_minimap_renderImportMap(WindinkeditMinimap *self, int screen_order[], int midi_num[], int indoor[]);
-  bool windinkedit_minimap_render(WindinkeditMinimap *self);
+  void windinkedit_minimap_render(WindinkeditMinimap *self);
   int  windinkedit_minimap_drawGrid(WindinkeditMinimap *self);
   
   int  windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filename, int square_num);

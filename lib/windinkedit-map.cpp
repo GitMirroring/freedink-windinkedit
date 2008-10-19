@@ -17,13 +17,6 @@
 using namespace std;
 #include "Tile.h"
 
-static GObjectClass *parent_class = NULL;
-
-enum {
-        WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH = 1,
-};
-
-
 /* Functions not currently used by the rest of the ported code */
 int windinkedit_map_placeSprite(WindinkeditMap *self, int screen, int x, int y, int stamp_p);
 int windinkedit_map_pickupSprite(WindinkeditMap *self);
@@ -65,30 +58,73 @@ void windinkedit_map_lock_screen(WindinkeditMap *self);
 void windinkedit_map_unlock_screen(WindinkeditMap *self);
 
 
+/*************/
+/**  Class  **/
+/**         **/
+/*************/
+
+static GObjectClass *parent_class = NULL;
+
+enum {
+        WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH = 1,
+};
+
+
+/** Private fields **/
+
+#define selfp (self->_priv)
+
+struct _WindinkeditMapPrivate {
+  /* If != -1, 'locked_screen' is the screen where sprites will be
+     placed (when stamping a new sprite or moving an existing one). Or
+     at least that was the original intent, but due to the way keys
+     events are repeted when 'shift' is left pressed, 'locked_screen'
+     is always equal to the mouse hover screen, which defeats the
+     point of this feature. It still cancels 'screen_match'.. */
+  int locked_screen;
+  /* 	DDBLTFX	blankscreen;	// used for drawing a blank screen */
+  int screen_hover, x_hover, y_hover;	// x and y coordinates of mouse in relation to current screen
+  int screen_x_hover, screen_y_hover;	// gives the row and column of the screen
+  int screen_x_offset, screen_y_offset;	// how many pixels off the upper left screen is offset
+  Sprite* hover_sprite;
+  int hover_sprite_num;
+  struct rect screens_displayed;
+  
+  bool screenmatch;
+  
+  // postponement between mouse click and sprite center
+  int mouseSprite_dx;
+  int mouseSprite_dy;
+  int cur_screen;
+};
+
+
 static void
 ___instance_init(GTypeInstance   *instance,
 		 gpointer         g_class)
 {
   WindinkeditMap* self = (WindinkeditMap*)instance;
 
+  self->_priv = G_TYPE_INSTANCE_GET_PRIVATE(self, WINDINKEDIT_TYPE_MAP, WindinkeditMapPrivate);
+
   self->undo_buffer = new Undo();
   self->hard_tile_selector = new HardTileSelector();
 
   need_resizing = true;
   self->cur_vision = 0;
-  self->locked_screen = -1;
-  self->screenmatch = false;
+  selfp->locked_screen = -1;
+  selfp->screenmatch = false;
   self->render_state = SHOW_MINIMAP;
   self->screenMode = SPRITE_MODE;
   
-  self->hover_sprite = NULL;
-  self->hover_sprite_num = -1;
+  selfp->hover_sprite = NULL;
+  selfp->hover_sprite_num = -1;
   
-  self->screen_x_hover = 0;
-  self->screen_y_hover = 0;
-  self->screen_hover = 0;
-  self->x_hover = 0;
-  self->y_hover = 0;
+  selfp->screen_x_hover = 0;
+  selfp->screen_y_hover = 0;
+  selfp->screen_hover = 0;
+  selfp->x_hover = 0;
+  selfp->y_hover = 0;
   
   self->mouseSprite = NULL;
   
@@ -111,7 +147,6 @@ ___constructed(GObject* object)
   self->dmod_path = g_strconcat(self->dmod_path, "/", NULL);
 
   windinkedit_map_open_dmod(self);
-  printf("ref_count = %d\n", self->parent.ref_count);
   self->minimap = WINDINKEDIT_MINIMAP(g_object_new(WINDINKEDIT_TYPE_MINIMAP, "map", self, NULL));
 // 	sprite_library.readList();
 // 	sprite_selector.createList();
@@ -216,6 +251,7 @@ ___class_init (gpointer g_class,
   gobject_class->dispose = ___dispose;
   gobject_class->finalize = ___finalize;
 
+  g_type_class_add_private(g_class, sizeof(WindinkeditMapPrivate));
   parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));
   
   pspec = g_param_spec_string ("dmod-path",
@@ -256,6 +292,9 @@ GType windinkedit_map_get_type (void)
 /**       **/
 /***********/
 
+#define MAX_MAP_X (MAP_COLUMNS * (SCREEN_WIDTH + screen_gap) - screen_gap)
+#define MAX_MAP_Y (MAP_ROWS * (SCREEN_HEIGHT + screen_gap) - screen_gap)
+
 // update the coordinates of the view window
 void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y)
 {
@@ -286,32 +325,32 @@ void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y)
 		self->window.bottom = MAX_MAP_Y;
 	}
 
-	self->screens_displayed.left = self->window.left / (SCREEN_WIDTH + screen_gap);
-	self->screens_displayed.right = self->window.right / (SCREEN_WIDTH + screen_gap);
-	self->screens_displayed.top = self->window.top / (SCREEN_HEIGHT + screen_gap);
-	self->screens_displayed.bottom = self->window.bottom / (SCREEN_HEIGHT + screen_gap);
+	selfp->screens_displayed.left = self->window.left / (SCREEN_WIDTH + screen_gap);
+	selfp->screens_displayed.right = self->window.right / (SCREEN_WIDTH + screen_gap);
+	selfp->screens_displayed.top = self->window.top / (SCREEN_HEIGHT + screen_gap);
+	selfp->screens_displayed.bottom = self->window.bottom / (SCREEN_HEIGHT + screen_gap);
 
-	self->screen_x_offset = -(self->window.left % (SCREEN_WIDTH + screen_gap));
-	self->screen_y_offset = -(self->window.top % (SCREEN_HEIGHT + screen_gap));
+	selfp->screen_x_offset = -(self->window.left % (SCREEN_WIDTH + screen_gap));
+	selfp->screen_y_offset = -(self->window.top % (SCREEN_HEIGHT + screen_gap));
 }
 
 void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y)
 {
-	self->screen_x_hover = (x + self->window.left) / (SCREEN_WIDTH + screen_gap);
-	self->screen_y_hover = (y + self->window.top) / (SCREEN_HEIGHT + screen_gap);
-	self->screen_hover = self->screen_y_hover * MAP_COLUMNS + self->screen_x_hover;
+	selfp->screen_x_hover = (x + self->window.left) / (SCREEN_WIDTH + screen_gap);
+	selfp->screen_y_hover = (y + self->window.top) / (SCREEN_HEIGHT + screen_gap);
+	selfp->screen_hover = selfp->screen_y_hover * MAP_COLUMNS + selfp->screen_x_hover;
 
-	self->x_hover = (x + self->window.left) % (SCREEN_WIDTH + screen_gap);
-	self->y_hover = (y + self->window.top) % (SCREEN_HEIGHT + screen_gap);
+	selfp->x_hover = (x + self->window.left) % (SCREEN_WIDTH + screen_gap);
+	selfp->y_hover = (y + self->window.top) % (SCREEN_HEIGHT + screen_gap);
 
 	// Update status bar
-	mainWnd->updateMousePos(self->screen_hover + 1, self->x_hover + SIDEBAR_WIDTH, self->y_hover);
+	mainWnd->updateMousePos(selfp->screen_hover + 1, selfp->x_hover + SIDEBAR_WIDTH, selfp->y_hover);
 
-	Sprite* new_hover_sprite = windinkedit_map_getSpriteClick(self, &self->hover_sprite_num);
+	Sprite* new_hover_sprite = windinkedit_map_getSpriteClick(self, &selfp->hover_sprite_num);
 
-	if (new_hover_sprite != self->hover_sprite)
+	if (new_hover_sprite != selfp->hover_sprite)
 	{
-		self->hover_sprite = new_hover_sprite;
+		selfp->hover_sprite = new_hover_sprite;
 		Game_Main();
 	}
 }
@@ -386,7 +425,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 	vector<Sprite*> *sprite_list = new vector<Sprite*>;
 
 	// use screenmatch when laying down sprites
-	if (self->screenmatch & (self->locked_screen == -1))
+	if (selfp->screenmatch & (selfp->locked_screen == -1))
 	{
 		Sequence* cur_seq = self->sequence[self->mouseSprite->sequence];
 		int cur_frame = self->mouseSprite->frame - 1;
@@ -439,7 +478,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 		
 		int x_screen, y_screen;
 
-		if (self->locked_screen == -1)
+		if (selfp->locked_screen == -1)
 		{
 			x_screen = (x + self->window.left) / (SCREEN_WIDTH + screen_gap);
 			y_screen = (y + self->window.top) / (SCREEN_HEIGHT + screen_gap);
@@ -447,9 +486,9 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 		}
 		else
 		{
-			x_screen = self->locked_screen % MAP_COLUMNS;
-			y_screen = self->locked_screen / MAP_COLUMNS;
-			cur_screen = self->locked_screen;
+			x_screen = selfp->locked_screen % MAP_COLUMNS;
+			y_screen = selfp->locked_screen / MAP_COLUMNS;
+			cur_screen = selfp->locked_screen;
 		}
 
 		if (self->screen[cur_screen] == NULL)
@@ -527,42 +566,42 @@ void windinkedit_map_loadMouseSprite(WindinkeditMap *self, Sprite* sprite, int s
 int windinkedit_map_pickupSprite(WindinkeditMap *self)
 {
 	// make sure the screen is valid
-	if (self->screen[self->screen_hover] == NULL)
+	if (self->screen[selfp->screen_hover] == NULL)
 		return NULL;
 	
 	int sprite_num;
 	Sprite* temp_sprite;
-	if ((temp_sprite = self->screen[self->screen_hover]->getSprite(self->x_hover, self->y_hover, &sprite_num)) == NULL)
+	if ((temp_sprite = self->screen[selfp->screen_hover]->getSprite(selfp->x_hover, selfp->y_hover, &sprite_num)) == NULL)
 		return false;
 	
 
 	UNDO_ACTION* action = new UNDO_ACTION;
 	action->type = UT_SPRITE_PICKUP;
-	action->sprite_pickup.screen_num = self->screen_hover;
+	action->sprite_pickup.screen_num = selfp->screen_hover;
 	action->sprite_pickup.sprite_num = sprite_num;
 	action->sprite_pickup.new_mouse_sprite = new Sprite;
 	memcpy(action->sprite_pickup.new_mouse_sprite, temp_sprite, sizeof(Sprite));
 
-	self->mouseSprite_dx = temp_sprite->x - self->x_hover;
-	self->mouseSprite_dy = temp_sprite->y - self->y_hover;
+	selfp->mouseSprite_dx = temp_sprite->x - selfp->x_hover;
+	selfp->mouseSprite_dy = temp_sprite->y - selfp->y_hover;
 
 	{
-	  int seq = self->screen[self->screen_hover]->sprite[sprite_num]->sequence;
-	  int frame = self->screen[self->screen_hover]->sprite[sprite_num]->frame;
+	  int seq = self->screen[selfp->screen_hover]->sprite[sprite_num]->sequence;
+	  int frame = self->screen[selfp->screen_hover]->sprite[sprite_num]->frame;
 	  printf("picked up (s%d,f%d) - (%d,%d)x%dx%d - m(%d,%d) - d(%d,%d)\n",
 		 seq,
 		 frame,
-		 self->screen[self->screen_hover]->sprite[sprite_num]->x,
-		 self->screen[self->screen_hover]->sprite[sprite_num]->y,
+		 self->screen[selfp->screen_hover]->sprite[sprite_num]->x,
+		 self->screen[selfp->screen_hover]->sprite[sprite_num]->y,
 		 self->sequence[seq]->frame_width[frame-1],
 		 self->sequence[seq]->frame_height[frame-1],
-		 self->x_hover, self->y_hover,
-		 self->mouseSprite_dx, self->mouseSprite_dy);
+		 selfp->x_hover, selfp->y_hover,
+		 selfp->mouseSprite_dx, selfp->mouseSprite_dy);
 	}
 
 	// Don't show bounding box anymore
-	self->hover_sprite = NULL;
-	self->hover_sprite_num = -1;
+	selfp->hover_sprite = NULL;
+	selfp->hover_sprite_num = -1;
 
 	current_map->undo_buffer->addUndo(action);
 
@@ -573,10 +612,10 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num)
 {
 	// make sure the screen is valid
-	if (self->screen[self->screen_hover] == NULL)
+	if (self->screen[selfp->screen_hover] == NULL)
 		return NULL;
 
-	return self->screen[self->screen_hover]->getSprite(self->x_hover, self->y_hover, psprite_num);
+	return self->screen[selfp->screen_hover]->getSprite(selfp->x_hover, selfp->y_hover, psprite_num);
 }
 
 int windinkedit_map_drawScreens(WindinkeditMap *self)
@@ -590,11 +629,11 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 	double height_ratio = double(SQUARE_HEIGHT) / double(SCREEN_HEIGHT);
 
 	int x_total_offset;
-	int y_total_offset = self->screen_y_offset;
+	int y_total_offset = selfp->screen_y_offset;
 
-	for (int y_screen = self->screens_displayed.top; y_screen <= self->screens_displayed.bottom; y_screen++)
+	for (int y_screen = selfp->screens_displayed.top; y_screen <= selfp->screens_displayed.bottom; y_screen++)
 	{
-		cur_screen = y_screen * MAP_COLUMNS + self->screens_displayed.left;
+		cur_screen = y_screen * MAP_COLUMNS + selfp->screens_displayed.left;
 
 		minimap_dest_rect.top = y_screen * SQUARE_HEIGHT;
 		minimap_dest_rect.bottom = minimap_dest_rect.top + SQUARE_HEIGHT;
@@ -620,8 +659,8 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			continue;
 		}
 
-		x_total_offset = self->screen_x_offset;
-		for (int x_screen = self->screens_displayed.left; x_screen <= self->screens_displayed.right; x_screen++)
+		x_total_offset = selfp->screen_x_offset;
+		for (int x_screen = selfp->screens_displayed.left; x_screen <= selfp->screens_displayed.right; x_screen++)
 		{
 			minimap_dest_rect.left = x_screen * SQUARE_WIDTH;
 			minimap_dest_rect.right = minimap_dest_rect.left + SQUARE_WIDTH;
@@ -674,7 +713,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 				if (self->screenMode == SPRITE_MODE)
 				{
 					// "lock" the screen
-					if (self->locked_screen == cur_screen)
+					if (selfp->locked_screen == cur_screen)
 					{
 						struct rect dest;
 						dest.left = x_total_offset;
@@ -682,13 +721,13 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 						dest.right = x_total_offset + SCREEN_WIDTH;
 						dest.bottom = y_total_offset + SCREEN_HEIGHT;
 						
-						if (self->locked_screen % MAP_COLUMNS != 0)
+						if (selfp->locked_screen % MAP_COLUMNS != 0)
 							dest.left -= screen_gap;
-						if (self->locked_screen >= MAP_COLUMNS)
+						if (selfp->locked_screen >= MAP_COLUMNS)
 							dest.top -= screen_gap;
-						if (self->locked_screen % MAP_COLUMNS != MAP_COLUMNS - 1)
+						if (selfp->locked_screen % MAP_COLUMNS != MAP_COLUMNS - 1)
 							dest.right += screen_gap;
-						if (self->locked_screen < NUM_SCREENS - MAP_COLUMNS)
+						if (selfp->locked_screen < NUM_SCREENS - MAP_COLUMNS)
 							dest.bottom += screen_gap;
 
 						drawBox(dest, color_screen_selected_box, 1);
@@ -710,25 +749,25 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 		y_total_offset += (SCREEN_HEIGHT + screen_gap);
 	}
 
-	self->hover_sprite = windinkedit_map_getSpriteClick(self, &self->hover_sprite_num);
+	selfp->hover_sprite = windinkedit_map_getSpriteClick(self, &selfp->hover_sprite_num);
 
 	
 	struct rect bounds;
 	int x_offset, y_offset;
 
 	// draw a box around the sprite the mouse is on top of
-	if (self->screenMode == SPRITE_MODE && self->hover_sprite != NULL && self->mouseSprite == NULL)
+	if (self->screenMode == SPRITE_MODE && selfp->hover_sprite != NULL && self->mouseSprite == NULL)
 	{
-		self->hover_sprite->getImageBounds(bounds);
+		selfp->hover_sprite->getImageBounds(bounds);
 
 		struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
 
 		if (fixBounds(bounds, clip_box))
 		{
-			x_offset = (self->screen_x_hover - self->screens_displayed.left) * 
-				(SCREEN_WIDTH + screen_gap) + self->screen_x_offset;
-			y_offset = (self->screen_y_hover - self->screens_displayed.top) * 
-				(SCREEN_HEIGHT + screen_gap) + self->screen_y_offset;
+			x_offset = (selfp->screen_x_hover - selfp->screens_displayed.left) * 
+				(SCREEN_WIDTH + screen_gap) + selfp->screen_x_offset;
+			y_offset = (selfp->screen_y_hover - selfp->screens_displayed.top) * 
+				(SCREEN_HEIGHT + screen_gap) + selfp->screen_y_offset;
 
 			bounds.left += x_offset;
 			bounds.right += x_offset;
@@ -740,18 +779,18 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 
 		if (hover_sprite_info)
 		{
-			if (self->hover_sprite_num >= 0 && self->hover_sprite_num < 100)
+			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
-				current_map->sequence[self->hover_sprite->sequence]->drawSpriteInfo(x_offset, y_offset-20, self->hover_sprite, self->hover_sprite_num+1);
+				current_map->sequence[selfp->hover_sprite->sequence]->drawSpriteInfo(x_offset, y_offset-20, selfp->hover_sprite, selfp->hover_sprite_num+1);
 			}
 		}
 
 		if (hover_sprite_hardness)
 		{
-			if (self->hover_sprite_num >= 0 && self->hover_sprite_num < 100)
+			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
 				//struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
-				current_map->sequence[self->hover_sprite->sequence]->clipRenderHardness(x_offset, y_offset, self->hover_sprite, bounds);
+				current_map->sequence[selfp->hover_sprite->sequence]->clipRenderHardness(x_offset, y_offset, selfp->hover_sprite, bounds);
 			}
 		}
 	}
@@ -985,12 +1024,12 @@ Sprite* windinkedit_map_getMouseSprite(WindinkeditMap *self)
   
 void windinkedit_map_lock_screen(WindinkeditMap *self)
 {
-  if (self->screen[self->screen_hover] != NULL)
-    self->locked_screen = self->screen_hover;
+  if (self->screen[selfp->screen_hover] != NULL)
+    selfp->locked_screen = selfp->screen_hover;
 }
 void windinkedit_map_unlock_screen(WindinkeditMap *self)
 {
-  self->locked_screen = -1;
+  selfp->locked_screen = -1;
 }
 
 
