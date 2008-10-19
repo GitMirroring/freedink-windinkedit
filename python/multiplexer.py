@@ -25,15 +25,47 @@ from gtksdl import GtkSDL
 import windinkedit
 
 class Multiplexer(GtkSDL):
+    def __init__(self):
+        GtkSDL.__init__(self, 640, 480)
+        self.game_initialized = False
+        self.engine = windinkedit.Main()
+        self.mode = MinimapMode
+        self.connect_after('map-event', Multiplexer.on_map_event)
+        self.connect('motion-notify-event', Multiplexer.on_motion_notify_event)
+        self.connect('button-press-event', Multiplexer.on_button_press_event)
+
+    # Start SDL when we're ready to draw
     def on_map_event(self, *args):
         # Init engine
         if self.game_initialized == False:
             windinkedit.init()
             self.game_initialized = True
             self.engine.rebuild_screen()
-        self.connect('size-allocate', self.on_size_allocate)
+        self.connect('size-allocate', Multiplexer.on_size_allocate)
 
+    # Generic event handlers
     def on_motion_notify_event(self, motion_event):
+        self.mode.on_motion_notify_event(self, motion_event)
+    def on_size_allocate(self, allocation):
+        self.mode.on_size_allocate(self, allocation)
+    def on_button_press_event(self, event):
+        self.mode.button_press_event(self, event)
+
+
+class Mode:
+    @staticmethod
+    def on_motion_notify_event(widget, motion_event):
+        pass
+    @staticmethod
+    def on_button_press_event(widget, event):
+        pass
+    @staticmethod
+    def on_size_allocate(widget, allocation):
+        pass
+
+class MinimapMode(Mode):
+    @staticmethod
+    def on_motion_notify_event(widget, motion_event):
         print "on_motion_notify_event", motion_event.x, motion_event.y, motion_event.is_hint
         x = motion_event.x
         y = motion_event.y
@@ -41,7 +73,7 @@ class Multiplexer(GtkSDL):
             state = motion_event.window.get_pointer()
             x = state[0]
             y = state[1]
-        engine.mouse_move(int(x), int(y))
+        widget.engine.mouse_move(int(x), int(y))
         # The last motion we get may be different than the final
         # mouse position, in which case the display processing
         # does not match the mouse position at the end of the
@@ -54,17 +86,11 @@ class Multiplexer(GtkSDL):
         # is not recommended by the documentation.
         #gtk.gdk.event_request_motions(motion_event)
 
-    def on_size_allocate(self, allocation):
-        engine.resize(allocation.width, allocation.height)
-        engine.rebuild_screen()
-    def on_button_press_event(self, event):
-        engine.mouse_left_pressed(int(event.x), int(event.y))
+    @staticmethod
+    def on_button_press_event(widget, event):
+        widget.engine.mouse_left_pressed(int(event.x), int(event.y))
 
-    def __init__(self):
-        GtkSDL.__init__(self, 640, 480)
-        self.game_initialized = False
-        self.engine = windinkedit.Main()
-        self.connect_after('map-event', self.on_map_event)
-        self.connect('motion-notify-event', self.on_motion_notify_event)
-        self.connect('button-press-event', self.on_button_press_event)
-
+    @staticmethod
+    def on_size_allocate(widget, allocation):
+        widget.engine.resize(allocation.width, allocation.height)
+        widget.engine.rebuild_screen()
