@@ -2,6 +2,7 @@
 #define WINDINKEDIT_MAIN_H
 
 #include <glib-object.h>
+#include "windinkedit-minimap.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -34,6 +35,8 @@ extern "C"
   void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y);
   void windinkedit_main_resize (WindinkeditMain *self, int w, int h);
   void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y);
+  WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self);
+  void windinkedit_main_mouse_test_fill(WindinkeditMain *self);
 
 #ifdef __cplusplus
 }

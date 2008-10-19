@@ -48,7 +48,6 @@ extern "C"
   void windinkedit_minimap_loadScreen(WindinkeditMinimap *self);
   
   int  windinkedit_minimap_loadSurface(WindinkeditMinimap *self);
-  int  windinkedit_minimap_unloadSurface(WindinkeditMinimap *self);
   int  windinkedit_minimap_reloadSurface(WindinkeditMinimap *self);
   void windinkedit_minimap_updateHoverPosition(WindinkeditMinimap *self, int x, int y);
   int  windinkedit_minimap_getScreen(WindinkeditMinimap *self);

@@ -3,6 +3,7 @@
 #include "Globals.h"
 #include "Colors.h"
 #include "windinkedit-map.h"
+#include "windinkedit-minimap.h"
 #include "Engine.h" /* Game_Main() */
 
 #include "SDL.h"
@@ -48,6 +49,17 @@ extern "C"
   void windinkedit_main_resize (WindinkeditMain *self, int w, int h)
   {
 //    gui_OnSize(w, h);
+  }
+
+  WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self)
+  {
+    return current_map->minimap;
+  }
+
+  void windinkedit_main_test_fill(WindinkeditMain *self)
+  {
+    SDL_Rect dst = {100, 100, 200, 200};
+    SDL_FillRect(lpddsback, &dst, SDL_MapRGB(lpddsback->format, 0, 0, 255));
   }
 
   GType windinkedit_main_get_type (void)

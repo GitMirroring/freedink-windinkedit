@@ -21,6 +21,8 @@
 # <http://www.gnu.org/licenses/>.
 
 
+import gtk.gdk
+
 from gtksdl import GtkSDL
 import windinkedit
 
@@ -30,9 +32,19 @@ class Multiplexer(GtkSDL):
         self.game_initialized = False
         self.engine = windinkedit.Main()
         self.mode = MinimapMode
+        # SDL init
         self.connect_after('map-event', Multiplexer.on_map_event)
+        # Proxy events
         self.connect('motion-notify-event', Multiplexer.on_motion_notify_event)
-        self.connect('button-press-event', Multiplexer.on_button_press_event)
+        self.connect('button-press-event',  Multiplexer.on_button_press_event)
+        self.connect('key-press-event',     Multiplexer.on_key_press_event)
+        # Enable mouse events
+        self.set_events(self.get_events()
+                        #| gtk.gdk.KEY_PRESS_MASK  # default
+                        | gtk.gdk.POINTER_MOTION_MASK
+                        | gtk.gdk.BUTTON_PRESS_MASK | gtk.gdk.BUTTON_RELEASE_MASK);
+        # Tell Gtk that we can grab the keyboard focus (and events)
+        self.set_flags(self.flags() | gtk.CAN_FOCUS)
 
     # Start SDL when we're ready to draw
     def on_map_event(self, *args):
@@ -42,14 +54,21 @@ class Multiplexer(GtkSDL):
             self.game_initialized = True
             self.engine.rebuild_screen()
         self.connect('size-allocate', Multiplexer.on_size_allocate)
+        # Get keyboard focus (instead of confusingly setting it to the
+        # menu bar by default)
+        self.grab_focus()
 
-    # Generic event handlers
+    # Proxy event handlers
     def on_motion_notify_event(self, motion_event):
+        self.grab_focus() # grab keyboard focus on click
         self.mode.on_motion_notify_event(self, motion_event)
+    def on_button_press_event(self, event):
+        self.grab_focus() # grab keyboard focus on click
+        self.mode.on_button_press_event(self, event)
+    def on_key_press_event(self, event):
+        self.mode.on_key_press_event(self, event)
     def on_size_allocate(self, allocation):
         self.mode.on_size_allocate(self, allocation)
-    def on_button_press_event(self, event):
-        self.mode.button_press_event(self, event)
 
 
 class Mode:
@@ -58,6 +77,9 @@ class Mode:
         pass
     @staticmethod
     def on_button_press_event(widget, event):
+        pass
+    @staticmethod
+    def on_keypress_event(widget, allocation):
         pass
     @staticmethod
     def on_size_allocate(widget, allocation):
@@ -89,6 +111,15 @@ class MinimapMode(Mode):
     @staticmethod
     def on_button_press_event(widget, event):
         widget.engine.mouse_left_pressed(int(event.x), int(event.y))
+        return False
+
+    @staticmethod
+    def on_key_press_event(widget, event):
+        if (event.keyval == gtk.gdk.keyval_from_name('space')):
+            mini = widget.engine.get_minimap()
+            mini.drawMap()
+            mini.render()
+        print gtk.gdk.keyval_name(event.keyval)
 
     @staticmethod
     def on_size_allocate(widget, allocation):

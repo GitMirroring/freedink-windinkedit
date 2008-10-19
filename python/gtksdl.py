@@ -80,8 +80,7 @@ class GtkSDL(gtk.Widget):
             height=self.allocation.height,
             window_type=gdk.WINDOW_CHILD,
             wclass=gdk.INPUT_OUTPUT, # a window for graphics and events
-            event_mask=self.get_events() | gdk.EXPOSURE_MASK | gdk.ALL_EVENTS_MASK)
-        # & ~gdk.POINTER_MOTION_HINT_MASK)
+            event_mask=self.get_events() | gdk.EXPOSURE_MASK)
 
         # Associate the gdk.Window with ourselves, Gtk+ needs a reference
         # between the widget and the gdk window
@@ -94,7 +93,7 @@ class GtkSDL(gtk.Widget):
         #self.window.set_back_pixmap(None, False)
 
         # Place the window where the widget was created
-        self.window.move_resize(*self.allocation)
+        self.window.move_resize(*self.allocation) # *v => expand 'v' as parameters
 
     def do_unrealize(self):
         # The do_unrealized method is responsible for freeing the GDK resources

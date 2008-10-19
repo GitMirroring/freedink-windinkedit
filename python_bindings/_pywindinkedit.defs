@@ -54,6 +54,19 @@
     '("int" "y")
   )
 )
+
+(define-method get_minimap
+  (of-object "WindinkeditMain")
+  (c-name "windinkedit_main_get_minimap")
+  (return-type "WindinkeditMinimap*")
+)
+
+(define-method test_fill
+  (of-object "WindinkeditMain")
+  (c-name "windinkedit_main_test_fill")
+  (return-type "none")
+)
+
 ;; -*- scheme -*-
 ; object definitions ...
 (define-object Minimap
@@ -136,12 +149,6 @@
 (define-method loadSurface
   (of-object "WindinkeditMinimap")
   (c-name "windinkedit_minimap_loadSurface")
-  (return-type "int")
-)
-
-(define-method unloadSurface
-  (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_unloadSurface")
   (return-type "int")
 )
 

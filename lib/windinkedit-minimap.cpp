@@ -36,6 +36,7 @@ struct _WindinkeditMinimapPrivate {
   double x_scale, y_scale;
   WindinkeditMap* map;
   SDL_Surface* mapSquareImage[4];
+  SDL_Surface* buf;
 };
 
 
@@ -265,6 +266,8 @@ int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filenam
 int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
 {
   self->image = graphics_manager.allocateSurface(MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
+  /* Temporary buffer to render the minimap on */
+  selfp->buf = graphics_manager.allocateSurface(MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
   
   windinkedit_minimap_loadSquare(self, SQUARE_EMPTY_NAME, SQUARE_EMPTY);
   windinkedit_minimap_loadSquare(self, SQUARE_USED_NAME, SQUARE_USED);
@@ -322,26 +325,23 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 				// fills the back buffer with black
 				if (selfp->map->screen[cur_screen] != NULL)
 				{
-					fill_rect(lpddsback, &src_rect, selfp->grid_color);
-					selfp->map->screen[cur_screen]->drawTiles(0, 0, lpddsback);
-					selfp->map->screen[cur_screen]->drawSprites(0, 0, clip_box, lpddsback);
-					// TODO: resize!
-					Blt(self->image, &dst_rect, lpddsback, &src_rect);
-	
-					// show progress is active
-					if (show_minimap_progress)
-					{
-						Blt(lpddsback, NULL, selfp->map->minimap->image, NULL);
-						//Blt(lpddsprimary, &mapRect, lpddsback, NULL);
-						// TODO: only update &mapRect
-						SDL_Flip(lpddsback);
-					}
+					fill_rect(selfp->buf, &src_rect, selfp->grid_color);
+					selfp->map->screen[cur_screen]->drawTiles(0, 0, selfp->buf);
+					selfp->map->screen[cur_screen]->drawSprites(0, 0, clip_box, selfp->buf);
+					BltStretch(self->image, &dst_rect, selfp->buf, &src_rect);
 				}
 				else
 				{
 					fill_rect(self->image, &dst_rect, selfp->grid_color);
 				}
-
+				// show progress is active
+				if (show_minimap_progress)
+				  {
+				    Blt(lpddsback, &dst_rect, self->image, &dst_rect);
+				    SDL_UpdateRect(lpddsback,
+						   dst_rect.left, dst_rect.top,
+						   dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
+				  }
 				selfp->map->miniupdated[cur_screen] = true;
 			}
 			dst_rect.left += SQUARE_WIDTH;
