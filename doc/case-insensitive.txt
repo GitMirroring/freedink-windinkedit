@@ -1,4 +1,8 @@
 dd if=/dev/null of=dink.vfat bs=1024 seek=307200
 /sbin/mkfs.vfat dink.vfat
-sudo mount -o loop dink.vfat dink
+sudo mount -o loop -t msdos dink.vfat dink
 sudo cp -a /usr/local/share/freedink/dink dink
+
+# "-t vfat" used to work, but with a 2.6.26 kernel the system is not
+# perfectly case-insensitive anymore (only when we access a lower-case
+# only path). "-t msdos" doesn't have this limitation.
