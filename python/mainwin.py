@@ -67,13 +67,13 @@ class MainWin:
         tmp = self.AboutBox(self.aboutbox)
         self.xml.signal_autoconnect(tmp)
 
-        multiplexer = Multiplexer()
+        self.status = self.xml.get_widget('wde_appbar')
+
+        multiplexer = Multiplexer(self.status)
 
         #self.win.set_contents(custom)
         hpaned1 = self.xml.get_widget('wde_pane')
         hpaned1.pack2(multiplexer, resize=True, shrink=False)
-
-        self.status = self.xml.get_widget('wde_appbar')
 
         self.treestore = gtk.TreeStore(str)
         visions = self.treestore.append(None, [_("Visions In Use")])

@@ -22,14 +22,16 @@
 
 
 import gtk.gdk
+import pygame
 
 from gtksdl import GtkSDL
 import windinkedit
 
 class Multiplexer(GtkSDL):
-    def __init__(self):
+    def __init__(self, status_bar):
         GtkSDL.__init__(self, 640, 480)
         self.game_initialized = False
+        self.status = status_bar
         self.engine = windinkedit.Main()
         self.mode = MinimapMode
         # SDL init
@@ -52,6 +54,7 @@ class Multiplexer(GtkSDL):
         if self.game_initialized == False:
             windinkedit.init()
             self.game_initialized = True
+            self.minimap = self.engine.get_minimap()
             self.engine.rebuild_screen()
         self.connect('size-allocate', Multiplexer.on_size_allocate)
         # Get keyboard focus (instead of confusingly setting it to the
@@ -62,13 +65,22 @@ class Multiplexer(GtkSDL):
     def on_motion_notify_event(self, motion_event):
         self.grab_focus() # grab keyboard focus on click
         self.mode.on_motion_notify_event(self, motion_event)
+        self.refresh()
     def on_button_press_event(self, event):
         self.grab_focus() # grab keyboard focus on click
         self.mode.on_button_press_event(self, event)
+        self.refresh()
     def on_key_press_event(self, event):
         self.mode.on_key_press_event(self, event)
+        self.refresh()
     def on_size_allocate(self, allocation):
         self.mode.on_size_allocate(self, allocation)
+        self.refresh()
+
+    def refresh(self):
+        # Generic refresh
+        pygame.display.flip()
+	#graphics_manager.checkMemory();
 
 
 class Mode:
@@ -107,6 +119,12 @@ class MinimapMode(Mode):
         # we use the gtk.window.get_pointer() trick above, which
         # is not recommended by the documentation.
         #gtk.gdk.event_request_motions(motion_event)
+        # displays screen coordinates of mouse pointer
+
+        widget.minimap.updateHoverPosition(x, y)
+        #widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (hover_screen, 0, 0))
+        widget.status.set_status("screen: ???, x: %.3d, y: %.3d" % (0, 0))
+        MinimapMode.refresh(widget)
 
     @staticmethod
     def on_button_press_event(widget, event):
@@ -116,12 +134,21 @@ class MinimapMode(Mode):
     @staticmethod
     def on_key_press_event(widget, event):
         if (event.keyval == gtk.gdk.keyval_from_name('space')):
-            mini = widget.engine.get_minimap()
-            mini.drawMap()
-            mini.render()
+            widget.minimap.drawMap()
+            widget.minimap.render()
         print gtk.gdk.keyval_name(event.keyval)
 
     @staticmethod
     def on_size_allocate(widget, allocation):
         widget.engine.resize(allocation.width, allocation.height)
         widget.engine.rebuild_screen()
+
+    @staticmethod
+    def refresh(widget):
+        # Specific
+        # draw a box around the selected tile
+        widget.minimap.render()
+
+        #ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
+        #ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
+        #ScreenText("Right click on any map square to select it's details.", 30);
