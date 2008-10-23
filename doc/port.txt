@@ -67,6 +67,13 @@ http://files.dinknetwork.com/windinkedit_plus-1_2.zip
 http://files.dinknetwork.com/develop/windinkeditplus.zip #?
 
 
+Port status:
+- work based on v1.4b1
+- plan to integrate diffs to v1.4b1 to v1.4b3 later on
+- plan to integrate diffs to v1.4b3 to Beuc's unreleased 2003 fixes if necessary
+- possible plan to port or rewrite features from WinDinkEdit Plus
+
+
 rm -f StdAfx.cpp StdAfx.h
 sed -i -e 's/#include .stdafx.h.//i' *.cpp *.h
 sed -i -e 's/#include <afxpriv.h>//' *.cpp *.h

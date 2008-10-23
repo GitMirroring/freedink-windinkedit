@@ -1,0 +1,34 @@
+Records of which significant portions were written by whom:
+
+
+Gary Hertel wrote the initial, working version of the editor,
+releasing regular preliminary versions up to v0.9 in 2001-2002:
+
+  Copyright (C) 2001, 2002  Gary Hertel
+
+
+Michael S. Braecklein Jr. took over the maintenance in 2002-2003,
+contributed loads of fixes, minimap caching, and hardness edition,
+then forsake development:
+
+  Copyright (C) 2002, 2003  Michael S. Braecklein Jr.
+
+
+Sylvain Beucler got permission to continue hacking the code under the
+GNU GPL back in 2003 and started over from the latest source release
+v1.4b1 in 2008. He partially converted MFC to wxWidgets and completely
+ported DX to SDL. Then he converted C++ to C+GObject+Python, and the
+GUI code to PyGTK.
+
+  Copyright (C) 2008  Sylvain Beucler
+
+
+The pygtk code initialization was inspired by GnoCHM:
+
+  Copyright (C) 2003-2006 Rubens Ramos
+
+
+---
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.
