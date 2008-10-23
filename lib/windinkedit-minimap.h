@@ -30,6 +30,8 @@ extern "C"
 
   struct _WindinkeditMinimapClass {
     GObjectClass parent;
+    guint progress_signal_id;
+    guint finished_signal_id;
   };
 
   /* used by WINDINKEDIT_TYPE_MINIMAP */

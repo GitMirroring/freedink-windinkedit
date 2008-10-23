@@ -155,7 +155,7 @@ ___class_init (gpointer g_class,
   GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
   WindinkeditMinimapClass *klass = WINDINKEDIT_MINIMAP_CLASS (g_class);
   GParamSpec *pspec;
-  
+
   gobject_class->constructed = ___constructed;
   gobject_class->set_property = ___set_property;
   gobject_class->get_property = ___get_property;
@@ -173,6 +173,30 @@ ___class_init (gpointer g_class,
   g_object_class_install_property (gobject_class,
 				   WINDINKEDIT_MINIMAP_CONSTRUCT_MAP,
 				   pspec);
+
+  /* Minimap progress signal */
+  WindinkeditMinimapClass *this_class = WINDINKEDIT_MINIMAP_CLASS(g_class);
+  this_class->progress_signal_id =
+    g_signal_new("progress",
+		 G_TYPE_FROM_CLASS(g_class),
+		 (GSignalFlags)(G_SIGNAL_RUN_LAST | G_SIGNAL_NO_RECURSE | G_SIGNAL_NO_HOOKS),
+		 NULL /* class closure */,
+		 NULL /* accumulator */,
+		 NULL /* accu_data */,
+		 g_cclosure_marshal_VOID__INT /* c_marshaller */,
+		 G_TYPE_NONE /* return_type */,
+		 1 /* n_params */,
+		 G_TYPE_INT);
+  this_class->finished_signal_id =
+    g_signal_new("finished",
+		 G_TYPE_FROM_CLASS(g_class),
+		 (GSignalFlags)(G_SIGNAL_RUN_LAST | G_SIGNAL_NO_RECURSE | G_SIGNAL_NO_HOOKS),
+		 NULL /* class closure */,
+		 NULL /* accumulator */,
+		 NULL /* accu_data */,
+		 g_cclosure_marshal_VOID__VOID /* c_marshaller */,
+		 G_TYPE_NONE /* return_type */,
+		 0 /* n_params */);
 }
 
 GType windinkedit_minimap_get_type (void)
@@ -301,10 +325,6 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 	// make clip box for use when rendering each screen
 	struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
 
-// TODO:
-//	mainWnd->m_wndStatusBar.SetRange(1,768);
-	printf("TODO: Minimap::drawMap(): statusbar.SetRange(1,768)\n");
-
 	for (int y = 0; y < MAP_ROWS; y++)
 	{
 	  // Stop if ESC is pressed
@@ -347,14 +367,13 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 			dst_rect.left += SQUARE_WIDTH;
 			dst_rect.right += SQUARE_WIDTH;
 
-//			mainWnd->m_wndStatusBar.OnProgress(cur_screen);
-			printf("TODO: Minimap::drawMap(): statusbar.onprogress(%d)\n", cur_screen);
+			g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
+				      0 /* details */, cur_screen);
 		}
 		dst_rect.top += SQUARE_HEIGHT;
 		dst_rect.bottom += SQUARE_HEIGHT;
 	}
-//	mainWnd->SetStatusText(wxT("Finished Minimap Detailing"));
-	printf("TODO: Minimap::drawMap(): statusbar.onprogress(%s)\n", "Finished Minimap Detailing");
+	g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->finished_signal_id, 0);
 	return 1;
 }
 

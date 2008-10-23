@@ -2,6 +2,8 @@
 
 # Widgets that handle input depending on the mode
 
+# Copyright (C) 2001, 2002  Gary Hertel
+# Copyright (C) 2002, 2003  Michael S. Braecklein Jr.
 # Copyright (C) 2008  Sylvain Beucler
 
 # This file is part of GNU FreeDink
@@ -20,6 +22,8 @@
 # along with this program.  If not, see
 # <http://www.gnu.org/licenses/>.
 
+
+from gettext import gettext as _
 
 import gtk.gdk
 import pygame
@@ -55,6 +59,16 @@ class Multiplexer(GtkSDL):
             windinkedit.init()
             self.game_initialized = True
             self.minimap = self.engine.get_minimap()
+            def callback_progress(minimap, cur_screen):
+                self.status.set_progress_percentage(1.0 * cur_screen / 768)
+                # Force GUI update
+                while gtk.events_pending():
+                        gtk.main_iteration()
+            def callback_finished(minimap):
+                self.status.set_progress_percentage(0)
+                self.status.set_status(_("Finished Minimap Detailing"))
+            self.minimap.connect('progress', callback_progress)
+            self.minimap.connect('finished', callback_finished)
             self.engine.rebuild_screen()
         self.connect('size-allocate', Multiplexer.on_size_allocate)
         # Get keyboard focus (instead of confusingly setting it to the
@@ -63,7 +77,7 @@ class Multiplexer(GtkSDL):
 
     # Proxy event handlers
     def on_motion_notify_event(self, motion_event):
-        self.grab_focus() # grab keyboard focus on click
+        self.grab_focus() # grab keyboard focus on mouseover
         self.mode.on_motion_notify_event(self, motion_event)
         self.refresh()
     def on_button_press_event(self, event):
@@ -133,6 +147,7 @@ class MinimapMode(Mode):
 
     @staticmethod
     def on_key_press_event(widget, event):
+        # Space - compute minimap
         if (event.keyval == gtk.gdk.keyval_from_name('space')):
             widget.minimap.drawMap()
             widget.minimap.render()
