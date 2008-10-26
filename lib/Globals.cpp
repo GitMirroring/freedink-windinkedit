@@ -34,7 +34,7 @@ WindinkeditMap* current_map = NULL;
 
 WindinkeditTile* tileBmp[MAX_TILE_BMPS];
 
-SpriteEditor* spriteeditor;
+WindinkeditSpriteEditor* spriteeditor;
 
 GraphicsManager graphics_manager;
 

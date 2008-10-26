@@ -14,8 +14,14 @@
 #define __TYPEDEF_WINDINKEDIT_TILE__
   typedef struct _WindinkeditTile WindinkeditTile;
 #endif
-
-class SpriteEditor;
+#ifndef __TYPEDEF_WINDINKEDIT_TILE__
+#define __TYPEDEF_WINDINKEDIT_TILE__
+  typedef struct _WindinkeditTile WindinkeditTile;
+#endif
+#ifndef __TYPEDEF_WINDINKEDIT_SPRITE_EDITOR__
+#define __TYPEDEF_WINDINKEDIT_SPRITE_EDITOR__
+  typedef struct _WindinkeditSpriteEditor WindinkeditSpriteEditor;
+#endif
 
 
 //#define new DEBUG_NEW
@@ -127,7 +133,7 @@ extern WindinkeditMap* current_map;
 
 extern WindinkeditTile* tileBmp[MAX_TILE_BMPS];
 
-extern SpriteEditor* spriteeditor;
+extern WindinkeditSpriteEditor* spriteeditor;
 
 extern GraphicsManager graphics_manager;
 
