@@ -18,7 +18,7 @@
 #include "Engine.h"
 #include "Sequence.h"
 #include "windinkedit-minimap.h"
-#include "Screen.h"
+#include "windinkedit-screen.h"
 #include "GraphicsManager.h"
 #include "windinkedit-map.h"
 #include "SpriteSelector.h"

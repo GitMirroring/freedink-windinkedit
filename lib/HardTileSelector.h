@@ -5,7 +5,7 @@
 #define MAX_TILE_BOX_POINTS			4
 
 #include "Globals.h"
-#include "Screen.h"
+#include "windinkedit-screen.h"
 
 struct GRAPHICQUE;
 

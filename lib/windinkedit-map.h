@@ -12,10 +12,10 @@ extern "C"
 #include "TileSelector.h"
 #include "SpriteSelector.h"
 #include "windinkedit-minimap.h"
+#include "windinkedit-screen.h"
 class HardTileSelector;
 class Sprite;
 class ImportMap;
-class Screen;
 class Undo;
 class Sequence;
 
@@ -44,7 +44,7 @@ class Sequence;
     Sprite* mouseSprite;
     
     ImportMap* import_map;
-    Screen* screen[NUM_SCREENS];
+    WindinkeditScreen* screen[NUM_SCREENS];
     HardTileSelector* hard_tile_selector; /* sizeof = 2010564 */
     SpriteSelector sprite_selector;
     TileSelector tile_selector;

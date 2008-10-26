@@ -11,7 +11,7 @@
 #include "Engine.h"
 #include "windinkedit-map.h"
 #include "windinkedit-minimap.h"
-#include "Screen.h"
+#include "windinkedit-screen.h"
 #include "Sprite.h"
 #include "Undo.h"
 
@@ -145,7 +145,7 @@ int ImportMap::importScreen(gchar *pathname, int src_screen, int dest_screen)
 		current_map->screen[dest_screen] = NULL;
 	}
 
-	current_map->screen[dest_screen] = new Screen;
+	current_map->screen[dest_screen] = WINDINKEDIT_SCREEN(g_object_new(WINDINKEDIT_TYPE_SCREEN, NULL));
 
 	int temp;
 

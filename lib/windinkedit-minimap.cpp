@@ -11,7 +11,7 @@
 #include "Globals.h"
 #include "windinkedit-map.h"
 #include "MainFrame.h"
-#include "Screen.h"
+#include "windinkedit-screen.h"
 
 
 /*************/
@@ -345,8 +345,8 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 		  // Clean-up buffer (avoid displaying parts of previous screen)
 		  fill_rect(selfp->buf, NULL, selfp->grid_color);
 		  // Draw screen
-		  selfp->map->screen[cur_screen]->drawTiles(0, 0, selfp->buf);
-		  selfp->map->screen[cur_screen]->drawSprites(0, 0, clip_box, selfp->buf);
+		  windinkedit_screen_drawTiles(selfp->map->screen[cur_screen], 0, 0, selfp->buf);
+		  windinkedit_screen_drawSprites(selfp->map->screen[cur_screen], 0, 0, clip_box, selfp->buf);
 		  // Update minimap
 		  BltStretch(self->image, &dst_rect, selfp->buf, NULL);
 		}
@@ -504,15 +504,3 @@ void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_no)
 		 dst_rect.left, dst_rect.top,
 		 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
 }
-
-// calculates the x and y location of the screen
-// void windinkedit_minimap_loadScreen(WindinkeditMinimap *self)
-// {
-// 	int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
-// 	int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
-
-// 	windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
-
-// 	selfp->map->render_state = SHOW_SCREEN;
-// 	Game_Main();
-// }

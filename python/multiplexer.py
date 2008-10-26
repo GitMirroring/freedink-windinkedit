@@ -103,7 +103,7 @@ class Mode:
     def on_button_press_event(widget, event):
         pass
     @staticmethod
-    def on_keypress_event(widget, allocation):
+    def on_key_press_event(widget, allocation):
         pass
     @staticmethod
     def on_size_allocate(widget, allocation):
@@ -142,6 +142,11 @@ class MinimapMode(Mode):
     @staticmethod
     def on_button_press_event(widget, event):
         widget.engine.mouse_left_pressed(int(event.x), int(event.y))
+        # int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
+        # int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
+
+        # windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
+        widget.mode = ScreenMode
         return False
 
     @staticmethod
@@ -176,3 +181,17 @@ class MinimapMode(Mode):
         #ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
         #ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
         #ScreenText("Right click on any map square to select it's details.", 30);
+
+class ScreenMode(Mode):
+    @staticmethod
+    def on_motion_notify_event(widget, motion_event):
+        pass
+    @staticmethod
+    def on_button_press_event(widget, event):
+        pass
+    @staticmethod
+    def on_key_press_event(widget, allocation):
+        pass
+    @staticmethod
+    def on_size_allocate(widget, allocation):
+        pass

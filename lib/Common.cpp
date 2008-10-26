@@ -675,35 +675,30 @@ void drawBox(struct rect* box, int color, int line_width)
   
   // fill in the destination of the box
   struct rect dest;
-  struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
   
   // draw left
   dest.left	= box->left;
   dest.right	= box->left + line_width;
   dest.top	= box->top;
   dest.bottom	= box->bottom;
-  if (fixBounds(dest, clip_box))
-    fill_rect(lpddsback, &dest, color);
+  fill_rect(lpddsback, &dest, color);
   
   // draw right
   dest.left = box->right - line_width;
   dest.right = box->right;
-  if (fixBounds(dest, clip_box))
-    fill_rect(lpddsback, &dest, color);
+  fill_rect(lpddsback, &dest, color);
   
   // draw top
   dest.left	= box->left + line_width;
   dest.right	= box->right - line_width;
   dest.top	= box->top;
   dest.bottom	= box->top + line_width;
-  if (fixBounds(dest, clip_box))
-    fill_rect(lpddsback, &dest, color);
+  fill_rect(lpddsback, &dest, color);
   
   // draw bottom
   dest.top	= box->bottom - line_width;
   dest.bottom	= box->bottom;
-  if (fixBounds(dest, clip_box))
-    fill_rect(lpddsback, &dest, color);
+  fill_rect(lpddsback, &dest, color);
 }
 
 int drawFilledBox(struct rect &box, int color, bool transparent, SDL_Surface* &surface)

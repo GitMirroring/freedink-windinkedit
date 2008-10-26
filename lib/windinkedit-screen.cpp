@@ -1,14 +1,8 @@
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-
+#include "windinkedit-screen.h"
 
 #include "SDL.h"
-#include "rect.h"
 
-#include "Screen.h"
+#include "rect.h"
 #include "Globals.h"
 #include "Tile.h"
 #include "windinkedit-map.h"
@@ -18,58 +12,115 @@
 #include "Sprite.h"
 #include "Common.h"
 
-// creates a blank screen with just grass tiles
-Screen::Screen()
+
+/*************/
+/**  Class  **/
+/**         **/
+/*************/
+
+static void
+___instance_init(GTypeInstance   *instance,
+		 gpointer         g_class)
 {
-	// initialize the sprites
-	memset(sprite, 0, MAX_SPRITES * sizeof(int));
+  WindinkeditScreen* self = (WindinkeditScreen*)instance;
 
-	// initialize tiles (bitmaps and hardness)
-	memset(tiles, 0, SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH * sizeof(TILEDATA));
+  // initialize the sprites
+  memset(self->sprite, 0, MAX_SPRITES * sizeof(Sprite*));
+  
+  // initialize tiles (bitmaps and hardness)
+  memset(self->tiles, 0, SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH * sizeof(TILEDATA));
+  
+  // set base script to nothing.
+  memset(self->script, 0, BASE_SCRIPT_MAX_LENGTH);
 
-	// set base script to nothing.
-	memset(script, 0, BASE_SCRIPT_MAX_LENGTH);
 }
 
-Screen::Screen(Screen* copy_screen)
+/**
+ * Clean-up object (after dispose)
+ */
+static void
+___finalize(GObject *obj)
 {
-	// copy tiles
-	memcpy(tiles, copy_screen->tiles, sizeof(TILEDATA) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH);
+  WindinkeditScreen *self = (WindinkeditScreen *)obj;
 
-	// initialize the sprites
-	memset(sprite, 0, MAX_SPRITES * sizeof(int));
-
-	// now copy over the ones necessary
-	int cur_sprite = 0;
-	for (int i = 0; i < MAX_SPRITES; i++)
+  // free all the sprites on the screen
+  for (int i = 0; i < MAX_SPRITES; i++)
+    {
+      if (self->sprite[i])
 	{
-		if (copy_screen->sprite[i])
-		{
-			sprite[cur_sprite] = new Sprite;
-			memcpy(sprite[cur_sprite], copy_screen->sprite[i], sizeof(Sprite));
-			cur_sprite++;
-		}
+	  g_object_unref(self->sprite[i]);
+	  self->sprite[i] = NULL;
 	}
-
-	// copy over the base script for the screen
-	memcpy(script, copy_screen->script, BASE_SCRIPT_MAX_LENGTH);
+    }
 }
 
-Screen::~Screen()
+static void
+___class_init (gpointer g_class,
+	       gpointer g_class_data)
 {
-	// free all the sprites on the screen
-	for (int i = 0; i < MAX_SPRITES; i++)
+  GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
+  WindinkeditScreenClass *klass = WINDINKEDIT_SCREEN_CLASS (g_class);
+  GParamSpec *pspec;
+
+  gobject_class->finalize = ___finalize;
+}
+
+GType windinkedit_screen_get_type (void)
+{
+  static GType type = 0;
+  if (type == 0) {
+    static const GTypeInfo info = {
+      sizeof (WindinkeditScreenClass),
+      NULL,   /* base_init */
+      NULL,   /* base_finalize */
+      (GClassInitFunc) ___class_init,   /* class_init */
+      NULL,   /* class_finalize */
+      NULL,   /* class_data */
+      sizeof (WindinkeditScreen),
+      0,      /* n_preallocs */
+      ___instance_init   /* instance_init */
+    };
+    type = g_type_register_static (G_TYPE_OBJECT,
+				   "WindinkeditScreenType",
+				   &info, (GTypeFlags)0);
+  }
+  return type;
+}
+
+
+/***********/
+/**  API  **/
+/**       **/
+/***********/
+
+WindinkeditScreen* windinkedit_screen_copy(WindinkeditScreen* self)
+{
+  WindinkeditScreen* copy_screen = WINDINKEDIT_SCREEN(g_object_new(WINDINKEDIT_TYPE_SCREEN, NULL));
+
+  // copy tiles
+  memcpy(self->tiles, copy_screen->tiles, sizeof(TILEDATA) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH);
+  
+  // initialize the sprites
+  memset(self->sprite, 0, MAX_SPRITES * sizeof(int));
+  
+  // now copy over the ones necessary
+  int cur_sprite = 0;
+  for (int i = 0; i < MAX_SPRITES; i++)
+    {
+      if (copy_screen->sprite[i])
 	{
-		if (sprite[i])
-		{
-			delete sprite[i];
-			sprite[i] = 0;
-		}
+	  self->sprite[cur_sprite] = new Sprite;
+	  memcpy(self->sprite[cur_sprite], copy_screen->sprite[i], sizeof(Sprite));
+	  cur_sprite++;
 	}
+    }
+  
+  // copy over the base script for the screen
+  memcpy(self->script, copy_screen->script, BASE_SCRIPT_MAX_LENGTH);
 }
 
 // draw all the hardness for the tiles on the screen
-int Screen::drawHardTiles(int x_offset, int y_offset)
+int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int y_offset)
 {
 	int hard_tile_num;
 
@@ -77,15 +128,15 @@ int Screen::drawHardTiles(int x_offset, int y_offset)
 	{
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
-			if (tiles[y][x].alt_hardness != 0)
+			if (self->tiles[y][x].alt_hardness != 0)
 			{
 				// use the user specified hardness
-				hard_tile_num = tiles[y][x].alt_hardness;
+				hard_tile_num = self->tiles[y][x].alt_hardness;
 			}
 			else
 			{
 				// use the default hardness for this tile
-				hard_tile_num = tileBmp[tiles[y][x].bmp]->tile_hardness[tiles[y][x].y][tiles[y][x].x];
+				hard_tile_num = tileBmp[self->tiles[y][x].bmp]->tile_hardness[self->tiles[y][x].y][self->tiles[y][x].x];
 			}
 
 			// render the tile
@@ -97,24 +148,24 @@ int Screen::drawHardTiles(int x_offset, int y_offset)
 }
 
 // draw all the sprite hardboxes for the screen
-int Screen::drawHardSprites(int x_offset, int y_offset, struct rect &clip_rect)
+int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect &clip_rect)
 {
 	Sequence *cur_seq;
 	// read in the sprites to a sprite list so we can sort for depth que
 	for (int i = 0; i < MAX_SPRITES; i++)
 	{
 		// render the sprite
-		if (sprite[i] != NULL)
+		if (self->sprite[i] != NULL)
 		{
 			// if vision doesn't match, go on to the next possible sprite
-			int sprite_vision = sprite[i]->getVision();
+			int sprite_vision = self->sprite[i]->getVision();
 			if ((sprite_vision != current_map->cur_vision) & (sprite_vision != 0))
 				continue;
 
-			cur_seq = current_map->sequence[sprite[i]->sequence];
+			cur_seq = current_map->sequence[self->sprite[i]->sequence];
 			if (cur_seq != NULL)
 			{
-				cur_seq->clipRenderHardness(x_offset, y_offset, sprite[i], clip_rect);
+				cur_seq->clipRenderHardness(x_offset, y_offset, self->sprite[i], clip_rect);
 			}
 		}
 	}
@@ -123,7 +174,7 @@ int Screen::drawHardSprites(int x_offset, int y_offset, struct rect &clip_rect)
 }
 
 // draw all the tiles for the screen
-int Screen::drawTiles(int x_offset, int y_offset, SDL_Surface* &surface)
+int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* &surface)
 {
 	struct rect dest_rect;
 
@@ -138,8 +189,8 @@ int Screen::drawTiles(int x_offset, int y_offset, SDL_Surface* &surface)
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
 			// render the tile
-			tileBmp[tiles[y][x].bmp]->render(dest_rect, 
-				tiles[y][x].x, tiles[y][x].y, surface);
+			tileBmp[self->tiles[y][x].bmp]->render(dest_rect, 
+				self->tiles[y][x].x, self->tiles[y][x].y, surface);
 
 			dest_rect.left   += TILEWIDTH;
 			dest_rect.right  += TILEWIDTH;
@@ -153,7 +204,7 @@ int Screen::drawTiles(int x_offset, int y_offset, SDL_Surface* &surface)
 ///////////////////////////////////////////////////////////
 
 // draw all the sprites to the screen
-int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_Surface* &surface)
+int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect &clip_rect, SDL_Surface* &surface)
 {
 	struct SPRITEQUE
 	{
@@ -179,9 +230,9 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 	for (int i = 0; i < MAX_SPRITES; i++)
 	{
 		// render the sprite
-		if (sprite[i] != NULL)
+		if (self->sprite[i] != NULL)
 		{
-			sprite_vision = sprite[i]->getVision();
+			sprite_vision = self->sprite[i]->getVision();
 
 			// used for tracking visions on the sidebar
 			if (sprite_vision < VISIONS_TRACKED)
@@ -195,16 +246,16 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 				continue;
 
 			// set sprite depth to it's y coordinate if it has a depth of 0
-			if (sprite[i]->depth == 0)
-				temp_depth = sprite[i]->y;
+			if (self->sprite[i]->depth == 0)
+				temp_depth = self->sprite[i]->y;
 			else
-				temp_depth = sprite[i]->depth;
+				temp_depth = self->sprite[i]->depth;
 
-			if (sprite[i]->type == 0)
+			if (self->sprite[i]->type == 0)
 			{
 				// background sprite
 				background_sprite_list[background_sprite_que_length].depth = temp_depth;
-				background_sprite_list[background_sprite_que_length].sprite = sprite[i];
+				background_sprite_list[background_sprite_que_length].sprite = self->sprite[i];
 				background_sprite_list[background_sprite_que_length].sprite_num = i;
 				background_sprite_que_length++;
 			}
@@ -212,7 +263,7 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 			{
 				// foreground sprite
 				sprite_list[sprite_que_length].depth = temp_depth;
-				sprite_list[sprite_que_length].sprite = sprite[i];
+				sprite_list[sprite_que_length].sprite = self->sprite[i];
 				sprite_list[sprite_que_length].sprite_num = i;
 				sprite_que_length++;
 			}
@@ -314,7 +365,7 @@ int Screen::drawSprites(int x_offset, int y_offset, struct rect &clip_rect, SDL_
 }
 
 // returns the sprite located at the x and y locations and detaches it from the screen if erase=true
-Sprite* Screen::getSprite(int x, int y, int* psprite_num)
+Sprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int* psprite_num)
 {
 	struct rect bounds; 
   
@@ -324,10 +375,10 @@ Sprite* Screen::getSprite(int x, int y, int* psprite_num)
     for (int i = 0; i < MAX_SPRITES; i++) 
     { 
          // check if sprite exists 
-         if (sprite[i] != NULL && (sprite[i]->getVision() == 0 ||  
-              sprite[i]->getVision() == current_map->cur_vision)) 
+         if (self->sprite[i] != NULL && (self->sprite[i]->getVision() == 0 ||  
+              self->sprite[i]->getVision() == current_map->cur_vision)) 
          { 
-              if (sprite[i]->getImageBounds(bounds) == /*TRUE*/1) 
+              if (self->sprite[i]->getImageBounds(bounds) == /*TRUE*/1) 
               { 
                    // check bounds 
                    if ((y > bounds.top) & (y < bounds.bottom) & (x > bounds.left) & (x < bounds.right)) 
@@ -348,18 +399,18 @@ Sprite* Screen::getSprite(int x, int y, int* psprite_num)
 	if (*psprite_num == -1)
 		return NULL;
 
-    return sprite[*psprite_num]; 
+    return self->sprite[*psprite_num]; 
 }
 
 // places a sprite on the screen
-int Screen::addSprite(int sprite_num, Sprite *new_sprite)
+int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, Sprite *new_sprite)
 {
 	int available_slot = sprite_num;
 
 	for (; available_slot < MAX_SPRITES-1; available_slot++)
 	{
 		// check if sprite exists
-		if (sprite[available_slot] == NULL)
+		if (self->sprite[available_slot] == NULL)
 		{
 			break;
 		}
@@ -367,35 +418,35 @@ int Screen::addSprite(int sprite_num, Sprite *new_sprite)
 
 	if (available_slot == MAX_SPRITES-1)
 	{
-	  ::wxMessageBox(wxT("Dink only allows 100 sprites per screen. Please delete some and try again."),
-								 wxT("Error too many sprites"));
+//	  ::wxMessageBox(wxT("Dink only allows 100 sprites per screen. Please delete some and try again."),
+//								 wxT("Error too many sprites"));
 		return false;
 	}
 
 	// make another mousesprite to add to the next screen
-	Sprite* temp = sprite[available_slot] = new Sprite;
+	Sprite* temp = self->sprite[available_slot] = new Sprite;
 	memcpy(temp, new_sprite, sizeof(Sprite));
 
 	return true;
 }
 
 // deletes a sprite from the screen
-void Screen::removeSprite(int sprite_num)
+void windinkedit_screen_removeSprite(WindinkeditScreen* self, int sprite_num)
 {
-	if (sprite[sprite_num])
+	if (self->sprite[sprite_num])
 	{
-		delete sprite[sprite_num];
-		sprite[sprite_num] = NULL;
+	  g_object_unref(self->sprite[sprite_num]);
+	  self->sprite[sprite_num] = NULL;
 	}
 }
 
 // returns the number of the first available sprite slot
-int Screen::findFirstAvailableSpriteSlot()
+int windinkedit_screen_findFirstAvailableSpriteSlot(WindinkeditScreen* self)
 {
 	for (int i = 0; i < MAX_SPRITES; i++)
 	{
 		// check if sprite exists
-		if (sprite[i] == NULL)
+		if (self->sprite[i] == NULL)
 		{
 			return i;
 		}

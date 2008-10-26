@@ -4,6 +4,7 @@
 #include "Globals.h"
 
 #include "Structs.h"
+#include "windinkedit-screen.h"
 #include <deque>
 #include <vector>
 using namespace std;
@@ -28,7 +29,6 @@ using namespace std;
 #define UT_SET_DEFAULT_HARD_TILE		17
 #define UT_HARD_TILE_EDIT				18
 
-class Screen;
 class Sprite;
 
 struct UNDO_HARD_TILE_EDIT
@@ -70,7 +70,7 @@ struct UNDO_SCREEN_CREATE
 struct UNDO_SCREEN_PASTE
 {
 	int screen_num;
-	Screen* new_screen;
+	WindinkeditScreen* new_screen;
 	int midi_num;
 	int indoor;
 };
@@ -78,7 +78,7 @@ struct UNDO_SCREEN_PASTE
 struct UNDO_SCREEN_DELETE
 {
 	int screen_num;
-	Screen* old_screen;
+	WindinkeditScreen* old_screen;
 	int midi_num;
 	int indoor;
 };
@@ -94,7 +94,7 @@ struct UNDO_SCREEN_PROPERTIES_CHANGE
 struct UNDO_SCREEN_IMPORT
 {
 	int screen_num;
-	Screen* new_screen;
+	WindinkeditScreen* new_screen;
 	int midi_num;
 	int indoor;
 };

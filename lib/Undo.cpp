@@ -8,7 +8,7 @@
 #include "Undo.h"
 #include "Globals.h"
 #include "windinkedit-map.h"
-#include "Screen.h"
+#include "windinkedit-screen.h"
 #include "windinkedit-minimap.h"
 #include "Engine.h"
 #include "SpriteSelector.h"
@@ -45,7 +45,7 @@ void Undo::popBack(deque<UNDO_ACTION*>* action_list)
 	action_list->pop_back();
 	if (action->type == UT_SCREEN_PASTE)
 	{
-		delete action->screen_paste.new_screen;
+	  g_object_unref(action->screen_paste.new_screen);
 	}
 	else if (action->type == UT_HARD_TILE_MULTIPLE_CHANGE)
 	{
@@ -169,7 +169,7 @@ void Undo::doAction(UNDO_ACTION* action)
 	{
 		int screen_num = action->screen_create.screen;
 
-		current_map->screen[screen_num] = new Screen();
+		current_map->screen[screen_num] = WINDINKEDIT_SCREEN(g_object_new(WINDINKEDIT_TYPE_SCREEN, NULL));
 
 		current_map->indoor[screen_num] = 0;
 		current_map->midi_num[screen_num] = 0;
@@ -203,7 +203,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		int screen_num = action->screen_paste.screen_num;
 
 		// delete the map
-		current_map->screen[screen_num] = new Screen(action->screen_paste.new_screen);
+		current_map->screen[screen_num] = windinkedit_screen_copy(action->screen_paste.new_screen);
 		current_map->indoor[screen_num] = action->screen_paste.indoor;
 		current_map->midi_num[screen_num] = action->screen_paste.midi_num;
 		
@@ -219,7 +219,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		int screen_num = action->screen_import.screen_num;
 
 		//delete the screen
-		current_map->screen[screen_num] = new Screen(action->screen_import.new_screen);
+		current_map->screen[screen_num] = windinkedit_screen_copy(action->screen_import.new_screen);
 		current_map->indoor[screen_num] = action->screen_import.indoor;
 		current_map->midi_num[screen_num] = action->screen_import.midi_num;
 		
@@ -303,7 +303,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		int screen_num = action->sprite_pickup.screen_num;
 		
 		// remove the sprite from the screen
-		current_map->screen[screen_num]->removeSprite(action->sprite_pickup.sprite_num);
+		windinkedit_screen_removeSprite(current_map->screen[screen_num], action->sprite_pickup.sprite_num);
 		
 		// load the sprite into the mouse sprite
 		Sprite* pickup_sprite = action->sprite_pickup.new_mouse_sprite;
@@ -321,7 +321,8 @@ void Undo::doAction(UNDO_ACTION* action)
 		{
 			Sprite* place_sprite = (*action->sprite_place.sprite_list)[i];
 			int sprite_num = (*action->sprite_place.sprite_num)[i];
-			current_map->screen[(*action->sprite_place.screen_num)[i]]->addSprite(sprite_num, place_sprite);
+			windinkedit_screen_addSprite(current_map->screen[(*action->sprite_place.screen_num)[i]],
+						     sprite_num, place_sprite);
 			current_map->miniupdated[(*action->sprite_place.screen_num)[i]] = false;
 		}
 
@@ -345,8 +346,11 @@ void Undo::doAction(UNDO_ACTION* action)
 		else
 		{	
 			int screen_num = action->sprite_property_change.screen_num;
-			current_map->screen[screen_num]->removeSprite(action->sprite_property_change.sprite_num);
-			current_map->screen[screen_num]->addSprite(action->sprite_property_change.sprite_num, action->sprite_property_change.new_sprite);
+			windinkedit_screen_removeSprite(current_map->screen[screen_num],
+							action->sprite_property_change.sprite_num);
+			windinkedit_screen_addSprite(current_map->screen[screen_num],
+						     action->sprite_property_change.sprite_num,
+						     action->sprite_property_change.new_sprite);
 			current_map->miniupdated[screen_num] = false;
 		}
 
@@ -503,7 +507,7 @@ void Undo::undoAction()
 	{
 		int screen_num = action->screen_delete.screen_num;
 
-		current_map->screen[screen_num] = new Screen(action->screen_delete.old_screen);
+		current_map->screen[screen_num] = windinkedit_screen_copy(action->screen_delete.old_screen);
 
 		current_map->indoor[screen_num] = action->screen_delete.indoor;
 		current_map->midi_num[screen_num] = action->screen_delete.midi_num;
@@ -635,7 +639,8 @@ void Undo::undoAction()
 		int sprite_num = action->sprite_pickup.sprite_num;
 		
 		// place the mouseSprite back on the screen
-		current_map->screen[action->sprite_pickup.screen_num]->addSprite(sprite_num, place_sprite);
+		windinkedit_screen_addSprite(current_map->screen[action->sprite_pickup.screen_num],
+					     sprite_num, place_sprite);
 		current_map->miniupdated[action->sprite_pickup.screen_num] = false;
 
 /*		mainWnd->SetStatusText(wxT("Undo Action: Picked sprite up"));*/
@@ -646,8 +651,9 @@ void Undo::undoAction()
 		
 		for (int i = 0; i < action->sprite_place.sprite_list->size(); i++)
 		{
-			current_map->screen[(*action->sprite_place.screen_num)[i]]->removeSprite((*action->sprite_place.sprite_num)[i]);
-			current_map->miniupdated[(*action->sprite_place.screen_num)[i]] = false;
+		  windinkedit_screen_removeSprite(current_map->screen[(*action->sprite_place.screen_num)[i]],
+						  (*action->sprite_place.sprite_num)[i]);
+		  current_map->miniupdated[(*action->sprite_place.screen_num)[i]] = false;
 		}
 
 		if (action->sprite_place.stamp_p == 1)
@@ -671,8 +677,11 @@ void Undo::undoAction()
 		else
 		{
 			int screen_num = action->sprite_property_change.screen_num;
-			current_map->screen[screen_num]->removeSprite(action->sprite_property_change.sprite_num);
-			current_map->screen[screen_num]->addSprite(action->sprite_property_change.sprite_num, action->sprite_property_change.old_sprite);
+			windinkedit_screen_removeSprite(current_map->screen[screen_num],
+							action->sprite_property_change.sprite_num);
+			windinkedit_screen_addSprite(current_map->screen[screen_num],
+						     action->sprite_property_change.sprite_num,
+						     action->sprite_property_change.old_sprite);
 			current_map->miniupdated[screen_num] = false;
 		}
 

@@ -14,7 +14,7 @@
 #include "Globals.h"
 
 #include "Engine.h"
-#include "Screen.h"
+#include "windinkedit-screen.h"
 #include "Colors.h"
 #include "Common.h"
 #include "Undo.h"

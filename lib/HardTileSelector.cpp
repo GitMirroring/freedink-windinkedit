@@ -10,7 +10,7 @@
 #include "Globals.h"
 
 #include "Engine.h"
-#include "Screen.h"
+#include "windinkedit-screen.h"
 #include "Tile.h"
 #include "Colors.h"
 #include "GraphicsManager.h"
