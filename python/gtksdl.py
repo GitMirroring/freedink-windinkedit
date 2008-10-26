@@ -36,8 +36,8 @@ if gtk.pygtk_version < (2, 8):
     raise SystemExit
 
 
-# A quite simple gtk.Widget subclass which demonstrates how to add
-# include the SDL display in your application.
+# A quite simple gtk.Widget subclass which demonstrates how to include
+# the SDL display in your application.
 
 class GtkSDL(gtk.Widget):
     def __init__(self, width, height):
@@ -127,7 +127,6 @@ class GtkSDL(gtk.Widget):
             self.window.move_resize(*allocation)
 
             size = (allocation.width, allocation.height)
-            screen = pygame.display.get_surface()
             pygame.display.set_mode(size, pygame.VIDEORESIZE)
 
             # Don't display.flush() here (see do_expose_event), let's
@@ -182,6 +181,11 @@ if __name__ == '__main__':
         # resized. This is mandatory to take the new size into
         # account, and because SDL clears the backbuffer anyway.
         
+        # TODO: there's still a bug sometimes when widening the window
+        # (resize), where the SDL screen is reconstructed and
+        # refreshed with the right size, but only a smaller part is
+        # actually displayed.
+
         win = gtk.Window()
         win.set_border_width(5)
         win.set_title('PyGtkSDL test')
@@ -235,6 +239,6 @@ if __name__ == '__main__':
         win.show_all()
         gtk.main()
 
-    last_update = -3000
+    last_update = -5000
     color = None
     sys.exit(main(sys.argv))
