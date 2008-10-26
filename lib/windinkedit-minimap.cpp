@@ -32,7 +32,6 @@ enum {
 
 struct _WindinkeditMinimapPrivate {
   Uint32 grid_color;
-  int stop_rendering;
   int rendering_in_progress;
   WindinkeditMap* map;
   SDL_Surface* mapSquareImage[4];
@@ -60,7 +59,6 @@ ___instance_init(GTypeInstance   *instance,
   
   selfp->grid_color = color_black;
   
-  selfp->stop_rendering = 0;
   selfp->rendering_in_progress = 0;
 }
 
@@ -172,9 +170,9 @@ ___class_init (gpointer g_class,
 			      "Map to render in the minimap",
 			      WINDINKEDIT_TYPE_MAP /* type */,
 			      (GParamFlags)(G_PARAM_CONSTRUCT_ONLY | G_PARAM_READWRITE));
-  g_object_class_install_property (gobject_class,
-				   WINDINKEDIT_MINIMAP_CONSTRUCT_MAP,
-				   pspec);
+  g_object_class_install_property(gobject_class,
+				  WINDINKEDIT_MINIMAP_CONSTRUCT_MAP,
+				  pspec);
 
   /* Minimap progress signal */
   WindinkeditMinimapClass *this_class = WINDINKEDIT_MINIMAP_CLASS(g_class);
@@ -245,7 +243,7 @@ int windinkedit_minimap_getScreenAt(WindinkeditMinimap *self, int x, int y)
 
 void windinkedit_minimap_stopRendering(WindinkeditMinimap *self)
 {
-  selfp->stop_rendering = 1;
+  selfp->rendering_in_progress = 0;
 }
 
 int windinkedit_minimap_unloadSurface(WindinkeditMinimap *self)
@@ -330,10 +328,8 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
       for (int x = 0; x < MAP_COLUMNS; x++, cur_screen++)
 	{
 	  // Stop if asked to
-	  if (selfp->stop_rendering == 1)
+	  if (selfp->rendering_in_progress == 0)
 	    {
-	      selfp->stop_rendering = 0;
-	      selfp->rendering_in_progress = 0;
 	      return -1;
 	    }
 

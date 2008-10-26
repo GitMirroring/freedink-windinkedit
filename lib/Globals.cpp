@@ -32,7 +32,7 @@ struct rect mapRect;	// stores the location of the drawing window
 
 WindinkeditMap* current_map = NULL;
 
-Tile* tileBmp[MAX_TILE_BMPS];
+WindinkeditTile* tileBmp[MAX_TILE_BMPS];
 
 SpriteEditor* spriteeditor;
 

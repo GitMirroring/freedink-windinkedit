@@ -5,13 +5,16 @@
 #include "SDL.h"
 #include "rect.h"
 #include "GraphicsManager.h"
-/* #include "windinkedit-map.h" */
+
 #ifndef __TYPEDEF_WINDINKEDIT_MAP__
 #define __TYPEDEF_WINDINKEDIT_MAP__
   typedef struct _WindinkeditMap WindinkeditMap;
 #endif
+#ifndef __TYPEDEF_WINDINKEDIT_TILE__
+#define __TYPEDEF_WINDINKEDIT_TILE__
+  typedef struct _WindinkeditTile WindinkeditTile;
+#endif
 
-class Tile;
 class SpriteEditor;
 
 
@@ -122,7 +125,7 @@ extern struct rect mapRect;	// location of the map on the screen
 
 extern WindinkeditMap* current_map;
 
-extern Tile* tileBmp[MAX_TILE_BMPS];
+extern WindinkeditTile* tileBmp[MAX_TILE_BMPS];
 
 extern SpriteEditor* spriteeditor;
 

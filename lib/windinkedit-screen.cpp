@@ -4,7 +4,7 @@
 
 #include "rect.h"
 #include "Globals.h"
-#include "Tile.h"
+#include "windinkedit-tile.h"
 #include "windinkedit-map.h"
 #include "Engine.h"
 #include "Sequence.h"
@@ -185,8 +185,8 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
 			// render the tile
-			tileBmp[self->tiles[y][x].bmp]->render(dest_rect, 
-				self->tiles[y][x].x, self->tiles[y][x].y, surface);
+		  windinkedit_tile_render(tileBmp[self->tiles[y][x].bmp], dest_rect, 
+					  self->tiles[y][x].x, self->tiles[y][x].y, surface);
 
 			dest_rect.left   += TILEWIDTH;
 			dest_rect.right  += TILEWIDTH;

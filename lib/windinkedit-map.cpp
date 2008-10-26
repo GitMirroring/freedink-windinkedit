@@ -5,6 +5,7 @@
 #include "Undo.h"
 #include "windinkedit-minimap.h"
 #include "windinkedit-sprite.h"
+#include "windinkedit-tile.h"
 #include "MainFrame.h"
 #include "Sequence.h"
 #include "Common.h" /* compensateScreenGap() */
@@ -15,7 +16,6 @@
 
 #include <fstream>
 using namespace std;
-#include "Tile.h"
 
 /* Functions not currently used by the rest of the ported code */
 int windinkedit_map_placeSprite(WindinkeditMap *self, int screen, int x, int y, int stamp_p);
@@ -49,9 +49,9 @@ int windinkedit_map_save_map_dat(WindinkeditMap *self);
 int windinkedit_map_save_dink_ini(WindinkeditMap *self);
 int windinkedit_map_save_hard_dat(WindinkeditMap *self);
 
-int windinkedit_map_deallocate_sequences(WindinkeditMap *self);
-int windinkedit_map_deallocate_map(WindinkeditMap *self);
-int windinkedit_map_release_tile_bmps(WindinkeditMap *self);
+int  windinkedit_map_deallocate_sequences(WindinkeditMap *self);
+int  windinkedit_map_deallocate_map(WindinkeditMap *self);
+void windinkedit_map_release_tile_bmps(WindinkeditMap *self);
 // end io functions
 
 void windinkedit_map_lock_screen(WindinkeditMap *self);
@@ -1012,7 +1012,10 @@ void windinkedit_map_drawScreen(WindinkeditMap *self, int cur_screen)
 
 WindinkeditSprite* windinkedit_map_getMouseSprite(WindinkeditMap *self)
 {
-  return WINDINKEDIT_SPRITE(g_object_ref(self->mouseSprite));
+  if (self->mouseSprite != NULL)
+    return WINDINKEDIT_SPRITE(g_object_ref(self->mouseSprite));
+  else
+    return NULL;
 }
   
 void windinkedit_map_lock_screen(WindinkeditMap *self)
@@ -1107,18 +1110,16 @@ int windinkedit_map_deallocate_sequences(WindinkeditMap *self)
 	return true;
 }
 
-int windinkedit_map_release_tile_bmps(WindinkeditMap *self)
+void windinkedit_map_release_tile_bmps(WindinkeditMap *self)
 {
-	for (int i = 0; i < MAX_TILE_BMPS; i++)
+  for (int i = 0; i < MAX_TILE_BMPS; i++)
+    {
+      if (tileBmp[i])
 	{
-		if (tileBmp[i])
-		{
-			delete tileBmp[i];
-			tileBmp[i] = NULL;
-		}
+	  g_object_unref(tileBmp[i]);
+	  tileBmp[i] = NULL;
 	}
-
-	return true;
+    }
 }
 
 int windinkedit_map_deallocate_map(WindinkeditMap *self)
@@ -1136,12 +1137,11 @@ int windinkedit_map_deallocate_map(WindinkeditMap *self)
 
 int windinkedit_map_read_tile_bmps(WindinkeditMap *self)
 {
-	for (int i = 0; i < MAX_TILE_BMPS; i++)
-	{
-		tileBmp[i] = new Tile(i + 1);
-	}
-
-	return true;
+  for (int i = 0; i < MAX_TILE_BMPS; i++)
+    {
+      tileBmp[i] = WINDINKEDIT_TILE(g_object_new(WINDINKEDIT_TYPE_TILE, "file-location", i + 1, NULL));
+    }
+  return 1/*true*/;
 }
 
 int windinkedit_map_save_hard_dat(WindinkeditMap *self)

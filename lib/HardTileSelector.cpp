@@ -11,7 +11,7 @@
 
 #include "Engine.h"
 #include "windinkedit-screen.h"
-#include "Tile.h"
+#include "windinkedit-tile.h"
 #include "Colors.h"
 #include "GraphicsManager.h"
 #include "Common.h"
@@ -356,7 +356,7 @@ int HardTileSelector::DrawEditor()
 
 	if (cur_tile.bmp >= 0 && cur_tile.bmp < 41)
 	{
-		tileBmp[cur_tile.bmp]->render(dest_rect, cur_tile.x, cur_tile.y, lpddshidden);
+	  windinkedit_tile_render(tileBmp[cur_tile.bmp], dest_rect, cur_tile.x, cur_tile.y, lpddshidden);
 	}
 
 	int color;

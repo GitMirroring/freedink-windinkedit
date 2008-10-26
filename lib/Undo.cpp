@@ -13,7 +13,7 @@
 #include "Engine.h"
 #include "SpriteSelector.h"
 #include "windinkedit-sprite.h"
-#include "Tile.h"
+#include "windinkedit-tile.h"
 
 #include "MainFrame.h"
 

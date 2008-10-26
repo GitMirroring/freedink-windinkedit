@@ -9,7 +9,7 @@
 #include "rect.h"
 
 #include "TileSelector.h"
-#include "Tile.h"
+#include "windinkedit-tile.h"
 #include "windinkedit-map.h"
 #include "Globals.h"
 
@@ -445,13 +445,13 @@ int TileSelector::render()
 	int width = current_map->window_width / 2 - TILE_SELECTOR_GAP / 2;
 	int height = current_map->window_height / 2 - TILE_SELECTOR_GAP / 2;
 
-	tileBmp[current_tile]->renderAll(0, 0, width, height);
+	windinkedit_tile_renderAll(tileBmp[current_tile], 0, 0, width, height);
 
 	if (current_tile != 40)
 	{
-		tileBmp[current_tile + 1]->renderAll(width + TILE_SELECTOR_GAP, 0, width, height);
-		tileBmp[current_tile + 2]->renderAll(0, height + TILE_SELECTOR_GAP, width, height);
-		tileBmp[current_tile + 3]->renderAll(width + TILE_SELECTOR_GAP, height + TILE_SELECTOR_GAP, width, height);
+	  windinkedit_tile_renderAll(tileBmp[current_tile + 1], width + TILE_SELECTOR_GAP, 0, width, height);
+	  windinkedit_tile_renderAll(tileBmp[current_tile + 2], 0, height + TILE_SELECTOR_GAP, width, height);
+	  windinkedit_tile_renderAll(tileBmp[current_tile + 3], width + TILE_SELECTOR_GAP, height + TILE_SELECTOR_GAP, width, height);
 	}
 	// now draw the grid on the selected tiles
 	double tile_width = double(width) / SCREEN_TILE_WIDTH;
