@@ -23,7 +23,6 @@ extern "C"
   struct _WindinkeditMinimap {
     GObject parent;
     SDL_Surface* image;
-    int hover_screen;
     /*< private >*/
     WindinkeditMinimapPrivate* _priv;
   };
@@ -31,7 +30,6 @@ extern "C"
   struct _WindinkeditMinimapClass {
     GObjectClass parent;
     guint progress_signal_id;
-    guint finished_signal_id;
   };
 
   /* used by WINDINKEDIT_TYPE_MINIMAP */
@@ -39,22 +37,18 @@ extern "C"
 
 
   /* API. */
+  int windinkedit_minimap_getScreenAt(WindinkeditMinimap *self, int x, int y);
+  void windinkedit_minimap_stopRendering(WindinkeditMinimap *self);
+
   int  windinkedit_minimap_drawSquares(WindinkeditMinimap *self);
   int  windinkedit_minimap_drawMap(WindinkeditMinimap *self);
   int  windinkedit_minimap_renderMapSquare(WindinkeditMinimap *self, int cur_screen);
   int  windinkedit_minimap_renderImportMap(WindinkeditMinimap *self, int screen_order[], int midi_num[], int indoor[]);
   void windinkedit_minimap_render(WindinkeditMinimap *self);
-  int  windinkedit_minimap_drawGrid(WindinkeditMinimap *self);
+  void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_no);
   
-  int  windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filename, int square_num);
-  void windinkedit_minimap_loadScreen(WindinkeditMinimap *self);
-  
-  int  windinkedit_minimap_loadSurface(WindinkeditMinimap *self);
-  int  windinkedit_minimap_reloadSurface(WindinkeditMinimap *self);
-  void windinkedit_minimap_updateHoverPosition(WindinkeditMinimap *self, int x, int y);
-  int  windinkedit_minimap_getScreen(WindinkeditMinimap *self);
-
-  void windinkedit_minimap_resizeScreen(WindinkeditMinimap *self);
+  int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filename, int square_num);
+  int windinkedit_minimap_loadSurface(WindinkeditMinimap *self);
   
 #ifdef __cplusplus
 }

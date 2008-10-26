@@ -730,7 +730,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 						if (selfp->locked_screen < NUM_SCREENS - MAP_COLUMNS)
 							dest.bottom += screen_gap;
 
-						drawBox(dest, color_screen_selected_box, 1);
+						drawBox(&dest, color_screen_selected_box, 1);
 					}
 				}
 			}
@@ -774,7 +774,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			bounds.top += y_offset;
 			bounds.bottom += y_offset;
 
-			drawBox(bounds, color_sprite_hover_box, 1);
+			drawBox(&bounds, color_sprite_hover_box, 1);
 		}	
 
 		if (hover_sprite_info)

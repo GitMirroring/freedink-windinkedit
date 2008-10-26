@@ -80,7 +80,7 @@ void ImportMap::tileClicked()
 		if (screen_order[source_tile] == 0)
 			return;
 
-		source_tile = current_map->minimap->hover_screen;
+//		source_tile = current_map->minimap->hover_screen;
 
 		windinkedit_minimap_drawSquares(current_map->minimap);
 		Game_Main();
@@ -88,7 +88,7 @@ void ImportMap::tileClicked()
 	else
 	{
 		// load the new screen
-		dest_tile = current_map->minimap->hover_screen;
+//		dest_tile = current_map->minimap->hover_screen;
 
 		if (current_map->screen[dest_tile] != NULL)
 		{

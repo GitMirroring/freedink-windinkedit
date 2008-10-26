@@ -682,7 +682,7 @@ int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite,
 	// blt to destination surface
 	if (cur_sprite->hardness == 1)
 	{
-		drawBox(dest_rect, hardfillcolor, 1);
+		drawBox(&dest_rect, hardfillcolor, 1);
 	}
 	else
 	{

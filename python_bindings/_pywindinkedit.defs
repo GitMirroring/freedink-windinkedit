@@ -67,6 +67,7 @@
   (return-type "none")
 )
 
+
 ;; -*- scheme -*-
 ; object definitions ...
 (define-object Minimap
@@ -84,6 +85,22 @@
 (define-function windinkedit_minimap_get_type
   (c-name "windinkedit_minimap_get_type")
   (return-type "GType")
+)
+
+(define-method getScreenAt
+  (of-object "WindinkeditMinimap")
+  (c-name "windinkedit_minimap_getScreenAt")
+  (return-type "int")
+  (parameters
+    '("int" "x")
+    '("int" "y")
+  )
+)
+
+(define-method stopRendering
+  (of-object "WindinkeditMinimap")
+  (c-name "windinkedit_minimap_stopRendering")
+  (return-type "none")
 )
 
 (define-method drawSquares
@@ -124,10 +141,13 @@
   (return-type "none")
 )
 
-(define-method drawGrid
+(define-method highlight
   (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_drawGrid")
-  (return-type "int")
+  (c-name "windinkedit_minimap_highlight")
+  (return-type "none")
+  (parameters
+    '("int" "screen_no")
+  )
 )
 
 (define-method loadSquare
@@ -140,44 +160,10 @@
   )
 )
 
-(define-method loadScreen
-  (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_loadScreen")
-  (return-type "none")
-)
-
 (define-method loadSurface
   (of-object "WindinkeditMinimap")
   (c-name "windinkedit_minimap_loadSurface")
   (return-type "int")
-)
-
-(define-method reloadSurface
-  (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_reloadSurface")
-  (return-type "int")
-)
-
-(define-method updateHoverPosition
-  (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_updateHoverPosition")
-  (return-type "none")
-  (parameters
-    '("int" "x")
-    '("int" "y")
-  )
-)
-
-(define-method getScreen
-  (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_getScreen")
-  (return-type "int")
-)
-
-(define-method resizeScreen
-  (of-object "WindinkeditMinimap")
-  (c-name "windinkedit_minimap_resizeScreen")
-  (return-type "none")
 )
 
 

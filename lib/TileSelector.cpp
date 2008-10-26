@@ -418,14 +418,14 @@ int TileSelector::screenRender()
 							screen_first_y_tile_in <= cur_y_tile && screen_last_y_tile_in >= cur_y_tile)
 						{
 							// draw the grid box around the tile
-							drawBox(dest, color_tile_grid_in_boundary, 1);
+							drawBox(&dest, color_tile_grid_in_boundary, 1);
 						}
 						// tile must be out of boundary
 						else if (screen_first_x_tile <= cur_x_tile && screen_last_x_tile >= cur_x_tile && 
 							screen_first_y_tile <= cur_y_tile && screen_last_y_tile >= cur_y_tile)
 						{
 							// draw the grid box around the tile
-							drawBox(dest, color_tile_grid_out_boundary, 1);
+							drawBox(&dest, color_tile_grid_out_boundary, 1);
 						}
 					}
 				}
@@ -474,7 +474,7 @@ int TileSelector::render()
 
 			struct rect dest = {int(x * tile_width) + x_offset, int(y * tile_height) + y_offset, 
 				int((x + 1) * tile_width) + x_offset, int((y + 1) * tile_height) + y_offset};
-			drawBox(dest, color_tile_grid, 1);
+			drawBox(&dest, color_tile_grid, 1);
 		}
 	}
 
@@ -510,7 +510,7 @@ int TileSelector::renderTileHover(int x, int y)
 	int y_location = int(double(y_tile) * tile_height) + y_offset;
 
 	struct rect dest = {x_location, y_location, x_location + int(tile_width), y_location + int (tile_height)};
-	drawBox(dest, color_tile_grid, 1);
+	drawBox(&dest, color_tile_grid, 1);
 
 	return true;
 }
@@ -532,7 +532,7 @@ int TileSelector::renderScreenTileHover(int x, int y)
 	int y_offset = y_screen * (SCREEN_HEIGHT + screen_gap) + y_tile * TILEHEIGHT - current_map->window.top;
 
 	struct rect dest = {x_offset, y_offset, x_offset + TILEWIDTH, y_offset + TILEHEIGHT};
-	drawBox(dest, color_tile_grid, 1);
+	drawBox(&dest, color_tile_grid, 1);
 
 	return true;
 }

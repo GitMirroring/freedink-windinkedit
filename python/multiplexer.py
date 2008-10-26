@@ -38,6 +38,7 @@ class Multiplexer(GtkSDL):
         self.status = status_bar
         self.engine = windinkedit.Main()
         self.mode = MinimapMode
+        self.busy = False
         # SDL init
         self.connect_after('map-event', Multiplexer.on_map_event)
         # Proxy events
@@ -48,7 +49,8 @@ class Multiplexer(GtkSDL):
         self.set_events(self.get_events()
                         #| gtk.gdk.KEY_PRESS_MASK  # default
                         | gtk.gdk.POINTER_MOTION_MASK
-                        | gtk.gdk.BUTTON_PRESS_MASK | gtk.gdk.BUTTON_RELEASE_MASK);
+                        | gtk.gdk.BUTTON_PRESS_MASK | gtk.gdk.BUTTON_RELEASE_MASK
+                        | gtk.gdk.POINTER_MOTION_HINT_MASK)
         # Tell Gtk that we can grab the keyboard focus (and events)
         self.set_flags(self.flags() | gtk.CAN_FOCUS)
 
@@ -63,12 +65,8 @@ class Multiplexer(GtkSDL):
                 self.status.set_progress_percentage(1.0 * cur_screen / 768)
                 # Force GUI update
                 while gtk.events_pending():
-                        gtk.main_iteration()
-            def callback_finished(minimap):
-                self.status.set_progress_percentage(0)
-                self.status.set_status(_("Finished Minimap Detailing"))
+                    gtk.main_iteration()
             self.minimap.connect('progress', callback_progress)
-            self.minimap.connect('finished', callback_finished)
             self.engine.rebuild_screen()
         self.connect('size-allocate', Multiplexer.on_size_allocate)
         # Get keyboard focus (instead of confusingly setting it to the
@@ -118,9 +116,10 @@ class MinimapMode(Mode):
         x = motion_event.x
         y = motion_event.y
         if (motion_event.is_hint):
-            state = motion_event.window.get_pointer()
-            x = state[0]
-            y = state[1]
+            #state = motion_event.window.get_pointer()
+            #x = state[0]
+            #y = state[1]
+            pass
         widget.engine.mouse_move(int(x), int(y))
         # The last motion we get may be different than the final
         # mouse position, in which case the display processing
@@ -132,13 +131,13 @@ class MinimapMode(Mode):
         # stopped moving when that function is called. So instead
         # we use the gtk.window.get_pointer() trick above, which
         # is not recommended by the documentation.
-        #gtk.gdk.event_request_motions(motion_event)
-        # displays screen coordinates of mouse pointer
 
-        widget.minimap.updateHoverPosition(x, y)
         #widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (hover_screen, 0, 0))
-        widget.status.set_status("screen: ???, x: %.3d, y: %.3d" % (0, 0))
-        MinimapMode.refresh(widget)
+        cur_screen = widget.minimap.getScreenAt(int(x), int(y))
+        widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (cur_screen, 0, 0))
+        widget.minimap.highlight(cur_screen)
+
+        gtk.gdk.event_request_motions(motion_event)
 
     @staticmethod
     def on_button_press_event(widget, event):
@@ -149,8 +148,18 @@ class MinimapMode(Mode):
     def on_key_press_event(widget, event):
         # Space - compute minimap
         if (event.keyval == gtk.gdk.keyval_from_name('space')):
-            widget.minimap.drawMap()
-            widget.minimap.render()
+            widget.busy = True
+            widget.status.set_status(_("Minimap detailing in progress (ESC to stop)"))
+            # compute minimap
+            complete = widget.minimap.drawMap()
+            widget.status.set_progress_percentage(0)
+            if (complete < 0):
+                widget.status.set_status(_("Aborted minimap detailing"))
+            else:
+                widget.status.set_status(_("Finished minimap detailing"))
+            widget.busy = False
+        elif (event.keyval == gtk.gdk.keyval_from_name('Escape')):
+            widget.minimap.stopRendering()
         print gtk.gdk.keyval_name(event.keyval)
 
     @staticmethod

@@ -179,7 +179,7 @@ int HardTileSelector::renderScreenTileHover(int x, int y)
 	int y_offset = y_screen * (SCREEN_HEIGHT + screen_gap) + y_tile * TILEHEIGHT - current_map->window.top;
 
 	struct rect dest = {x_offset, y_offset, x_offset + TILEWIDTH, y_offset + TILEHEIGHT};
-	drawBox(dest, color_tile_grid, 1);
+	drawBox(&dest, color_tile_grid, 1);
 
 	// possibly draw box
 	for (int i = 1; i < tile_box_points; i++)
@@ -300,7 +300,7 @@ int HardTileSelector::drawGrid(int x, int y)
 			(TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP) * y_tile - HARD_TILE_SELECTOR_BMP_GAP,
 			(TILEWIDTH + HARD_TILE_SELECTOR_BMP_GAP) * x_tile + TILEWIDTH + HARD_TILE_SELECTOR_BMP_GAP,
 			(TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP) * y_tile + TILEHEIGHT + HARD_TILE_SELECTOR_BMP_GAP};
-	drawBox(dest, color_tile_grid, HARD_TILE_SELECTOR_BMP_GAP);
+	drawBox(&dest, color_tile_grid, HARD_TILE_SELECTOR_BMP_GAP);
 
 	wxString buffer;
 	buffer.Printf(wxT("Current Hard Tile: %d"), pic_selected);
@@ -480,7 +480,7 @@ int HardTileSelector::displayEditor(int x, int y)
 		(box_width * x_tile) + (box_width * tile_brush_size),
 		(box_height * y_tile) + (box_height * tile_brush_size)};
 
-	drawBox(dest, color_white, 1);
+	drawBox(&dest, color_white, 1);
 
 	return true;
 }
@@ -1167,14 +1167,14 @@ int HardTileSelector::screenRender()
 							screen_first_y_tile_in <= cur_y_tile && screen_last_y_tile_in >= cur_y_tile)
 						{
 							// draw the grid box around the tile
-							drawBox(dest, color_tile_grid_in_boundary, 1);
+							drawBox(&dest, color_tile_grid_in_boundary, 1);
 						}
 						// tile must be out of boundary
 						else if (screen_first_x_tile <= cur_x_tile && screen_last_x_tile >= cur_x_tile && 
 							screen_first_y_tile <= cur_y_tile && screen_last_y_tile >= cur_y_tile)
 						{
 							// draw the grid box around the tile
-							drawBox(dest, color_tile_grid_out_boundary, 1);
+							drawBox(&dest, color_tile_grid_out_boundary, 1);
 						}
 					}
 				}

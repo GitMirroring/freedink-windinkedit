@@ -85,7 +85,7 @@ int resize_map_window(int new_width, int new_height)
 
 	current_map->sprite_selector.resizeScreen();
 // 	current_map->hard_tile_selector.resizeScreen();
-	windinkedit_minimap_resizeScreen(current_map->minimap);
+//	windinkedit_minimap_resizeScreen(current_map->minimap);
 
 	return /*TRUE*/1;
 }
@@ -227,7 +227,7 @@ int Game_Main(void)
 		if (draw_box)
 		{
 			struct rect dest = {mouse_x_origin, mouse_y_origin, mouse_x_position, mouse_y_position};
-			drawBox(dest, color_mouse_box, 1);
+			drawBox(&dest, color_mouse_box, 1);
 		}
 		else
 		{

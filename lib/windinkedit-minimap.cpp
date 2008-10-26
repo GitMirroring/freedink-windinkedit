@@ -32,11 +32,11 @@ enum {
 
 struct _WindinkeditMinimapPrivate {
   Uint32 grid_color;
-  int hover_x_screen, hover_y_screen;
-  double x_scale, y_scale;
+  int stop_rendering;
+  int rendering_in_progress;
   WindinkeditMap* map;
   SDL_Surface* mapSquareImage[4];
-  SDL_Surface* buf;
+  SDL_Surface* buf; // temporary surface to render a screen in
 };
 
 
@@ -60,8 +60,8 @@ ___instance_init(GTypeInstance   *instance,
   
   selfp->grid_color = color_black;
   
-  selfp->hover_x_screen = 0;
-  selfp->hover_y_screen = 0;
+  selfp->stop_rendering = 0;
+  selfp->rendering_in_progress = 0;
 }
 
 /**
@@ -139,7 +139,9 @@ ___finalize(GObject *obj)
 
   if (self->image != NULL)
     SDL_FreeSurface(self->image);
-  
+  if (selfp->buf != NULL)
+    SDL_FreeSurface(selfp->buf);
+
   for (int i = 0; i < 4; i++)
     {
       if (selfp->mapSquareImage[i] != NULL)
@@ -187,16 +189,6 @@ ___class_init (gpointer g_class,
 		 G_TYPE_NONE /* return_type */,
 		 1 /* n_params */,
 		 G_TYPE_INT);
-  this_class->finished_signal_id =
-    g_signal_new("finished",
-		 G_TYPE_FROM_CLASS(g_class),
-		 (GSignalFlags)(G_SIGNAL_RUN_LAST | G_SIGNAL_NO_RECURSE | G_SIGNAL_NO_HOOKS),
-		 NULL /* class closure */,
-		 NULL /* accumulator */,
-		 NULL /* accu_data */,
-		 g_cclosure_marshal_VOID__VOID /* c_marshaller */,
-		 G_TYPE_NONE /* return_type */,
-		 0 /* n_params */);
 }
 
 GType windinkedit_minimap_get_type (void)
@@ -241,18 +233,26 @@ GType windinkedit_minimap_get_type (void)
 #define SQUARE_INDOOR		3
 
 
+int windinkedit_minimap_getScreenAt(WindinkeditMinimap *self, int x, int y)
+{
+  double scale_x = 1.0 * lpddsback->w / self->image->w;
+  double scale_y = 1.0 * lpddsback->h / self->image->h;
+  int screen_x = (1.0 * x / scale_x) / SQUARE_WIDTH;
+  int screen_y = (1.0 * y / scale_y) / SQUARE_WIDTH;
+  int hover_screen = screen_y * MAP_COLUMNS + screen_x;
+  return hover_screen + 1;
+}
+
+void windinkedit_minimap_stopRendering(WindinkeditMinimap *self)
+{
+  selfp->stop_rendering = 1;
+}
+
 int windinkedit_minimap_unloadSurface(WindinkeditMinimap *self)
 {
   if (self->image != NULL)
     SDL_FreeSurface(self->image);
   return true;
-}
-
-int windinkedit_minimap_reloadSurface(WindinkeditMinimap *self)
-{
-  windinkedit_minimap_loadSurface(self);
-  windinkedit_minimap_render(self);
-  return 1;
 }
 
 // loads the 
@@ -290,8 +290,7 @@ int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filenam
 int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
 {
   self->image = graphics_manager.allocateSurface(MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
-  /* Temporary buffer to render the minimap on */
-  selfp->buf = graphics_manager.allocateSurface(MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
+  selfp->buf = graphics_manager.allocateSurface(SCREEN_WIDTH, SCREEN_HEIGHT);
   
   windinkedit_minimap_loadSquare(self, SQUARE_EMPTY_NAME, SQUARE_EMPTY);
   windinkedit_minimap_loadSquare(self, SQUARE_USED_NAME, SQUARE_USED);
@@ -313,68 +312,65 @@ int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
 // draws the entire minimap
 int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 {
-	struct rect src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
-	struct rect dst_rect;
+  if (selfp->rendering_in_progress == 1)
+    return -1;
 
-	dst_rect.top = 0;
-	dst_rect.bottom = SQUARE_HEIGHT;
-
-	int cur_screen = 0;
-	// UNUSED: char buffer[50];
-
-	// make clip box for use when rendering each screen
-	struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
-
-	for (int y = 0; y < MAP_ROWS; y++)
+  selfp->rendering_in_progress = 1;
+  // make clip box for use when rendering each screen
+  struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+  
+  int cur_screen = 0;
+  struct rect dst_rect;
+  dst_rect.top = 0;
+  dst_rect.bottom = SQUARE_HEIGHT * 1;
+  for (int y = 0; y < MAP_ROWS; y++)
+    {
+      dst_rect.left = 0;
+      dst_rect.right = SQUARE_WIDTH * 1;
+      for (int x = 0; x < MAP_COLUMNS; x++, cur_screen++)
 	{
-	  // Stop if ESC is pressed
-// 		SDL_PumpEvents();
-// 		Uint8 *keystate = SDL_GetKeyState(NULL);
-// 		if (keystate[KEY_ESC])
-// 			return true;
+	  // Stop if asked to
+	  if (selfp->stop_rendering == 1)
+	    {
+	      selfp->stop_rendering = 0;
+	      selfp->rendering_in_progress = 0;
+	      return -1;
+	    }
 
-		dst_rect.left = 0;
-		dst_rect.right = SQUARE_WIDTH;
-		for (int x = 0; x < MAP_COLUMNS; x++, cur_screen++)
+	  //skip if it doesn't need to be updated
+	  if (!selfp->map->miniupdated[cur_screen])
+	    {
+	      if (selfp->map->screen[cur_screen] != NULL)
 		{
-			// UNUSED: int temp = double(double(double(cur_screen) / (MAP_ROWS * MAP_COLUMNS)) * 100);
-
-			//skip if it doesn't need to be updated and if the option is enabled
-			if (!selfp->map->miniupdated[cur_screen] || !fast_minimap_update)
-			{
-				// fills the back buffer with black
-				if (selfp->map->screen[cur_screen] != NULL)
-				{
-					fill_rect(selfp->buf, &src_rect, selfp->grid_color);
-					selfp->map->screen[cur_screen]->drawTiles(0, 0, selfp->buf);
-					selfp->map->screen[cur_screen]->drawSprites(0, 0, clip_box, selfp->buf);
-					BltStretch(self->image, &dst_rect, selfp->buf, &src_rect);
-				}
-				else
-				{
-					fill_rect(self->image, &dst_rect, selfp->grid_color);
-				}
-				// show progress is active
-				if (show_minimap_progress)
-				  {
-				    Blt(lpddsback, &dst_rect, self->image, &dst_rect);
-				    SDL_UpdateRect(lpddsback,
-						   dst_rect.left, dst_rect.top,
-						   dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
-				  }
-				selfp->map->miniupdated[cur_screen] = true;
-			}
-			dst_rect.left += SQUARE_WIDTH;
-			dst_rect.right += SQUARE_WIDTH;
-
-			g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
-				      0 /* details */, cur_screen);
+		  // Clean-up buffer (avoid displaying parts of previous screen)
+		  fill_rect(selfp->buf, NULL, selfp->grid_color);
+		  // Draw screen
+		  selfp->map->screen[cur_screen]->drawTiles(0, 0, selfp->buf);
+		  selfp->map->screen[cur_screen]->drawSprites(0, 0, clip_box, selfp->buf);
+		  // Update minimap
+		  BltStretch(self->image, &dst_rect, selfp->buf, NULL);
 		}
-		dst_rect.top += SQUARE_HEIGHT;
-		dst_rect.bottom += SQUARE_HEIGHT;
+	      // show progress is active
+	      if (show_minimap_progress)
+		{
+		  // TODO: scale
+		  Blt(lpddsback, &dst_rect, self->image, &dst_rect);
+		  SDL_UpdateRect(lpddsback,
+				 dst_rect.left, dst_rect.top,
+				 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
+		}
+	      selfp->map->miniupdated[cur_screen] = true;
+	      g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
+			    0 /* details */, cur_screen);
+	    }
+	  dst_rect.left += SQUARE_WIDTH;
+	  dst_rect.right += SQUARE_WIDTH;
 	}
-	g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->finished_signal_id, 0);
-	return 1;
+      dst_rect.top += SQUARE_HEIGHT;
+      dst_rect.bottom += SQUARE_HEIGHT;
+    }
+  selfp->rendering_in_progress = 0;
+  return 0;
 }
 
 // draws purple or red tile on minimap for target screen
@@ -488,47 +484,35 @@ int windinkedit_minimap_renderImportMap(WindinkeditMinimap *self, int screen_ord
 void windinkedit_minimap_render(WindinkeditMinimap *self)
 {
   BltStretch(lpddsback, NULL, self->image, NULL);
-  windinkedit_minimap_drawGrid(self);
+//  windinkedit_minimap_drawGrid(self);
 }
 
 // draws a box around the currently highlighted screen
-int windinkedit_minimap_drawGrid(WindinkeditMinimap *self)
+void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_no)
 {
-	struct rect dest = {int(selfp->x_scale * double(selfp->hover_x_screen)), int(selfp->y_scale * double(selfp->hover_y_screen)), 
-		int(selfp->x_scale * double(selfp->hover_x_screen + 1)), int(selfp->y_scale * double(selfp->hover_y_screen + 1))};
-	drawBox(dest, color_minimap_screen_selected, 1);
+  screen_no--; // start from 0 instead of 1 for maths
+  double scale_x = 1.0 * lpddsback->w / self->image->w;
+  double scale_y = 1.0 * lpddsback->h / self->image->h;
+  struct rect dst_rect;
+  dst_rect.left = (screen_no % MAP_COLUMNS) * SQUARE_WIDTH  * scale_x;
+  dst_rect.top  = (screen_no / MAP_COLUMNS) * SQUARE_HEIGHT * scale_y;
+  dst_rect.right = dst_rect.left + SQUARE_WIDTH * scale_x;
+  dst_rect.bottom = dst_rect.top + SQUARE_HEIGHT * scale_y;
 
-	return true;
-}
-
-void windinkedit_minimap_updateHoverPosition(WindinkeditMinimap *self, int x, int y)
-{
-	// displays screen coordinates of mouse pointer
-	selfp->hover_x_screen = int(double(x) / selfp->x_scale);
-	selfp->hover_y_screen = int(double(y) / selfp->y_scale);
-	self->hover_screen = selfp->hover_y_screen * MAP_COLUMNS + selfp->hover_x_screen;
-	mainWnd->updateMousePos(self->hover_screen + 1, 0, 0);
+  drawBox(&dst_rect, color_minimap_screen_selected, 1);
+  SDL_UpdateRect(lpddsback,
+		 dst_rect.left, dst_rect.top,
+		 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
 }
 
 // calculates the x and y location of the screen
-void windinkedit_minimap_loadScreen(WindinkeditMinimap *self)
-{
-	int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
-	int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
+// void windinkedit_minimap_loadScreen(WindinkeditMinimap *self)
+// {
+// 	int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
+// 	int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
 
-	windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
+// 	windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
 
-	selfp->map->render_state = SHOW_SCREEN;
-	Game_Main();
-}
-
-void windinkedit_minimap_resizeScreen(WindinkeditMinimap *self)
-{
-	selfp->x_scale = double(SQUARE_WIDTH) * double(selfp->map->window_width) / double(MINI_MAP_WIDTH);
-	selfp->y_scale = double(SQUARE_HEIGHT) * double(selfp->map->window_height) / double(MINI_MAP_HEIGHT);
-}
-
-int windinkedit_minimap_getScreen(WindinkeditMinimap *self)
-{
-  return self->hover_screen;
-}
+// 	selfp->map->render_state = SHOW_SCREEN;
+// 	Game_Main();
+// }
