@@ -12,7 +12,7 @@
 #include "windinkedit-screen.h"
 #include "Colors.h"
 #include "Common.h"
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 #include "SpriteEditor.h"
 #include <fstream.h>
 

@@ -5,6 +5,7 @@
 
 #include "Structs.h"
 #include "windinkedit-screen.h"
+#include "windinkedit-sprite.h"
 #include <deque>
 #include <vector>
 using namespace std;
@@ -28,8 +29,6 @@ using namespace std;
 #define UT_TRANSFORM_HARD_TILE			16
 #define UT_SET_DEFAULT_HARD_TILE		17
 #define UT_HARD_TILE_EDIT				18
-
-class Sprite;
 
 struct UNDO_HARD_TILE_EDIT
 {
@@ -103,31 +102,31 @@ struct UNDO_SPRITE_PICKUP
 {
 	int screen_num;
 	int sprite_num;
-	Sprite *new_mouse_sprite;
+	WindinkeditSprite *new_mouse_sprite;
 };
 
 struct UNDO_SPRITE_PLACE
 {
 	vector<int> *screen_num;
 	vector<int> *sprite_num;
-	vector<Sprite*> *sprite_list;
+	vector<WindinkeditSprite*> *sprite_list;
 	int stamp_p;
 };
 
 struct UNDO_SPRITE_DELETE
 {
-	Sprite *mouse_sprite;
+	WindinkeditSprite *mouse_sprite;
 };
 
 struct UNDO_SPRITE_CREATE
 {
-	Sprite *old_mouse_sprite;
-	Sprite *new_mouse_sprite;
+	WindinkeditSprite *old_mouse_sprite;
+	WindinkeditSprite *new_mouse_sprite;
 };
 
 struct UNDO_SPRITE_PROPERTY_CHANGE
 {
-	Sprite *old_sprite, *new_sprite;
+	WindinkeditSprite *old_sprite, *new_sprite;
 	int screen_num;
 	int sprite_num;
 };

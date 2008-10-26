@@ -1,7 +1,7 @@
 #ifndef _SPRITE_LIBRARY_H_
 #define _SPRITE_LIBRARY_H_
 
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 
 #define MAX_SPRITE_NAME_LENGTH 20
 

@@ -5,7 +5,7 @@
 #include "Globals.h"
 #include "windinkedit-map.h"
 #include "Sequence.h"
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 #include "Structs.h"
 #include "Undo.h"
 
@@ -156,7 +156,7 @@ void SpriteSelector::getSprite(int x, int y)
 		printf("SpriteSelector::drawGrid(): mainWnd->SetStatusText(''): TODO\n");
 //		mainWnd->SetStatusText(wxT("")); 
 		current_map->render_state = SHOW_SCREEN; 
-		Sprite* new_mouse_sprite = new Sprite; 
+		WindinkeditSprite* new_mouse_sprite = WINDINKEDIT_SPRITE(g_object_new(WINDINKEDIT_TYPE_SPRITE, NULL)); 
   
 		new_mouse_sprite->sequence = currentSequence;	
 		new_mouse_sprite->frame = currentFrame + 1;  
@@ -168,7 +168,7 @@ void SpriteSelector::getSprite(int x, int y)
 		new_mouse_sprite->base_idle = -1;  
 		new_mouse_sprite->base_walk = -1;  
 		new_mouse_sprite->timing = 33; 
-		new_mouse_sprite->setVision(current_map->cur_vision); 
+		windinkedit_sprite_setVision(new_mouse_sprite, current_map->cur_vision); 
  
 		UNDO_ACTION* action = new UNDO_ACTION;  
 		action->type = UT_SPRITE_CREATE;  
@@ -179,8 +179,7 @@ void SpriteSelector::getSprite(int x, int y)
 		} 
 		else 
 		{ 
-			action->sprite_create.old_mouse_sprite = new Sprite();  
-			memcpy(action->sprite_create.old_mouse_sprite, windinkedit_map_getMouseSprite(current_map), sizeof(Sprite));  
+		  action->sprite_create.old_mouse_sprite = windinkedit_map_getMouseSprite(current_map);
 		}
 
 		action->sprite_create.new_mouse_sprite = new_mouse_sprite; 

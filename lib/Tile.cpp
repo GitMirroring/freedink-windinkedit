@@ -95,7 +95,7 @@ int Tile::render(struct rect dest_rect, int tileX, int tileY, SDL_Surface* &surf
 	// trim tile
 	struct rect clip_rect = {0, 0, current_map->window_width, current_map->window_height};
 
-	if (fixBounds(dest_rect, source_rect, clip_rect) == false)
+	if (fixBounds(dest_rect, source_rect, &clip_rect) == false)
 		return false;
 
 	// blt to destination surface

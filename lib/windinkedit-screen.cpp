@@ -9,7 +9,7 @@
 #include "Engine.h"
 #include "Sequence.h"
 #include "HardTileSelector.h"
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 #include "Common.h"
 
 
@@ -25,7 +25,7 @@ ___instance_init(GTypeInstance   *instance,
   WindinkeditScreen* self = (WindinkeditScreen*)instance;
 
   // initialize the sprites
-  memset(self->sprite, 0, MAX_SPRITES * sizeof(Sprite*));
+  memset(self->sprite, 0, MAX_SPRITES * sizeof(WindinkeditSprite*));
   
   // initialize tiles (bitmaps and hardness)
   memset(self->tiles, 0, SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH * sizeof(TILEDATA));
@@ -59,9 +59,6 @@ ___class_init (gpointer g_class,
 	       gpointer g_class_data)
 {
   GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
-  WindinkeditScreenClass *klass = WINDINKEDIT_SCREEN_CLASS (g_class);
-  GParamSpec *pspec;
-
   gobject_class->finalize = ___finalize;
 }
 
@@ -109,8 +106,7 @@ WindinkeditScreen* windinkedit_screen_copy(WindinkeditScreen* self)
     {
       if (copy_screen->sprite[i])
 	{
-	  self->sprite[cur_sprite] = new Sprite;
-	  memcpy(self->sprite[cur_sprite], copy_screen->sprite[i], sizeof(Sprite));
+	  self->sprite[cur_sprite] = windinkedit_sprite_copy(copy_screen->sprite[i]);
 	  cur_sprite++;
 	}
     }
@@ -158,14 +154,14 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 		if (self->sprite[i] != NULL)
 		{
 			// if vision doesn't match, go on to the next possible sprite
-			int sprite_vision = self->sprite[i]->getVision();
+		  int sprite_vision = windinkedit_sprite_getVision(self->sprite[i]);
 			if ((sprite_vision != current_map->cur_vision) & (sprite_vision != 0))
 				continue;
 
 			cur_seq = current_map->sequence[self->sprite[i]->sequence];
 			if (cur_seq != NULL)
 			{
-				cur_seq->clipRenderHardness(x_offset, y_offset, self->sprite[i], clip_rect);
+				cur_seq->clipRenderHardness(x_offset, y_offset, self->sprite[i], &clip_rect);
 			}
 		}
 	}
@@ -208,7 +204,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 {
 	struct SPRITEQUE
 	{
-		Sprite* sprite;
+		WindinkeditSprite* sprite;
 		int depth, sprite_num;
 	};
 
@@ -232,7 +228,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		// render the sprite
 		if (self->sprite[i] != NULL)
 		{
-			sprite_vision = self->sprite[i]->getVision();
+			sprite_vision = windinkedit_sprite_getVision(self->sprite[i]);
 
 			// used for tracking visions on the sidebar
 			if (sprite_vision < VISIONS_TRACKED)
@@ -270,7 +266,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		}
 	}
 
-	Sprite* mouseSprite = windinkedit_map_getMouseSprite(current_map);
+	WindinkeditSprite* mouseSprite = windinkedit_map_getMouseSprite(current_map);
 	if (mouseSprite != NULL)
 	{
 		mouseSprite_x_old = mouseSprite->x;
@@ -339,7 +335,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 	sprite_que_length += background_sprite_que_length;
 
 
-	Sprite* temp_sprite;
+	WindinkeditSprite* temp_sprite;
 	Sequence *cur_seq;
 	int sprite_num;
 
@@ -359,15 +355,16 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 	{
 		mouseSprite->x = mouseSprite_x_old;
 		mouseSprite->y = mouseSprite_y_old;
+		g_object_unref(mouseSprite);
 	}
 
 	return true;
 }
 
 // returns the sprite located at the x and y locations and detaches it from the screen if erase=true
-Sprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int* psprite_num)
+WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int* psprite_num)
 {
-	struct rect bounds; 
+  struct rect bounds; 
   
     int old_area = 9999999; //silly rig
     *psprite_num = -1; 
@@ -375,10 +372,10 @@ Sprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int*
     for (int i = 0; i < MAX_SPRITES; i++) 
     { 
          // check if sprite exists 
-         if (self->sprite[i] != NULL && (self->sprite[i]->getVision() == 0 ||  
-              self->sprite[i]->getVision() == current_map->cur_vision)) 
+         if (self->sprite[i] != NULL && (windinkedit_sprite_getVision(self->sprite[i]) == 0 ||  
+              windinkedit_sprite_getVision(self->sprite[i]) == current_map->cur_vision))
          { 
-              if (self->sprite[i]->getImageBounds(bounds) == /*TRUE*/1) 
+	   if (windinkedit_sprite_getImageBounds(self->sprite[i], &bounds) == /*TRUE*/1) 
               { 
                    // check bounds 
                    if ((y > bounds.top) & (y < bounds.bottom) & (x > bounds.left) & (x < bounds.right)) 
@@ -399,11 +396,11 @@ Sprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int*
 	if (*psprite_num == -1)
 		return NULL;
 
-    return self->sprite[*psprite_num]; 
+	return WINDINKEDIT_SPRITE(g_object_ref(self->sprite[*psprite_num]));
 }
 
 // places a sprite on the screen
-int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, Sprite *new_sprite)
+int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, WindinkeditSprite *new_sprite)
 {
 	int available_slot = sprite_num;
 
@@ -424,8 +421,7 @@ int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, Sprite
 	}
 
 	// make another mousesprite to add to the next screen
-	Sprite* temp = self->sprite[available_slot] = new Sprite;
-	memcpy(temp, new_sprite, sizeof(Sprite));
+	WindinkeditSprite* temp = self->sprite[available_slot] = windinkedit_sprite_copy(new_sprite);
 
 	return true;
 }

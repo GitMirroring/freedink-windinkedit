@@ -7,6 +7,7 @@ extern "C"
 #endif
 
 #include <glib-object.h>
+#include "windinkedit-sprite.h"
 #include "Globals.h"
 #include "Structs.h"
 
@@ -21,11 +22,10 @@ extern "C"
   typedef struct _WindinkeditScreenClass WindinkeditScreenClass;
   typedef struct _WindinkeditScreenPrivate WindinkeditScreenPrivate;
   
-  class Sprite;
   struct _WindinkeditScreen {
     GObject parent;
     TILEDATA tiles[SCREEN_TILE_HEIGHT][SCREEN_TILE_WIDTH];
-    Sprite* sprite[MAX_SPRITES];
+    WindinkeditSprite* sprite[MAX_SPRITES];
     char script[BASE_SCRIPT_MAX_LENGTH];
   };
 
@@ -38,8 +38,8 @@ extern "C"
   GType windinkedit_screen_get_type(void);
 
   WindinkeditScreen* windinkedit_screen_copy(WindinkeditScreen* self);
-  Sprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int* psprite_num);
-  int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, Sprite *new_sprite);
+  WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int* psprite_num);
+  int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, WindinkeditSprite *new_sprite);
   void windinkedit_screen_removeSprite(WindinkeditScreen* self, int sprite_num);
   int windinkedit_screen_findFirstAvailableSpriteSlot(WindinkeditScreen* self);
   int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* &surface);

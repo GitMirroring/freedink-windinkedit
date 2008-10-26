@@ -4,7 +4,7 @@
 #include "Engine.h"
 #include "Undo.h"
 #include "windinkedit-minimap.h"
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 #include "MainFrame.h"
 #include "Sequence.h"
 #include "Common.h" /* compensateScreenGap() */
@@ -20,13 +20,13 @@ using namespace std;
 /* Functions not currently used by the rest of the ported code */
 int windinkedit_map_placeSprite(WindinkeditMap *self, int screen, int x, int y, int stamp_p);
 int windinkedit_map_pickupSprite(WindinkeditMap *self);
-Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num);
+WindinkeditSprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num);
 void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y);
 void windinkedit_map_deleteScreen(WindinkeditMap *self, int screen_num);
 void windinkedit_map_newScreen(WindinkeditMap *self, int screen_num);
 void windinkedit_map_pasteScreen(WindinkeditMap *self, int screen_num, WindinkeditScreen* source_screen, int midi_num, int indoor);
 void windinkedit_map_changeScreenProperties(WindinkeditMap *self, int screen_num, const char* script, int midi_num, int indoor);
-void windinkedit_map_changeSpriteProperties(WindinkeditMap *self, int screen_num, int sprite_num, Sprite* new_sprite, Sprite* old_sprite);
+void windinkedit_map_changeSpriteProperties(WindinkeditMap *self, int screen_num, int sprite_num, WindinkeditSprite* new_sprite, WindinkeditSprite* old_sprite);
 
 void windinkedit_map_undoAction(WindinkeditMap *self);
 void windinkedit_map_redoAction(WindinkeditMap *self);
@@ -86,7 +86,7 @@ struct _WindinkeditMapPrivate {
   int screen_hover, x_hover, y_hover;	// x and y coordinates of mouse in relation to current screen
   int screen_x_hover, screen_y_hover;	// gives the row and column of the screen
   int screen_x_offset, screen_y_offset;	// how many pixels off the upper left screen is offset
-  Sprite* hover_sprite;
+  WindinkeditSprite* hover_sprite;
   int hover_sprite_num;
   struct rect screens_displayed;
   
@@ -346,7 +346,7 @@ void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y)
 	// Update status bar
 	mainWnd->updateMousePos(selfp->screen_hover + 1, selfp->x_hover + SIDEBAR_WIDTH, selfp->y_hover);
 
-	Sprite* new_hover_sprite = windinkedit_map_getSpriteClick(self, &selfp->hover_sprite_num);
+	WindinkeditSprite* new_hover_sprite = windinkedit_map_getSpriteClick(self, &selfp->hover_sprite_num);
 
 	if (new_hover_sprite != selfp->hover_sprite)
 	{
@@ -362,33 +362,29 @@ void windinkedit_map_undoAction(WindinkeditMap *self)
 
 void windinkedit_map_redoAction(WindinkeditMap *self)
 {
-	self->undo_buffer->redoAction();
+  self->undo_buffer->redoAction();
 }
 
-void windinkedit_map_setMouseSprite(WindinkeditMap *self, Sprite* sprite)
+void windinkedit_map_setMouseSprite(WindinkeditMap *self, WindinkeditSprite* sprite)
 {
-	if (sprite)
-	{
-		if (!self->mouseSprite)
-		{
-			self->mouseSprite = new Sprite();
-		}
-		memcpy(self->mouseSprite, sprite, sizeof(Sprite));
-	}
-	else
-	{
-		if (self->mouseSprite)
-		{
-			delete self->mouseSprite;
-			self->mouseSprite = NULL;
-		}
-	}
+  // free previous sprite reference if any
+  if (self->mouseSprite != NULL)
+    g_object_unref(self->mouseSprite);
+
+  if (sprite != NULL)
+    {
+      self->mouseSprite = WINDINKEDIT_SPRITE(g_object_ref(sprite));
+    }
+  else
+    {
+      self->mouseSprite = NULL;
+    }
 }
 
 void windinkedit_map_setVision(WindinkeditMap *self, int new_vision)
 {
-	self->cur_vision = new_vision;
-	mainWnd->updateVision(new_vision);
+  self->cur_vision = new_vision;
+  mainWnd->updateVision(new_vision);
 }
 
 // triggered by an undo action
@@ -422,7 +418,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 
 	vector<int> *screen_num = new vector<int>;
 	vector<int> *sprite_num = new vector<int>;
-	vector<Sprite*> *sprite_list = new vector<Sprite*>;
+	vector<WindinkeditSprite*> *sprite_list = new vector<WindinkeditSprite*>;
 
 	// use screenmatch when laying down sprites
 	if (selfp->screenmatch & (selfp->locked_screen == -1))
@@ -437,7 +433,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 		//cur_seq->getCenter(cur_frame, center_x, center_y);
 
 		struct rect sprite_bounds;
-		if (self->mouseSprite->getImageBounds(sprite_bounds) == false)
+		if (windinkedit_sprite_getImageBounds(self->mouseSprite, &sprite_bounds) == false)
 			return false;
 
 		int first_x_screen = (self->window.left + sprite_bounds.left) / (SCREEN_WIDTH + screen_gap);
@@ -453,8 +449,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 				cur_screen = y_screen * MAP_COLUMNS + x_screen;
 				if (self->screen[cur_screen] != NULL)
 				{
-					Sprite *new_sprite = new Sprite;
-					memcpy(new_sprite, self->mouseSprite, sizeof(Sprite));
+				  WindinkeditSprite *new_sprite = WINDINKEDIT_SPRITE(g_object_ref(self->mouseSprite));
 
 					// add sprite to screen
 					new_sprite->x = x + self->window.left - (x_screen * (SCREEN_WIDTH + screen_gap));
@@ -494,8 +489,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 		if (self->screen[cur_screen] == NULL)
 			return false;
 
-		Sprite *new_sprite = new Sprite;
-		memcpy(new_sprite, self->mouseSprite, sizeof(Sprite));
+		WindinkeditSprite *new_sprite = WINDINKEDIT_SPRITE(g_object_ref(self->mouseSprite));
 
 		new_sprite->x = x + self->window.left - (x_screen * (SCREEN_WIDTH + screen_gap));
 		new_sprite->y = y + self->window.top - (y_screen * (SCREEN_HEIGHT + screen_gap));
@@ -533,15 +527,15 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 
 // centers the mouse on the sprites position
 // (used by Undo)
-void windinkedit_map_loadMouseSprite(WindinkeditMap *self, Sprite* sprite, int screen_num)
+void windinkedit_map_loadMouseSprite(WindinkeditMap *self, WindinkeditSprite* sprite, int screen_num)
 {
 	// create a new mouse sprite if none exists already
-	if (self->mouseSprite == NULL)
+	if (self->mouseSprite != NULL)
 	{
-		self->mouseSprite = new Sprite();
+	  g_object_unref(self->mouseSprite);
 	}
 	
-	memcpy(self->mouseSprite, sprite, sizeof(Sprite));
+	self->mouseSprite = WINDINKEDIT_SPRITE(g_object_ref(sprite));
 
  	self->sprite_selector.currentSequence = self->mouseSprite->sequence;
  	self->sprite_selector.currentFrame = self->mouseSprite->frame;
@@ -570,20 +564,18 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 		return NULL;
 	
 	int sprite_num;
-	Sprite* temp_sprite;
+	WindinkeditSprite* temp_sprite;
 	if ((temp_sprite = windinkedit_screen_getSprite(self->screen[selfp->screen_hover], selfp->x_hover, selfp->y_hover, &sprite_num)) == NULL)
-		return false;
+	  return false;
 	
-
 	UNDO_ACTION* action = new UNDO_ACTION;
 	action->type = UT_SPRITE_PICKUP;
 	action->sprite_pickup.screen_num = selfp->screen_hover;
 	action->sprite_pickup.sprite_num = sprite_num;
-	action->sprite_pickup.new_mouse_sprite = new Sprite;
-	memcpy(action->sprite_pickup.new_mouse_sprite, temp_sprite, sizeof(Sprite));
+	action->sprite_pickup.new_mouse_sprite = temp_sprite;
 
-	selfp->mouseSprite_dx = temp_sprite->x - selfp->x_hover;
-	selfp->mouseSprite_dy = temp_sprite->y - selfp->y_hover;
+	selfp->mouseSprite_dx = action->sprite_pickup.new_mouse_sprite->x - selfp->x_hover;
+	selfp->mouseSprite_dy = action->sprite_pickup.new_mouse_sprite->y - selfp->y_hover;
 
 	{
 	  int seq = self->screen[selfp->screen_hover]->sprite[sprite_num]->sequence;
@@ -609,13 +601,15 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 }
 
 // returns pointer to sprite that was clicked on
-Sprite* windinkedit_map_getSpriteClick(WindinkeditMap *self, int* psprite_num)
+WindinkeditSprite* windinkedit_map_getSpriteClick(WindinkeditMap* self, int* psprite_num)
 {
-	// make sure the screen is valid
-	if (self->screen[selfp->screen_hover] == NULL)
-		return NULL;
-
-	return windinkedit_screen_getSprite(self->screen[selfp->screen_hover], selfp->x_hover, selfp->y_hover, psprite_num);
+  // make sure the screen is valid
+  if (self->screen[selfp->screen_hover] == NULL)
+    return NULL;
+  
+  return windinkedit_screen_getSprite(self->screen[selfp->screen_hover],
+				      selfp->x_hover, selfp->y_hover,
+				      psprite_num);
 }
 
 int windinkedit_map_drawScreens(WindinkeditMap *self)
@@ -758,11 +752,11 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 	// draw a box around the sprite the mouse is on top of
 	if (self->screenMode == SPRITE_MODE && selfp->hover_sprite != NULL && self->mouseSprite == NULL)
 	{
-		selfp->hover_sprite->getImageBounds(bounds);
+	  windinkedit_sprite_getImageBounds(selfp->hover_sprite, &bounds);
 
 		struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
 
-		if (fixBounds(bounds, clip_box))
+		if (fixBounds(bounds, &clip_box))
 		{
 			x_offset = (selfp->screen_x_hover - selfp->screens_displayed.left) * 
 				(SCREEN_WIDTH + screen_gap) + selfp->screen_x_offset;
@@ -790,7 +784,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
 				//struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
-				current_map->sequence[selfp->hover_sprite->sequence]->clipRenderHardness(x_offset, y_offset, selfp->hover_sprite, bounds);
+				current_map->sequence[selfp->hover_sprite->sequence]->clipRenderHardness(x_offset, y_offset, selfp->hover_sprite, &bounds);
 			}
 		}
 	}
@@ -810,63 +804,63 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 
 void windinkedit_map_trimSprite(WindinkeditMap *self, struct rect trim)
 {
-	Sprite *new_sprite = new Sprite;
-	memcpy(new_sprite, self->mouseSprite, sizeof(Sprite));
+  // Make a copy for Undo
+  WindinkeditSprite *new_sprite = windinkedit_sprite_copy(self->mouseSprite);
 
-	if (self->sequence[new_sprite->sequence] == NULL)
-		return;
+  if (self->sequence[new_sprite->sequence] == NULL)
+    return;
 
-	struct rect image_bounds;
-	if (self->mouseSprite->getImageBounds(image_bounds) == false)
-		return;
+  struct rect image_bounds;
+  if (windinkedit_sprite_getImageBounds(self->mouseSprite, &image_bounds) == 0/*false*/)
+    return;
 
-	int max_x = image_bounds.right - image_bounds.left;
-	int max_y = image_bounds.bottom - image_bounds.top;
+  int max_x = image_bounds.right - image_bounds.left;
+  int max_y = image_bounds.bottom - image_bounds.top;
 
-	if (new_sprite->trim_right == 0)
-	{
-		new_sprite->trim_left = 0;
-		new_sprite->trim_top = 0;
-		new_sprite->trim_right = max_x;
+  if (new_sprite->trim_right == 0)
+    {
+      new_sprite->trim_left = 0;
+      new_sprite->trim_top = 0;
+      new_sprite->trim_right = max_x;
+      new_sprite->trim_bottom = max_y;
+    }
+  
+  new_sprite->trim_left += (short)trim.left;
+  new_sprite->trim_top += (short)trim.top;
+  new_sprite->trim_right += (short)trim.right;
+  new_sprite->trim_bottom += (short)trim.bottom;
+  
+  if (new_sprite->trim_left < 0)
+    {
+      new_sprite->trim_left = 0;
+    }
+  
+  if (new_sprite->trim_top < 0)
+    {
+      new_sprite->trim_top = 0;
+    }
+  
+  if (new_sprite->trim_right > max_x)
+    {
+      new_sprite->trim_right = max_x;
+    }
+  
+  if (new_sprite->trim_bottom > max_y)
+    {
 		new_sprite->trim_bottom = max_y;
-	}
-
-	new_sprite->trim_left += (short)trim.left;
-	new_sprite->trim_top += (short)trim.top;
-	new_sprite->trim_right += (short)trim.right;
-	new_sprite->trim_bottom += (short)trim.bottom;
-
-	if (new_sprite->trim_left < 0)
-	{
-		new_sprite->trim_left = 0;
-	}
-
-	if (new_sprite->trim_top < 0)
-	{
-		new_sprite->trim_top = 0;
-	}
-
-	if (new_sprite->trim_right > max_x)
-	{
-		new_sprite->trim_right = max_x;
-	}
-
-	if (new_sprite->trim_bottom > max_y)
-	{
-		new_sprite->trim_bottom = max_y;
-	}
-
-	if (new_sprite->trim_left == 0 && new_sprite->trim_top == 0 
-		&& new_sprite->trim_right == max_x && new_sprite->trim_bottom == max_y)
-	{
-		// remove all trimming attributes from the sprite.
-		new_sprite->trim_left = 0;
-		new_sprite->trim_top = 0;
-		new_sprite->trim_right = 0;
-		new_sprite->trim_bottom = 0;
-	}
-
-	windinkedit_map_changeSpriteProperties(self, -1, -1, new_sprite, self->mouseSprite);
+    }
+  
+  if (new_sprite->trim_left == 0 && new_sprite->trim_top == 0 
+      && new_sprite->trim_right == max_x && new_sprite->trim_bottom == max_y)
+    {
+      // remove all trimming attributes from the sprite.
+      new_sprite->trim_left = 0;
+      new_sprite->trim_top = 0;
+      new_sprite->trim_right = 0;
+      new_sprite->trim_bottom = 0;
+    }
+  
+  windinkedit_map_changeSpriteProperties(self, -1, -1, new_sprite, self->mouseSprite);
 }
 
 // creates a new blank screen on the map
@@ -936,15 +930,14 @@ void windinkedit_map_changeScreenProperties(WindinkeditMap *self, int screen_num
 	}
 }
 
-void windinkedit_map_changeSpriteProperties(WindinkeditMap *self, int screen_num, int sprite_num, Sprite* new_sprite, Sprite* old_sprite)
+void windinkedit_map_changeSpriteProperties(WindinkeditMap *self, int screen_num, int sprite_num, WindinkeditSprite* new_sprite, WindinkeditSprite* old_sprite)
 {
 	UNDO_ACTION* action = new UNDO_ACTION;
 	action->type = UT_SPRITE_PROPERTIES_CHANGE;
 	action->sprite_property_change.screen_num = screen_num;
 	action->sprite_property_change.sprite_num = sprite_num;
 	action->sprite_property_change.new_sprite = new_sprite;	// pointer was passed in
-	action->sprite_property_change.old_sprite = new Sprite;
-	memcpy(action->sprite_property_change.old_sprite, old_sprite, sizeof(Sprite));
+	action->sprite_property_change.old_sprite = WINDINKEDIT_SPRITE(g_object_ref(old_sprite));
 
 	current_map->undo_buffer->addUndo(action);
 }
@@ -1017,9 +1010,9 @@ void windinkedit_map_drawScreen(WindinkeditMap *self, int cur_screen)
 	Blt(self->minimap->image, &dst_rect, lpddshidden, &src_rect);
 }
 
-Sprite* windinkedit_map_getMouseSprite(WindinkeditMap *self)
+WindinkeditSprite* windinkedit_map_getMouseSprite(WindinkeditMap *self)
 {
-  return self->mouseSprite;
+  return WINDINKEDIT_SPRITE(g_object_ref(self->mouseSprite));
 }
   
 void windinkedit_map_lock_screen(WindinkeditMap *self)
@@ -1055,7 +1048,7 @@ struct DUMMY_TILE_HARDNESS
 
 int windinkedit_map_open_dmod(WindinkeditMap *self)
 {
-	Game_Init();	// load up directdraw
+	Game_Init();	// load up SDL
 
 	if (!windinkedit_map_parse_dink_dat(self))
 	{
@@ -1339,7 +1332,7 @@ int windinkedit_map_parse_map_dat(WindinkeditMap *self, int screen_order[NUM_SCR
 	g_free(filename);
 
 	int map_location;
-	Sprite* new_sprite;
+	WindinkeditSprite* new_sprite;
 	int temp;
 
 	DUMMY_SPRITE sprite_data[MAX_SPRITES];
@@ -1397,15 +1390,15 @@ int windinkedit_map_parse_map_dat(WindinkeditMap *self, int screen_order[NUM_SCR
 			// check if there's anything in the sprite block
 			if (sprite_data[cur_sprite].sprite_exist == 1)
 			{
-				// found a sprite, now allocate the structure for it
-				new_sprite = new Sprite(sprite_data[cur_sprite]);
+			  // found a sprite, now allocate the structure for it
+			  new_sprite = windinkedit_sprite_new_from(&sprite_data[cur_sprite]);
 
-				self->screen[i]->sprite[cur_sprite] = new_sprite;
-				//next_sprite++;
+			  self->screen[i]->sprite[cur_sprite] = new_sprite;
+			  //next_sprite++;
 			}
 		}
-		if(!fread(self->screen[i]->script, BASE_SCRIPT_MAX_LENGTH, 1, stream))
-			return false;
+		if (!fread(self->screen[i]->script, BASE_SCRIPT_MAX_LENGTH, 1, stream))
+		  return false;
 	}
 
 	fclose(stream);
@@ -1822,11 +1815,11 @@ int windinkedit_map_save_map_dat(WindinkeditMap *self)
 			// check if there's anything in the sprite block
 			if (self->screen[i]->sprite[cur_sprite] != NULL)
 			{
-				self->screen[i]->sprite[cur_sprite]->formatOutput(sprite_data);
+			  windinkedit_sprite_formatOutput(self->screen[i]->sprite[cur_sprite], &sprite_data);
 
-				// write out a sprite block
-				if (fwrite(&sprite_data, sizeof(sprite_data), 1, stream) == 0)
-					return false;
+			  // write out a sprite block
+			  if (fwrite(&sprite_data, sizeof(sprite_data), 1, stream) == 0)
+			    return false;
 			}
 			else
 			{

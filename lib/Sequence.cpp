@@ -14,7 +14,7 @@
 #include "Globals.h"
 #include "GraphicsManager.h"
 #include "windinkedit-map.h"
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 #include "Structs.h"
 
 Sequence::Sequence(int sequence_num, char* graphics_path, int frame_delay, int type, int center_x, int center_y, 
@@ -173,7 +173,7 @@ FILE* Sequence::extractBitmap(char* bitmap_file)
 	return fastfile;
 }
 
-bool Sequence::getBounds(int frame, int size, struct rect &rect)
+bool Sequence::getBounds(int frame, int size, struct rect* rect)
 {
 	if (frame < 0 || frame >= MAX_FRAMES)
 		return false;
@@ -200,10 +200,10 @@ bool Sequence::getBounds(int frame, int size, struct rect &rect)
 
 	//lets try this
 
-	rect.left = long(double(-x) + x_buff);
-	rect.top = long(double(-y) + y_buff);
-	rect.right = long(double(frame_width[frame] - x) - x_buff);
-	rect.bottom = long(double(frame_height[frame] - y) - y_buff);
+	rect->left = long(double(-x) + x_buff);
+	rect->top = long(double(-y) + y_buff);
+	rect->right = long(double(frame_width[frame] - x) - x_buff);
+	rect->bottom = long(double(frame_height[frame] - y) - y_buff);
 
 	return true;
 }
@@ -388,7 +388,7 @@ int Sequence::render(int x, int y, int cur_frame)
 }
 
 // clips sprites to screens, offsets are screen locations
-int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect, int sprite_num, bool draw_info, SDL_Surface* &surface)
+int Sequence::clipRender(int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect &clip_rect, int sprite_num, bool draw_info, SDL_Surface* &surface)
 {
 	int cur_frame = cur_sprite->frame - 1;
 	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
@@ -406,7 +406,7 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct 
 
 	struct rect dest_rect;
 
-	if (getBounds(cur_frame, cur_sprite->size, dest_rect) == false)
+	if (getBounds(cur_frame, cur_sprite->size, &dest_rect) == false)
 		return false;
 
 	dest_rect.left		+= x;
@@ -538,7 +538,7 @@ int Sequence::clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct 
 	return true;
 }
 
-int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int sprite_num)
+int Sequence::drawSpriteInfo(int x_offset, int y_offset, WindinkeditSprite* cur_sprite, int sprite_num)
 {
 	int cur_frame = cur_sprite->frame - 1;
 	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
@@ -603,7 +603,7 @@ int Sequence::drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int
 
 
 // draws the sprite hardness'
-int Sequence::clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect)
+int Sequence::clipRenderHardness(int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect)
 {
 	size = cur_sprite->size;
 

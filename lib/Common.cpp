@@ -558,33 +558,33 @@ bool createDmodList(char* dink_path, wxListBox *dmod_list)
 
 ///////////////////////////////////////////////////////////
 
-bool fixBounds(struct rect &dest_box, struct rect &src_box, struct rect &clip_box)
+bool fixBounds(struct rect &dest_box, struct rect &src_box, struct rect* clip_box)
 {
-	if (dest_box.left < clip_box.left)
+	if (dest_box.left < clip_box->left)
 	{
-		src_box.left += clip_box.left - dest_box.left;
-		dest_box.left = clip_box.left;
+		src_box.left += clip_box->left - dest_box.left;
+		dest_box.left = clip_box->left;
 	}
 
-	if (dest_box.right > clip_box.right)
+	if (dest_box.right > clip_box->right)
 	{
-		src_box.right -= dest_box.right - clip_box.right;
-		dest_box.right = clip_box.right;
+		src_box.right -= dest_box.right - clip_box->right;
+		dest_box.right = clip_box->right;
 	}
 
 	if (dest_box.left >= dest_box.right)
 		return false;
 
-	if (dest_box.top < clip_box.top)
+	if (dest_box.top < clip_box->top)
 	{
-		src_box.top += clip_box.top - dest_box.top;
-		dest_box.top = clip_box.top;
+		src_box.top += clip_box->top - dest_box.top;
+		dest_box.top = clip_box->top;
 	}
 
-	if (dest_box.bottom > clip_box.bottom)
+	if (dest_box.bottom > clip_box->bottom)
 	{
-		src_box.bottom -= dest_box.bottom - clip_box.bottom;
-		dest_box.bottom = clip_box.bottom;
+		src_box.bottom -= dest_box.bottom - clip_box->bottom;
+		dest_box.bottom = clip_box->bottom;
 	}
 
 	if (dest_box.top >= dest_box.bottom)
@@ -595,7 +595,7 @@ bool fixBounds(struct rect &dest_box, struct rect &src_box, struct rect &clip_bo
 
 ///////////////////////////////////////////////////////////
 
-bool fixBounds(struct rect &box, struct rect &clip_box)
+bool fixBounds(struct rect &box, struct rect* clip_box)
 {
 	int temp; //used to hold for fixing boxes.
 
@@ -612,41 +612,41 @@ bool fixBounds(struct rect &box, struct rect &clip_box)
 		box.top = box.bottom;
 		box.bottom = temp;
 	}
-	if (clip_box.left > clip_box.right)
+	if (clip_box->left > clip_box->right)
 	{
-		temp = clip_box.right;
-		clip_box.right = clip_box.left;
-		clip_box.left = temp;
+		temp = clip_box->right;
+		clip_box->right = clip_box->left;
+		clip_box->left = temp;
 	}
-	if (clip_box.top > clip_box.bottom)
+	if (clip_box->top > clip_box->bottom)
 	{
-		temp = clip_box.top;
-		clip_box.top = clip_box.bottom;
-		clip_box.bottom = temp;
+		temp = clip_box->top;
+		clip_box->top = clip_box->bottom;
+		clip_box->bottom = temp;
 	}
 
 	//acctually clip the bounds.
-	if (box.left < clip_box.left)
+	if (box.left < clip_box->left)
 	{
-		box.left = clip_box.left;
+		box.left = clip_box->left;
 	}
 
-	if (box.right > clip_box.right)
+	if (box.right > clip_box->right)
 	{
-		box.right = clip_box.right;
+		box.right = clip_box->right;
 	}
 
 	if (box.left >= box.right)
 		return false;
 
-	if (box.top < clip_box.top)
+	if (box.top < clip_box->top)
 	{
-		box.top = clip_box.top;
+		box.top = clip_box->top;
 	}
 
-	if (box.bottom > clip_box.bottom)
+	if (box.bottom > clip_box->bottom)
 	{
-		box.bottom = clip_box.bottom;
+		box.bottom = clip_box->bottom;
 	}
 
 	if (box.top >= box.bottom)
@@ -720,7 +720,7 @@ int drawFilledBox(struct rect &box, int color, bool transparent, SDL_Surface* &s
 
 	struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
 
-	fixBounds(box, clip_box);
+	fixBounds(box, &clip_box);
 	
 	if (transparent)
 	{

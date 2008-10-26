@@ -5,6 +5,7 @@
 #include "rect.h"
 
 #include "Globals.h"
+#include "windinkedit-sprite.h"
 
 // DEFINES ////////////////////////////////////////////////
 
@@ -38,7 +39,6 @@ struct SET_FRAME_FRAME
 	int dest_frame;
 };
 
-class Sprite;
 struct GRAPHICQUE;
 
 class Sequence
@@ -61,13 +61,13 @@ public:
 	bool loadFrame(int cur_frame);
 	bool loadFrame(int cur_frame, char* bmp_file);
 
-	bool getBounds(int frame, int size, struct rect &rect);
+	bool getBounds(int frame, int size, struct rect* rect);
 	bool getCenter(int frame, int size, int& center_x, int& center_y);
 
 	int render(int x, int y, int cur_frame);
-	int clipRender(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect, int sprite_num, bool draw_info, SDL_Surface* &surface);
-	int drawSpriteInfo(int x_offset, int y_offset, Sprite* cur_sprite, int sprite_num);
-	int clipRenderHardness(int x_offset, int y_offset, Sprite* cur_sprite, struct rect &clip_rect);
+	int clipRender(int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect &clip_rect, int sprite_num, bool draw_info, SDL_Surface* &surface);
+	int drawSpriteInfo(int x_offset, int y_offset, WindinkeditSprite* cur_sprite, int sprite_num);
+	int clipRenderHardness(int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect);
 	
 	// for cases where the frame info is different
 	FRAME_INFO* frame_info[MAX_FRAMES];

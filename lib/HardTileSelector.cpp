@@ -561,7 +561,7 @@ int HardTileSelector::renderHardness(int x, int y, int &hard_tile_num, bool tran
 	struct rect src_rect = {0, 0, TILEWIDTH, TILEHEIGHT};
 	struct rect clip_rect = {0, 0, current_map->window_width, current_map->window_height};
 
-	if (fixBounds(dest_rect, src_rect, clip_rect) == false)
+	if (fixBounds(dest_rect, src_rect, &clip_rect) == false)
 		return false;
 
 	if (hardTileSurface[hard_tile_num] == NULL)

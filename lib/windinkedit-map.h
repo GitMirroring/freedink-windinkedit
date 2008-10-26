@@ -13,8 +13,8 @@ extern "C"
 #include "SpriteSelector.h"
 #include "windinkedit-minimap.h"
 #include "windinkedit-screen.h"
+#include "windinkedit-sprite.h"
 class HardTileSelector;
-class Sprite;
 class ImportMap;
 class Undo;
 class Sequence;
@@ -41,7 +41,7 @@ class Sequence;
     
     int render_state;
     int screenMode;
-    Sprite* mouseSprite;
+    WindinkeditSprite* mouseSprite;
     
     ImportMap* import_map;
     WindinkeditScreen* screen[NUM_SCREENS];
@@ -78,9 +78,9 @@ class Sequence;
   /* API. */
   int windinkedit_map_drawScreens(WindinkeditMap *self);
 
-  Sprite* windinkedit_map_getMouseSprite(WindinkeditMap *self);
-  void    windinkedit_map_loadMouseSprite(WindinkeditMap *self, Sprite* sprite, int screen_num);
-  void    windinkedit_map_setMouseSprite(WindinkeditMap *self, Sprite* sprite);
+  WindinkeditSprite* windinkedit_map_getMouseSprite(WindinkeditMap *self);
+  void    windinkedit_map_loadMouseSprite(WindinkeditMap *self, WindinkeditSprite* sprite, int screen_num);
+  void    windinkedit_map_setMouseSprite(WindinkeditMap *self, WindinkeditSprite* sprite);
   
   void windinkedit_map_placeTiles(WindinkeditMap *self, int first_x_tile, int first_y_tile, int width, int height, 
 				  TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2]);

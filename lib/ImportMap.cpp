@@ -12,7 +12,7 @@
 #include "windinkedit-map.h"
 #include "windinkedit-minimap.h"
 #include "windinkedit-screen.h"
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 #include "Undo.h"
 
 /////////////////// Functions
@@ -171,9 +171,9 @@ int ImportMap::importScreen(gchar *pathname, int src_screen, int dest_screen)
 	// advance to sprite data
 	fseek(stream, 540, SEEK_CUR);
 
-	Sprite* new_sprite;
+	WindinkeditSprite* new_sprite;
 
-	memset(current_map->screen[dest_screen]->sprite, 0 , MAX_SPRITES * sizeof(int));
+	memset(current_map->screen[dest_screen]->sprite, 0 , MAX_SPRITES * sizeof(WindinkeditSprite*));
 
 	DUMMY_SPRITE sprite_data[MAX_SPRITES];
 
@@ -189,11 +189,11 @@ int ImportMap::importScreen(gchar *pathname, int src_screen, int dest_screen)
 		// check if there's anything in the sprite block
 		if (sprite_data[cur_sprite].sprite_exist == true)
 		{
-			// found a sprite, now allocate the structure for it
-			new_sprite = new Sprite(sprite_data[cur_sprite]);
-
-			current_map->screen[dest_screen]->sprite[next_sprite] = new_sprite;
-			next_sprite++;
+		  // found a sprite, now allocate the structure for it
+		  new_sprite = windinkedit_sprite_new_from(&sprite_data[cur_sprite]);
+		  
+		  current_map->screen[dest_screen]->sprite[next_sprite] = new_sprite;
+		  next_sprite++;
 		}
 	}
 

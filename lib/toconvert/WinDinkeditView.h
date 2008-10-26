@@ -5,17 +5,17 @@
 #endif
 
 #include "WinDinkedit.h"
+#include "windinkedit-sprite.h"
 
 #ifndef _WINDINKEDITVIEW_H
 #define _WINDINKEDITVIEW_H
 
-class Sprite;
 class CWinDinkeditDoc;
 
 class CWinDinkeditView : public wxView
 {
 public:
-	void displaySpriteMenu(Sprite* sprite, int screen_num, int sprite_num, int x, int y);
+	void displaySpriteMenu(WindinkeditSprite* sprite, int screen_num, int sprite_num, int x, int y);
 	void displayScreenMenu(int screen, int x, int y);
 	void gainFocus();
 

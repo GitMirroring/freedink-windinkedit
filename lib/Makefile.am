@@ -12,10 +12,11 @@ libwindinkedit_la_SOURCES = windinkedit-main.cpp windinkedit-main.h	\
 	ImportMap.h LeftView.cpp LeftView.h MainFrame.cpp MainFrame.h	\
 	rect.c rect.h resource.h SDL_port.cpp SDL_port.h		\
 	windinkedit-screen.cpp windinkedit-screen.h Sequence.cpp	\
-	Sequence.h Sprite.cpp Sprite.h SpriteSelector.cpp		\
-	SpriteSelector.h Structs.h Tile.cpp Tile.h TileSelector.cpp	\
-	TileSelector.h Tools.cpp Tools.h Undo.cpp Undo.h vgasys_fon.c	\
-	vgasys_fon.h WinDinkeditDoc.cpp WinDinkeditDoc.h
+	Sequence.h windinkedit-sprite.cpp windinkedit-sprite.h		\
+	SpriteSelector.cpp SpriteSelector.h Structs.h Tile.cpp Tile.h	\
+	TileSelector.cpp TileSelector.h Tools.cpp Tools.h Undo.cpp	\
+	Undo.h vgasys_fon.c vgasys_fon.h WinDinkeditDoc.cpp		\
+	WinDinkeditDoc.h
 libwindinkedit_la_CFLAGS = $(GLIB_CFLAGS) $(GOBJECT_CFLAGS)
 libwindinkedit_la_CXXFLAGS = $(libwindinkedit_la_CFLAGS)
 libwindinkedit_la_LIBS = $(GLIB_LIBS) $(GOBJECT_LIBS)

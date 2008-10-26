@@ -12,7 +12,7 @@
 #include "windinkedit-minimap.h"
 #include "Engine.h"
 #include "SpriteSelector.h"
-#include "Sprite.h"
+#include "windinkedit-sprite.h"
 #include "Tile.h"
 
 #include "MainFrame.h"
@@ -306,7 +306,7 @@ void Undo::doAction(UNDO_ACTION* action)
 		windinkedit_screen_removeSprite(current_map->screen[screen_num], action->sprite_pickup.sprite_num);
 		
 		// load the sprite into the mouse sprite
-		Sprite* pickup_sprite = action->sprite_pickup.new_mouse_sprite;
+		WindinkeditSprite* pickup_sprite = action->sprite_pickup.new_mouse_sprite;
 		windinkedit_map_loadMouseSprite(current_map, pickup_sprite, screen_num);
 		
 		current_map->miniupdated[screen_num] = false;
@@ -319,7 +319,7 @@ void Undo::doAction(UNDO_ACTION* action)
 
 		for (int i = 0; i < action->sprite_place.sprite_list->size(); i++)
 		{
-			Sprite* place_sprite = (*action->sprite_place.sprite_list)[i];
+			WindinkeditSprite* place_sprite = (*action->sprite_place.sprite_list)[i];
 			int sprite_num = (*action->sprite_place.sprite_num)[i];
 			windinkedit_screen_addSprite(current_map->screen[(*action->sprite_place.screen_num)[i]],
 						     sprite_num, place_sprite);
@@ -635,7 +635,7 @@ void Undo::undoAction()
 		// delete the mouseSprite
 		windinkedit_map_setMouseSprite(current_map, NULL);
 
-		Sprite* place_sprite = action->sprite_pickup.new_mouse_sprite;
+		WindinkeditSprite* place_sprite = action->sprite_pickup.new_mouse_sprite;
 		int sprite_num = action->sprite_pickup.sprite_num;
 		
 		// place the mouseSprite back on the screen
@@ -660,7 +660,7 @@ void Undo::undoAction()
 			return;
 		
 		// load the sprite into the mouse sprite
-		Sprite* place_sprite = (*action->sprite_place.sprite_list)[0];
+		WindinkeditSprite* place_sprite = (*action->sprite_place.sprite_list)[0];
 		windinkedit_map_loadMouseSprite(current_map, (*action->sprite_place.sprite_list)[0], 
 			(*action->sprite_place.screen_num)[0]);
 
