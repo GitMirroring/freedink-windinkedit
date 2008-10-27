@@ -152,8 +152,8 @@ ___finalize(GObject *obj)
 
 
 static void
-___class_init (gpointer g_class,
-	       gpointer g_class_data)
+___class_init(gpointer g_class,
+	      gpointer g_class_data)
 {
   GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
   WindinkeditMinimapClass *klass = WINDINKEDIT_MINIMAP_CLASS (g_class);
@@ -192,7 +192,7 @@ ___class_init (gpointer g_class,
 		 G_TYPE_INT);
 }
 
-GType windinkedit_minimap_get_type (void)
+GType windinkedit_minimap_get_type()
 {
   static GType type = 0;
   if (type == 0) {
@@ -290,8 +290,8 @@ int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filenam
 
 int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
 {
-  self->image = graphics_manager.allocateSurface(MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
-  selfp->buf = graphics_manager.allocateSurface(SCREEN_WIDTH, SCREEN_HEIGHT);
+  self->image = windinkedit_graphics_manager_allocateSurface(graphics_manager, MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
+  selfp->buf = windinkedit_graphics_manager_allocateSurface(graphics_manager, SCREEN_WIDTH, SCREEN_HEIGHT);
   
   windinkedit_minimap_loadSquare(self, SQUARE_EMPTY_NAME, SQUARE_EMPTY);
   windinkedit_minimap_loadSquare(self, SQUARE_USED_NAME, SQUARE_USED);

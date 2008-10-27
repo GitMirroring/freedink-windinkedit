@@ -13,7 +13,7 @@
 #include "windinkedit-screen.h"
 #include "windinkedit-tile.h"
 #include "Colors.h"
-#include "GraphicsManager.h"
+#include "windinkedit-graphics-manager.h"
 #include "Common.h"
 #include "Undo.h"
 
@@ -269,7 +269,7 @@ int HardTileSelector::renderHardness(int hard_tile_num, bool transparent)
 
   	if (current_map->hard_tile_selector->hardTileSurface[hard_tile_num])
 	{
-		graphics_manager.moveLocation(current_map->hard_tile_selector->graphic_que_location[hard_tile_num]);
+	  windinkedit_graphics_manager_moveLocation(graphics_manager, current_map->hard_tile_selector->graphic_que_location[hard_tile_num]);
 
 		if (transparent)
 		{
@@ -569,7 +569,7 @@ int HardTileSelector::renderHardness(int x, int y, int &hard_tile_num, bool tran
 
   	if (hardTileSurface[hard_tile_num])
 	{
-		graphics_manager.moveLocation(graphic_que_location[hard_tile_num]);
+	  windinkedit_graphics_manager_moveLocation(graphics_manager, graphic_que_location[hard_tile_num]);
 
 		// blt to destination surface
 		Blt(lpddsback, &dest_rect, hardTileSurface[hard_tile_num], &src_rect);
@@ -619,9 +619,9 @@ int HardTileSelector::loadSurface(int hard_tile_num)
 // 	ddsd.dwHeight = TILEHEIGHT;
 
 	// create the surface
-	hardTileSurface[hard_tile_num] = graphics_manager.allocateSurface(TILEWIDTH, TILEHEIGHT);
+	hardTileSurface[hard_tile_num] = windinkedit_graphics_manager_allocateSurface(graphics_manager, TILEWIDTH, TILEHEIGHT);
 
-	graphic_que_location[hard_tile_num] = graphics_manager.addGraphic(&hardTileSurface[hard_tile_num]);
+	graphic_que_location[hard_tile_num] = windinkedit_graphics_manager_addGraphic(graphics_manager, &hardTileSurface[hard_tile_num]);
 
 
 	unsigned char *buffer = new unsigned char[TILEHEIGHT * TILEWIDTH * colorformat];

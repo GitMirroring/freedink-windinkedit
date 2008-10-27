@@ -5,7 +5,7 @@
 
 #include "windinkedit-map.h"
 #include "Engine.h"
-#include "GraphicsManager.h"
+#include "windinkedit-graphics-manager.h"
 #include "Colors.h"
 #include "Common.h"
 
@@ -175,7 +175,7 @@ int windinkedit_tile_loadSurface(WindinkeditTile* self)
 			}
 	}
 
-	selfp->graphic_que_location = graphics_manager.addGraphic(&selfp->image);
+	selfp->graphic_que_location = windinkedit_graphics_manager_addGraphic(graphics_manager, &selfp->image);
 
 	return true;
 }
@@ -202,7 +202,7 @@ int windinkedit_tile_renderAll(WindinkeditTile* self, int x, int y, int dest_wid
 	// blt to destination surface
 	Blt(lpddsback, &dest_rect, selfp->image, NULL);
 
-	graphics_manager.moveLocation(selfp->graphic_que_location);
+	windinkedit_graphics_manager_moveLocation(graphics_manager, selfp->graphic_que_location);
 
 	return true;
 } // end render
@@ -231,7 +231,7 @@ int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int ti
 	// blt to destination surface
 	Blt(surface, &dest_rect, selfp->image, &source_rect);
 
-	graphics_manager.moveLocation(selfp->graphic_que_location);
+	windinkedit_graphics_manager_moveLocation(graphics_manager, selfp->graphic_que_location);
 
 	return true;
 }

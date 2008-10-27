@@ -22,6 +22,8 @@ extern "C"
     mapRect.right = lpddsback->w;
     mapRect.bottom = lpddsback->h;
 
+    graphics_manager = WINDINKEDIT_GRAPHICS_MANAGER(g_object_new(WINDINKEDIT_TYPE_GRAPHICS_MANAGER, NULL));
+
     colorformat = lpddsback->format->BytesPerPixel;
     main_dink_path = g_strdup("/downloads/dink");      /* global var */
     dink_path      = g_strdup("/downloads/dink/dink"); /* global var */

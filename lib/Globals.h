@@ -28,7 +28,7 @@
 #include <glib.h>
 #include "SDL.h"
 #include "rect.h"
-#include "GraphicsManager.h"
+#include "windinkedit-graphics-manager.h"
 
 #ifndef __TYPEDEF_WINDINKEDIT_MAP__
 #define __TYPEDEF_WINDINKEDIT_MAP__
@@ -159,28 +159,28 @@ extern WindinkeditTile* tileBmp[MAX_TILE_BMPS];
 
 extern WindinkeditSpriteEditor* spriteeditor;
 
-extern GraphicsManager graphics_manager;
+extern WindinkeditGraphicsManager* graphics_manager;
 
 extern unsigned char vision_used[VISIONS_TRACKED];
 extern unsigned char new_vision_used[VISIONS_TRACKED];
 
-extern bool need_resizing;
-extern bool sprite_hard;
-extern bool displayhardness;
-extern bool show_sprite_info;
-extern bool show_minimap_progress;
-extern bool optimize_dink_ini;
-extern bool fast_minimap_update;
-extern bool hover_sprite_info;
-extern bool hover_sprite_hardness;
-extern bool help_text;
+extern int/*bool*/ need_resizing;
+extern int/*bool*/ sprite_hard;
+extern int/*bool*/ displayhardness;
+extern int/*bool*/ show_sprite_info;
+extern int/*bool*/ show_minimap_progress;
+extern int/*bool*/ optimize_dink_ini;
+extern int/*bool*/ fast_minimap_update;
+extern int/*bool*/ hover_sprite_info;
+extern int/*bool*/ hover_sprite_hardness;
+extern int/*bool*/ help_text;
 
 extern int screen_gap;
 extern int max_undo_level;
 extern int auto_save_time;
 extern int tile_brush_size;
 
-extern bool update_minimap;
+extern int/*bool*/ update_minimap;
 
 extern gchar *main_dink_path;	// pathname to dink directory
 extern gchar *dink_path;	// pathname to dink dmod directory

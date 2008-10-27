@@ -20,7 +20,7 @@
 #include "windinkedit-minimap.h"
 #include "windinkedit-screen.h"
 #include "windinkedit-sprite-editor.h"
-#include "GraphicsManager.h"
+#include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "SpriteSelector.h"
 #include "Colors.h"
@@ -93,7 +93,7 @@ int resize_map_window(int new_width, int new_height)
 
 void Game_Shutdown()
 {
-	graphics_manager.empty();
+	windinkedit_graphics_manager_empty(graphics_manager);
 
 	// release the secondary surface
 	if (lpddsback != NULL)
@@ -274,7 +274,7 @@ int Game_Main(void)
 
 	SDL_Flip(lpddsback);
 
-	graphics_manager.checkMemory();
+	windinkedit_graphics_manager_checkMemory(graphics_manager);
 
 	return true;
 }

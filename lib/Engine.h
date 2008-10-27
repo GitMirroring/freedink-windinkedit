@@ -2,8 +2,6 @@
 #define _ENGINE_H_
 
 #include "rect.h"
-class SpriteSelector;
-class TileSelector;
 
 extern bool draw_box;
 extern int mouse_x_position, mouse_y_position;

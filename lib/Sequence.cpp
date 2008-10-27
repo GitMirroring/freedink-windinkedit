@@ -12,7 +12,7 @@
 #include "Common.h"
 #include "gfx_fonts.h"
 #include "Globals.h"
-#include "GraphicsManager.h"
+#include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "windinkedit-sprite.h"
 #include "Structs.h"
@@ -305,7 +305,7 @@ bool Sequence::loadFrame(int cur_frame, char* bmp_file)
 	SDL_SetColorKey(frame_image[cur_frame], SDL_SRCCOLORKEY, color_key);
 
 	// add the frame to the graphics manager
-	graphic_que_location[cur_frame] = graphics_manager.addGraphic(&frame_image[cur_frame]);
+	graphic_que_location[cur_frame] = windinkedit_graphics_manager_addGraphic(graphics_manager, &frame_image[cur_frame]);
 
 	return true;
 }
@@ -382,7 +382,7 @@ int Sequence::render(int x, int y, int cur_frame)
 	Blt(lpddsback, &dest_rect, frame_image[cur_frame], NULL);
 
 	// notify the graphics manager that the graphic was just used
-	graphics_manager.moveLocation(graphic_que_location[cur_frame]);
+	windinkedit_graphics_manager_moveLocation(graphics_manager, graphic_que_location[cur_frame]);
 
 	return true;
 }
@@ -529,7 +529,7 @@ int Sequence::clipRender(int x_offset, int y_offset, WindinkeditSprite* cur_spri
 	}
 
 	// notify the graphics manager that the graphic was just used
-	graphics_manager.moveLocation(graphic_que_location[cur_frame]);
+	windinkedit_graphics_manager_moveLocation(graphics_manager, graphic_que_location[cur_frame]);
 
 	//should I draw it now?
 	if (draw_info)

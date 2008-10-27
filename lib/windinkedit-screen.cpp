@@ -63,7 +63,7 @@ ___class_init (gpointer g_class,
 	       gpointer g_class_data)
 {
   GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
-  WindinkeditMinimapClass *klass = WINDINKEDIT_MINIMAP_CLASS (g_class);
+  WindinkeditScreenClass *klass = WINDINKEDIT_SCREEN_CLASS (g_class);
   gobject_class->finalize = ___finalize;
 
   parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));

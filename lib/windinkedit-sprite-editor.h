@@ -56,7 +56,6 @@ extern "C"
 
   struct _WindinkeditSpriteEditorClass {
     GObjectClass parent;
-    guint progress_signal_id;
   };
 
   /* used by WINDINKEDIT_TYPE_SPRITE_EDITOR */

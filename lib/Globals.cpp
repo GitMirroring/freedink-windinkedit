@@ -53,22 +53,22 @@ WindinkeditTile* tileBmp[MAX_TILE_BMPS];
 
 WindinkeditSpriteEditor* spriteeditor;
 
-GraphicsManager graphics_manager;
+WindinkeditGraphicsManager* graphics_manager = NULL;
 
 unsigned char vision_used[VISIONS_TRACKED];
 unsigned char new_vision_used[VISIONS_TRACKED];
 
-bool need_resizing = true;
-bool displayhardness = false;
-bool sprite_hard = false;
-bool show_sprite_info = false;
-bool show_minimap_progress = true;
-bool optimize_dink_ini = false;
-bool fast_minimap_update = true;
-bool hover_sprite_info = false;
-bool hover_sprite_hardness = false;
-bool help_text = true;
-bool update_minimap = false;
+int/*bool*/ need_resizing = true;
+int/*bool*/ displayhardness = false;
+int/*bool*/ sprite_hard = false;
+int/*bool*/ show_sprite_info = false;
+int/*bool*/ show_minimap_progress = true;
+int/*bool*/ optimize_dink_ini = false;
+int/*bool*/ fast_minimap_update = true;
+int/*bool*/ hover_sprite_info = false;
+int/*bool*/ hover_sprite_hardness = false;
+int/*bool*/ help_text = true;
+int/*bool*/ update_minimap = false;
 
 int screen_gap = 10;
 int max_undo_level = 50;
