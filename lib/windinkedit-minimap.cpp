@@ -124,7 +124,7 @@ ___dispose (GObject *obj)
   g_object_unref(selfp->map);
 
   /* Chain up to the parent class */
-  G_OBJECT_CLASS (parent_class)->dispose (obj);
+  G_OBJECT_CLASS(parent_class)->dispose(obj);
 }
 
 /**
@@ -145,6 +145,9 @@ ___finalize(GObject *obj)
       if (selfp->mapSquareImage[i] != NULL)
 	SDL_FreeSurface(selfp->mapSquareImage[i]);
     }
+
+  /* Chain up to the parent class */
+  G_OBJECT_CLASS(parent_class)->finalize(obj);
 }
 
 

@@ -97,6 +97,9 @@ ___finalize(GObject *obj)
       SDL_FreeSurface(selfp->image);
       selfp->image = NULL;
     }
+
+  /* Chain up to the parent class */
+  G_OBJECT_CLASS(parent_class)->finalize(obj);
 }
 
 

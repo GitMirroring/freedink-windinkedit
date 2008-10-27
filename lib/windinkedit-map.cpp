@@ -216,7 +216,7 @@ ___dispose (GObject *obj)
     }
 
   /* Chain up to the parent class */
-  G_OBJECT_CLASS (parent_class)->dispose (obj);
+  G_OBJECT_CLASS(parent_class)->dispose(obj);
 }
 
 static void
@@ -233,7 +233,7 @@ ___finalize (GObject *obj)
   Game_Shutdown();
 
   /* Chain up to the parent class */
-  G_OBJECT_CLASS (parent_class)->finalize (obj);
+  G_OBJECT_CLASS(parent_class)->finalize(obj);
 }
 
 

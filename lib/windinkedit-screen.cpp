@@ -18,6 +18,8 @@
 /**         **/
 /*************/
 
+static GObjectClass *parent_class = NULL;
+
 static void
 ___instance_init(GTypeInstance   *instance,
 		 gpointer         g_class)
@@ -32,7 +34,6 @@ ___instance_init(GTypeInstance   *instance,
   
   // set base script to nothing.
   memset(self->script, 0, BASE_SCRIPT_MAX_LENGTH);
-
 }
 
 /**
@@ -52,6 +53,9 @@ ___finalize(GObject *obj)
 	  self->sprite[i] = NULL;
 	}
     }
+
+  /* Chain up to the parent class */
+  G_OBJECT_CLASS(parent_class)->finalize(obj);
 }
 
 static void
@@ -59,7 +63,10 @@ ___class_init (gpointer g_class,
 	       gpointer g_class_data)
 {
   GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
+  WindinkeditMinimapClass *klass = WINDINKEDIT_MINIMAP_CLASS (g_class);
   gobject_class->finalize = ___finalize;
+
+  parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));
 }
 
 GType windinkedit_screen_get_type (void)
