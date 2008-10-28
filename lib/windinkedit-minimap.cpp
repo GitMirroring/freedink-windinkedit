@@ -359,9 +359,11 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 				 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
 		}
 	      selfp->map->miniupdated[cur_screen] = true;
-	      g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
-			    0 /* details */, cur_screen);
 	    }
+	  /* Emit the signal at each line rather than each square
+	     because the Gtk progressbar is quite slow to refresh. */
+	  g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
+			0 /* details */, cur_screen);
 	  dst_rect.left += SQUARE_WIDTH;
 	  dst_rect.right += SQUARE_WIDTH;
 	}

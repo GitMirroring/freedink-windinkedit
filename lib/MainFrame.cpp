@@ -12,7 +12,7 @@
 #include "Engine.h"
 #include "windinkedit-map.h"
 
-#include "resource.h"
+//#include "resource.h"
 
 CMainFrame* mainWnd;
 
@@ -58,10 +58,10 @@ END_EVENT_TABLE()
 static unsigned int indicators[] =
 {
   //	ID_SEPARATOR,           // status line indicator
-	ID_INDICATOR_MOUSE,
-	ID_INDICATOR_VISION,
-	ID_INDICATOR_SCR_MATCH,
-	ID_INDICATOR_SPR_HARD,
+//	ID_INDICATOR_MOUSE,
+//	ID_INDICATOR_VISION,
+//	ID_INDICATOR_SCR_MATCH,
+//	ID_INDICATOR_SPR_HARD,
 //	ID_SEPARATOR,
 
 //	ID_INDICATOR_CAPS,

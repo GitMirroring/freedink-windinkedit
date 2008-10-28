@@ -1,24 +1,29 @@
-#include <wx/wxprec.h>
+/**
+ * Default colors definition
 
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-#include <wx/wxprec.h>
+ * Copyright (C) 2001, 2002  Gary Hertel
+ * Copyright (C) 2002, 2003  Michael S. Braecklein Jr.
+ * Copyright (C) 2008  Sylvain Beucler
 
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-#include <wx/wxprec.h>
+ * This file is part of GNU FreeDink
 
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
+ * GNU FreeDink is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License as
+ * published by the Free Software Foundation; either version 3 of the
+ * License, or (at your option) any later version.
 
+ * GNU FreeDink is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see
+ * <http://www.gnu.org/licenses/>.
+ */
 
 #include "Colors.h"
 #include "Globals.h"
-
-#include "Engine.h"
 
 Uint32 color_black;
 Uint32 color_white;
@@ -50,7 +55,7 @@ Uint32 help_text_color;
 
 int colorformat;
 
-int setColors()
+void setColors()
 {
   color_black                   = DDColorMatch(lpddsback,   0,   0,   0);
   color_white                   = DDColorMatch(lpddsback, 255, 255, 255);
@@ -77,8 +82,6 @@ int setColors()
   color_polygon_fill_hardness   = DDColorMatch(lpddsback, 255,   0,   0);
 
   help_text_color               = color_yellow;
-
-  return true;
 }
 
 //-----------------------------------------------------------------------------

@@ -1,11 +1,4 @@
-#include <wx/wxprec.h>
-
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
 // INCLUDES ///////////////////////////////////////////////
-#include <wx/dirdlg.h>
-
 #include "SDL.h"
 #include "SDL_gfxPrimitives.h"
 #include "SDL_port.h"
@@ -17,15 +10,10 @@
 #include "windinkedit-map.h"
 //#include "windinkedit-minimap.h"
 
-#include <fstream>
-using namespace std;
+// #include <fstream>
+// using namespace std;
 
 #define MAX_DMOD_NAME_LENGTH	20
-
-wxString getDmodName(wxString dmod_path)
-{
-  return dmod_path.AfterLast(wxT('/'));
-}
 
 // reads the windinkedit ini file
 bool readWDEIni()
@@ -273,10 +261,10 @@ bool readDinksmallwoodIni(char* path)
 	return true;
 }
 
-bool readDmodDiz(char* path, wxString &dmod_title, wxString &copyright1, 
-				 wxString &copyright2, wxString &description)
-{
-	printf("readDmodDiz: TODO\n");
+// bool readDmodDiz(char* path, wxString &dmod_title, wxString &copyright1, 
+// 				 wxString &copyright2, wxString &description)
+// {
+// 	printf("readDmodDiz: TODO\n");
 // 	char dmod_diz_path[256];
 
 // 	sprintf(dmod_diz_path, "%s\\dmod.diz", path);
@@ -306,29 +294,29 @@ bool readDmodDiz(char* path, wxString &dmod_title, wxString &copyright1,
 // 		description += "\n";
 // 	}
 
-	return true;
-}
+// 	return true;
+// }
 
 // writes out the dmod.diz file for the dmod
-bool writeDmodDiz(char* path, char* dmod_title, char* copyright1, char* copyright2, char* description)
-{
-	char dmod_diz_path[256];
+// bool writeDmodDiz(char* path, char* dmod_title, char* copyright1, char* copyright2, char* description)
+// {
+// 	char dmod_diz_path[256];
 
-	sprintf(dmod_diz_path, "%s\\dmod.diz", path);
+// 	sprintf(dmod_diz_path, "%s\\dmod.diz", path);
 
-	// open the dink.diz file
-	ofstream dmod_diz(dmod_diz_path);
+// 	// open the dink.diz file
+// 	ofstream dmod_diz(dmod_diz_path);
 
-	if (dmod_diz == NULL)
-		return false;
+// 	if (dmod_diz == NULL)
+// 		return false;
 
-	dmod_diz << dmod_title << endl;
-	dmod_diz << copyright1 << endl;
-	dmod_diz << copyright2 << endl;
-	dmod_diz << description << endl;
+// 	dmod_diz << dmod_title << endl;
+// 	dmod_diz << copyright1 << endl;
+// 	dmod_diz << copyright2 << endl;
+// 	dmod_diz << description << endl;
 
-	return true;
-}
+// 	return true;
+// }
 
 
 void CopyAllFiles(char path_in[PATH_MAX], char path_out[PATH_MAX], char sub_path[PATH_MAX])
@@ -512,9 +500,9 @@ void compensateScreenGap(int &x, int &y)
 // 	}
 // }
 
-bool createDmodList(char* dink_path, wxListBox *dmod_list)
-{
-	printf("createDmodList: TODO\n");
+// bool createDmodList(char* dink_path, wxListBox *dmod_list)
+// {
+// 	printf("createDmodList: TODO\n");
 // 	HANDLE hFind;
 // 	WIN32_FIND_DATA dataFind;
 // 	/*BOOL*/int bMoreFiles = /*TRUE*/1;
@@ -553,8 +541,8 @@ bool createDmodList(char* dink_path, wxListBox *dmod_list)
 
 // 	FindClose(hFind);
 
-	return true;
-}
+// 	return true;
+// }
 
 ///////////////////////////////////////////////////////////
 
