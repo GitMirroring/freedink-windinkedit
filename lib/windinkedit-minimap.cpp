@@ -291,7 +291,10 @@ int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filenam
 int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
 {
   self->image = windinkedit_graphics_manager_allocateSurface(graphics_manager, MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
-  selfp->buf = windinkedit_graphics_manager_allocateSurface(graphics_manager, SCREEN_WIDTH, SCREEN_HEIGHT);
+  /* Work-around a bug in SDL_gfx, where resizing a minimal surface
+     adds a black line at the right of the resized surface: */
+  //selfp->buf = windinkedit_graphics_manager_allocateSurface(graphics_manager, SCREEN_WIDTH, SCREEN_HEIGHT);
+  selfp->buf = windinkedit_graphics_manager_allocateSurface(graphics_manager, MINI_MAP_WIDTH, MINI_MAP_HEIGHT);
   
   windinkedit_minimap_loadSquare(self, SQUARE_EMPTY_NAME, SQUARE_EMPTY);
   windinkedit_minimap_loadSquare(self, SQUARE_USED_NAME, SQUARE_USED);
@@ -347,7 +350,9 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 		  windinkedit_screen_drawTiles(selfp->map->screen[cur_screen], 0, 0, selfp->buf);
 		  windinkedit_screen_drawSprites(selfp->map->screen[cur_screen], 0, 0, clip_box, selfp->buf);
 		  // Update minimap
-		  BltStretch(self->image, &dst_rect, selfp->buf, NULL);
+		  //BltStretch(self->image, &dst_rect, selfp->buf, NULL);
+		  struct rect src_rect = {0,0,SCREEN_WIDTH,SCREEN_HEIGHT};
+		  BltStretch(self->image, &dst_rect, selfp->buf, &src_rect);
 		}
 	      // show progress is active
 	      if (show_minimap_progress)
@@ -360,13 +365,13 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 		}
 	      selfp->map->miniupdated[cur_screen] = true;
 	    }
-	  /* Emit the signal at each line rather than each square
-	     because the Gtk progressbar is quite slow to refresh. */
-	  g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
-			0 /* details */, cur_screen);
 	  dst_rect.left += SQUARE_WIDTH;
 	  dst_rect.right += SQUARE_WIDTH;
 	}
+      /* Emit the signal at each line rather than each square because
+	 the Gtk progressbar is quite slow to refresh. */
+      g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
+		    0 /* details */, cur_screen);
       dst_rect.top += SQUARE_HEIGHT;
       dst_rect.bottom += SQUARE_HEIGHT;
     }
