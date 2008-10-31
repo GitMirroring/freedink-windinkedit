@@ -205,9 +205,9 @@ int Game_Main(void)
 		// draw a box around the selected tile
 		windinkedit_minimap_render(current_map->minimap);
 
-		ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
-		ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
-		ScreenText("Right click on any map square to select it's details.", 30);
+		//ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
+		//ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
+		//ScreenText("Right click on any map square to select it's details.", 30);
 	}
 	// check if sprite selector should be shown
 	else if (current_map->render_state == SHOW_SPRITE_SELECTOR)

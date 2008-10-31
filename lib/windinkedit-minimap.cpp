@@ -320,63 +320,94 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
     return -1;
 
   selfp->rendering_in_progress = 1;
-  // make clip box for use when rendering each screen
-  struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
   
-  int cur_screen = 0;
-  struct rect dst_rect;
-  dst_rect.top = 0;
-  dst_rect.bottom = SQUARE_HEIGHT * 1;
+  int cur_screen = 1;
   for (int y = 0; y < MAP_ROWS; y++)
     {
-      dst_rect.left = 0;
-      dst_rect.right = SQUARE_WIDTH * 1;
       for (int x = 0; x < MAP_COLUMNS; x++, cur_screen++)
 	{
 	  // Stop if asked to
 	  if (selfp->rendering_in_progress == 0)
-	    {
-	      return -1;
-	    }
+	    return -1;
 
 	  //skip if it doesn't need to be updated
 	  if (!selfp->map->miniupdated[cur_screen])
 	    {
-	      if (selfp->map->screen[cur_screen] != NULL)
-		{
-		  // Clean-up buffer (avoid displaying parts of previous screen)
-		  fill_rect(selfp->buf, NULL, selfp->grid_color);
-		  // Draw screen
-		  windinkedit_screen_drawTiles(selfp->map->screen[cur_screen], 0, 0, selfp->buf);
-		  windinkedit_screen_drawSprites(selfp->map->screen[cur_screen], 0, 0, clip_box, selfp->buf);
-		  // Update minimap
-		  //BltStretch(self->image, &dst_rect, selfp->buf, NULL);
-		  struct rect src_rect = {0,0,SCREEN_WIDTH,SCREEN_HEIGHT};
-		  BltStretch(self->image, &dst_rect, selfp->buf, &src_rect);
-		}
-	      // show progress is active
+	      // Recompute current screen
+	      windinkedit_minimap_updateScreen(self, cur_screen);
+
+	      // Show progress is active
 	      if (show_minimap_progress)
-		{
-		  // TODO: scale
-		  Blt(lpddsback, &dst_rect, self->image, &dst_rect);
-		  SDL_UpdateRect(lpddsback,
-				 dst_rect.left, dst_rect.top,
-				 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
-		}
-	      selfp->map->miniupdated[cur_screen] = true;
+		windinkedit_minimap_refreshScreen(self, cur_screen);
 	    }
-	  dst_rect.left += SQUARE_WIDTH;
-	  dst_rect.right += SQUARE_WIDTH;
 	}
       /* Emit the signal at each line rather than each square because
 	 the Gtk progressbar is quite slow to refresh. */
       g_signal_emit(self, WINDINKEDIT_MINIMAP_GET_CLASS(self)->progress_signal_id,
-		    0 /* details */, cur_screen);
-      dst_rect.top += SQUARE_HEIGHT;
-      dst_rect.bottom += SQUARE_HEIGHT;
+		    0 /* details */, cur_screen - 1/*balances cur_screen++*/);
     }
   selfp->rendering_in_progress = 0;
   return 0;
+}
+
+// recompute one screen preview
+int windinkedit_minimap_updateScreen(WindinkeditMinimap *self, int screen_idx)
+{
+  int screen_maths = screen_idx - 1; // start from 0 instead of 1 for maths
+  if (selfp->map->screen[screen_maths] != NULL)
+    {
+
+      // make clip box for use when rendering each screen
+      struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+
+      // Clean-up buffer (avoid displaying parts of previous screen)
+      fill_rect(selfp->buf, NULL, selfp->grid_color);
+      
+      // Draw screen
+      windinkedit_screen_drawTiles(selfp->map->screen[screen_maths], 0, 0, selfp->buf);
+      windinkedit_screen_drawSprites(selfp->map->screen[screen_maths], 0, 0, clip_box, selfp->buf);
+
+      // Draw mini screen on minimap
+      struct rect src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+      struct rect dst_rect;
+      int col = screen_maths % MAP_COLUMNS;
+      int row = screen_maths / MAP_COLUMNS;
+      dst_rect.left   = col * SQUARE_WIDTH;
+      dst_rect.top    = row * SQUARE_HEIGHT;
+      dst_rect.right  = dst_rect.left + SQUARE_WIDTH;
+      dst_rect.bottom = dst_rect.top  + SQUARE_HEIGHT;
+      //BltStretch(self->image, &dst_rect, selfp->buf, NULL);
+      BltStretch(self->image, &dst_rect, selfp->buf, &src_rect);
+    }
+
+  // Mark this screen as updated
+  selfp->map->miniupdated[screen_maths] = true;
+}
+
+// refresh screen on graphic display, with scaling
+int windinkedit_minimap_refreshScreen(WindinkeditMinimap *self, int screen_idx)
+{
+      struct rect dst_rect;
+      int screen_maths = screen_idx - 1; // start from 0 instead of 1 for maths
+      int col = screen_maths % MAP_COLUMNS;
+      int row = screen_maths / MAP_COLUMNS;
+      dst_rect.left   = col * SQUARE_WIDTH;
+      dst_rect.top    = row * SQUARE_HEIGHT;
+      dst_rect.right  = dst_rect.left + SQUARE_WIDTH;
+      dst_rect.bottom = dst_rect.top  + SQUARE_HEIGHT;
+
+  double scale_x = 1.0 * lpddsback->w / self->image->w;
+  double scale_y = 1.0 * lpddsback->h / self->image->h;
+  struct rect dst_rect_scaled;
+  dst_rect_scaled.left   = dst_rect.left   * scale_x;
+  dst_rect_scaled.top    = dst_rect.top    * scale_y;
+  dst_rect_scaled.right  = dst_rect.right  * scale_x;
+  dst_rect_scaled.bottom = dst_rect.bottom * scale_y;
+
+  BltStretch(lpddsback, &dst_rect_scaled, self->image, &dst_rect);
+  SDL_UpdateRect(lpddsback,
+		 dst_rect_scaled.left, dst_rect_scaled.top,
+		 dst_rect_scaled.right-dst_rect_scaled.left, dst_rect_scaled.bottom-dst_rect_scaled.top);
 }
 
 // draws purple or red tile on minimap for target screen
@@ -494,14 +525,14 @@ void windinkedit_minimap_render(WindinkeditMinimap *self)
 }
 
 // draws a box around the currently highlighted screen
-void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_no)
+void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_idx)
 {
-  screen_no--; // start from 0 instead of 1 for maths
+  int screen_maths = screen_idx - 1; // start from 0 instead of 1 for maths
   double scale_x = 1.0 * lpddsback->w / self->image->w;
   double scale_y = 1.0 * lpddsback->h / self->image->h;
   struct rect dst_rect;
-  dst_rect.left = (screen_no % MAP_COLUMNS) * SQUARE_WIDTH  * scale_x;
-  dst_rect.top  = (screen_no / MAP_COLUMNS) * SQUARE_HEIGHT * scale_y;
+  dst_rect.left = (screen_maths % MAP_COLUMNS) * SQUARE_WIDTH  * scale_x;
+  dst_rect.top  = (screen_maths / MAP_COLUMNS) * SQUARE_HEIGHT * scale_y;
   dst_rect.right = dst_rect.left + SQUARE_WIDTH * scale_x;
   dst_rect.bottom = dst_rect.top + SQUARE_HEIGHT * scale_y;
 
