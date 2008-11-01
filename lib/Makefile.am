@@ -3,7 +3,8 @@ AM_CPPFLAGS = -DEXEEXT=\"$(EXEEXT)\"
 AM_LDFLAGS  = -no-undefined 
 ## Common objs
 noinst_LTLIBRARIES = libwindinkedit.la
-libwindinkedit_la_SOURCES = windinkedit-graphics-manager.c		\
+libwindinkedit_la_SOURCES = windinkedit-sequence.cpp			\
+	windinkedit-sequence.h windinkedit-graphics-manager.c		\
 	windinkedit-graphics_manager.h windinkedit-main.cpp		\
 	windinkedit-main.h windinkedit-map.cpp windinkedit-map.h	\
 	windinkedit-minimap.cpp windinkedit-minimap.h			\
@@ -15,9 +16,9 @@ libwindinkedit_la_SOURCES = windinkedit-graphics-manager.c		\
 	gfx_fonts.h Globals.cpp Globals.h HardTileSelector.cpp		\
 	HardTileSelector.h ImportMap.cpp ImportMap.h MainFrame.cpp	\
 	MainFrame.h rect.c rect.h resource.h SDL_port.cpp SDL_port.h	\
-	Sequence.cpp Sequence.h SpriteSelector.cpp SpriteSelector.h	\
-	Structs.h TileSelector.cpp TileSelector.h Tools.cpp Tools.h	\
-	Undo.cpp Undo.h vgasys_fon.c vgasys_fon.h
+	SpriteSelector.cpp SpriteSelector.h Structs.h TileSelector.cpp	\
+	TileSelector.h Tools.cpp Tools.h Undo.cpp Undo.h vgasys_fon.c	\
+	vgasys_fon.h
 libwindinkedit_la_CFLAGS = $(GLIB_CFLAGS) $(GOBJECT_CFLAGS)
 libwindinkedit_la_CXXFLAGS = $(libwindinkedit_la_CFLAGS)
 libwindinkedit_la_LIBS = $(GLIB_LIBS) $(GOBJECT_LIBS)

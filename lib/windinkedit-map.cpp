@@ -7,7 +7,7 @@
 #include "windinkedit-sprite.h"
 #include "windinkedit-tile.h"
 #include "MainFrame.h"
-#include "Sequence.h"
+#include "windinkedit-sequence.h"
 #include "Common.h" /* compensateScreenGap() */
 #include "Colors.h" /* color_screen_selected_box, color_blank_screen_fill */
 #include "SDL_port.h" /* fill_rect() */
@@ -133,7 +133,7 @@ ___instance_init(GTypeInstance   *instance,
   self->window.top = 0;
   
   //zero out the sequence memory
-  memset(self->sequence, 0, MAX_SEQUENCES * sizeof(Sequence*));
+  memset(self->sequence, 0, MAX_SEQUENCES * sizeof(WindinkeditSequence*));
   memset(vision_used, 0, VISIONS_TRACKED);
 }
 
@@ -423,7 +423,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 	// use screenmatch when laying down sprites
 	if (selfp->screenmatch & (selfp->locked_screen == -1))
 	{
-		Sequence* cur_seq = self->sequence[self->mouseSprite->sequence];
+		WindinkeditSequence* cur_seq = self->sequence[self->mouseSprite->sequence];
 		int cur_frame = self->mouseSprite->frame - 1;
 
 		if (cur_seq == NULL || cur_seq->frame_image[cur_frame] == NULL)
@@ -775,7 +775,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 		{
 			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
-				current_map->sequence[selfp->hover_sprite->sequence]->drawSpriteInfo(x_offset, y_offset-20, selfp->hover_sprite, selfp->hover_sprite_num+1);
+			  windinkedit_sequence_drawSpriteInfo(current_map->sequence[selfp->hover_sprite->sequence], x_offset, y_offset-20, selfp->hover_sprite, selfp->hover_sprite_num+1);
 			}
 		}
 
@@ -784,7 +784,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
 				//struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
-				current_map->sequence[selfp->hover_sprite->sequence]->clipRenderHardness(x_offset, y_offset, selfp->hover_sprite, &bounds);
+			  windinkedit_sequence_clipRenderHardness(current_map->sequence[selfp->hover_sprite->sequence], x_offset, y_offset, selfp->hover_sprite, &bounds);
 			}
 		}
 	}
@@ -1621,7 +1621,7 @@ int windinkedit_map_parse_dink_ini(WindinkeditMap *self)
 				if (self->sequence[sequence_num] != NULL)
 					continue;
 
-				self->sequence[sequence_num] = new Sequence(sequence_num + 1, parse_inputs[1], frame_delay, type,
+				self->sequence[sequence_num] = windinkedit_sequence_new(sequence_num + 1, parse_inputs[1], frame_delay, type,
 						center_x, center_y, left_boundary, top_boundary, right_boundary, bottom_boundary, now);
 			}
 			else if (strcasecmp("set_sprite_info", parse_inputs[0]) == 0)
@@ -1633,7 +1633,7 @@ int windinkedit_map_parse_dink_ini(WindinkeditMap *self)
 				
 				int frame_num = atoi(parse_inputs[2]) - 1;
 
-				self->sequence[cur_sequence]->addFrameInfo(frame_num,
+				windinkedit_sequence_addFrameInfo(self->sequence[cur_sequence], frame_num,
 									   atoi(parse_inputs[3]),
 									   atoi(parse_inputs[4]),
 									   atoi(parse_inputs[5]),

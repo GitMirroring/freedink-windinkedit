@@ -7,7 +7,7 @@
 #include "windinkedit-tile.h"
 #include "windinkedit-map.h"
 #include "Engine.h"
-#include "Sequence.h"
+#include "windinkedit-sequence.h"
 #include "HardTileSelector.h"
 #include "windinkedit-sprite.h"
 #include "Common.h"
@@ -153,7 +153,7 @@ int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int 
 // draw all the sprite hardboxes for the screen
 int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect &clip_rect)
 {
-	Sequence *cur_seq;
+	WindinkeditSequence *cur_seq;
 	// read in the sprites to a sprite list so we can sort for depth que
 	for (int i = 0; i < MAX_SPRITES; i++)
 	{
@@ -168,7 +168,7 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 			cur_seq = current_map->sequence[self->sprite[i]->sequence];
 			if (cur_seq != NULL)
 			{
-				cur_seq->clipRenderHardness(x_offset, y_offset, self->sprite[i], &clip_rect);
+			  windinkedit_sequence_clipRenderHardness(cur_seq, x_offset, y_offset, self->sprite[i], &clip_rect);
 			}
 		}
 	}
@@ -343,7 +343,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 
 
 	WindinkeditSprite* temp_sprite;
-	Sequence *cur_seq;
+	WindinkeditSequence *cur_seq;
 	int sprite_num;
 
 	// now print out the sprites
@@ -354,7 +354,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		cur_seq = current_map->sequence[temp_sprite->sequence];
 
 		if (cur_seq != NULL)
-			cur_seq->clipRender(x_offset, y_offset, temp_sprite, clip_rect, sprite_num, show_sprite_info, surface);
+		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, clip_rect, sprite_num, show_sprite_info, surface);
 	}
 
 	// restore old mousesprite position

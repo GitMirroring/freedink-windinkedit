@@ -1,5 +1,5 @@
 #include "windinkedit-sprite.h"
-#include "Sequence.h"
+#include "windinkedit-sequence.h"
 #include "Globals.h"
 #include "windinkedit-map.h"
 
@@ -213,7 +213,7 @@ WindinkeditSprite* windinkedit_sprite_copy(WindinkeditSprite* self)
 
 int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, struct rect* bounds)
 {
-	Sequence* cur_seq = current_map->sequence[self->sequence];
+	WindinkeditSequence* cur_seq = current_map->sequence[self->sequence];
 	int cur_frame = self->frame - 1;
 
 	// make sure the sequence is valid
@@ -221,7 +221,7 @@ int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, struct rect* boun
 		return /*FALSE*/0;
 
 	// fill in the destination rect
-	if (cur_seq->getBounds(cur_frame, self->size, bounds) == 0/*false*/)
+	if (windinkedit_sequence_getBounds(cur_seq, cur_frame, self->size, bounds) == 0/*false*/)
 		return /*FALSE*/0;
 
 	bounds->left += self->x;

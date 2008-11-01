@@ -1,11 +1,26 @@
-#include <wx/wxprec.h>
+/**
+ * Editor initialization and mode multiplexer
 
-#ifndef WX_PRECOMP
-    #include <wx/wx.h>
-#endif
-// INCLUDES ///////////////////////////////////////////////
+ * Copyright (C) 2001, 2002  Gary Hertel
+ * Copyright (C) 2002, 2003  Michael S. Braecklein Jr.
+ * Copyright (C) 2008  Sylvain Beucler
 
+ * This file is part of GNU FreeDink
 
+ * GNU FreeDink is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License as
+ * published by the Free Software Foundation; either version 3 of the
+ * License, or (at your option) any later version.
+
+ * GNU FreeDink is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see
+ * <http://www.gnu.org/licenses/>.
+ */
 
 //#include "WinDinkeditView.h"
 
@@ -16,7 +31,7 @@
 
 #include "Globals.h"
 #include "Engine.h"
-#include "Sequence.h"
+#include "windinkedit-sequence.h"
 #include "windinkedit-minimap.h"
 #include "windinkedit-screen.h"
 #include "windinkedit-sprite-editor.h"
@@ -42,7 +57,7 @@
 
 //DDBLTFX			screen_grid_fill;	// used to fill backbuffer
 
-bool draw_box = false;
+int/*bool*/ draw_box = 0/*false*/;
 
 int mouse_x_position, mouse_y_position;
 int mouse_x_origin, mouse_y_origin;
@@ -64,14 +79,14 @@ int Game_Init()
 //	if (auto_save_time)
 //		SetTimer(mainWnd->GetSafeHwnd(), TIMER_AUTO_SAVE, auto_save_time * 60000, NULL);
 
-	return /*TRUE*/1;
+	return 1/*true*/;
 }
 
 
 // resizes backbuffer whenever window size is changed
 int resize_map_window(int new_width, int new_height)
 {
-	need_resizing = false;
+	need_resizing = 0/*false*/;
 
 	// set dimensions of the new bitmap surface
 	lpddsback = SDL_SetVideoMode(new_width, new_height, 0, SDL_SWSURFACE | SDL_RESIZABLE);
@@ -87,7 +102,7 @@ int resize_map_window(int new_width, int new_height)
 // 	current_map->hard_tile_selector.resizeScreen();
 //	windinkedit_minimap_resizeScreen(current_map->minimap);
 
-	return /*TRUE*/1;
+	return 1/*true*/;
 }
 ///////////////////////////////////////////////////////////
 
@@ -121,7 +136,7 @@ int Game_Main(void)
 	if (!current_map)
 	  {
 	    printf("Game_Main: current_map is NULL\n");
-	    return false;
+	    return 0/*false*/;
 	  }
 
 	// check if back buffer needs to be resized
@@ -134,7 +149,7 @@ int Game_Main(void)
 		//return out of the main so nothing draws. Otherwise
 		//the program will crash.
 		if (new_width <= 1 || new_height <= 1)
-			return false;
+			return 0/*false*/;
 
 		// make sure it needs resizing first
 		if (new_width != current_map->window_width || new_height != current_map->window_height)
@@ -276,5 +291,5 @@ int Game_Main(void)
 
 	windinkedit_graphics_manager_checkMemory(graphics_manager);
 
-	return true;
+	return 1/*true*/;
 }

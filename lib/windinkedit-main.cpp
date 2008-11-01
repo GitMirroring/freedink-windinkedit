@@ -8,81 +8,82 @@
 
 #include "SDL.h"
 
-extern "C"
+G_BEGIN_DECLS
+
+/**
+ * Static bootstrap method
+ */
+void windinkedit_main_init ()
 {
-  /**
-   * Static bootstrap method
-   */
-  void windinkedit_main_init ()
-  {
-    printf("windinkedit_main_init\n");
-    /* Grab video buffer initialized with SDL_WINDOWID by the GUI */
-    lpddsback = SDL_GetVideoSurface();
-    mapRect.left = mapRect.top = 0;
-    mapRect.right = lpddsback->w;
-    mapRect.bottom = lpddsback->h;
+  printf("windinkedit_main_init\n");
+  /* Grab video buffer initialized with SDL_WINDOWID by the GUI */
+  lpddsback = SDL_GetVideoSurface();
+  mapRect.left = mapRect.top = 0;
+  mapRect.right = lpddsback->w;
+  mapRect.bottom = lpddsback->h;
 
-    graphics_manager = WINDINKEDIT_GRAPHICS_MANAGER(g_object_new(WINDINKEDIT_TYPE_GRAPHICS_MANAGER, NULL));
+  graphics_manager = WINDINKEDIT_GRAPHICS_MANAGER(g_object_new(WINDINKEDIT_TYPE_GRAPHICS_MANAGER, NULL));
 
-    colorformat = lpddsback->format->BytesPerPixel;
-    main_dink_path = g_strdup("/downloads/dink");      /* global var */
-    dink_path      = g_strdup("/downloads/dink/dink"); /* global var */
+  colorformat = lpddsback->format->BytesPerPixel;
+  main_dink_path = g_strdup("/downloads/dink");      /* global var */
+  dink_path      = g_strdup("/downloads/dink/dink"); /* global var */
 
-    gchar *my_dmod_path = g_strdup("/downloads/dink/dink");
-    current_map = WINDINKEDIT_MAP(g_object_new (WINDINKEDIT_TYPE_MAP, "dmod-path", my_dmod_path, NULL));
-  }
-
-  void windinkedit_main_rebuild_screen (WindinkeditMain *self)
-  {
-    printf("windinkedit_main_rebuild_screen\n");
-    Game_Main();
-  }
-
-  void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y)
-  {
-//    mouseMove(x, y);
-  }
-
-  void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y)
-  {
-//    mouseLeftPressed(x, y);
-  }
-
-  void windinkedit_main_resize (WindinkeditMain *self, int w, int h)
-  {
-//    gui_OnSize(w, h);
-  }
-
-  WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self)
-  {
-    return current_map->minimap;
-  }
-
-  void windinkedit_main_test_fill(WindinkeditMain *self)
-  {
-    SDL_Rect dst = {100, 100, 200, 200};
-    SDL_FillRect(lpddsback, &dst, SDL_MapRGB(lpddsback->format, 0, 0, 255));
-  }
-
-  GType windinkedit_main_get_type (void)
-  {
-    static GType type = 0;
-    if (type == 0) {
-      static const GTypeInfo info = {
-	sizeof (WindinkeditMainClass),
-	NULL,   /* base_init */
-	NULL,   /* base_finalize */
-	NULL,   /* class_init */
-	NULL,   /* class_finalize */
-	NULL,   /* class_data */
-	sizeof (WindinkeditMain),
-	0,      /* n_preallocs */
-	NULL    /* instance_init */
-      };
-      type = g_type_register_static (G_TYPE_OBJECT,
-				     "WindinkeditMainType",
-				     &info, (GTypeFlags)0);
-    }
-    return type;
-  }
+  gchar *my_dmod_path = g_strdup("/downloads/dink/dink");
+  current_map = WINDINKEDIT_MAP(g_object_new (WINDINKEDIT_TYPE_MAP, "dmod-path", my_dmod_path, NULL));
 }
+
+void windinkedit_main_rebuild_screen (WindinkeditMain *self)
+{
+  printf("windinkedit_main_rebuild_screen\n");
+  Game_Main();
+}
+
+void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y)
+{
+  //    mouseMove(x, y);
+}
+
+void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y)
+{
+  //    mouseLeftPressed(x, y);
+}
+
+void windinkedit_main_resize (WindinkeditMain *self, int w, int h)
+{
+  //    gui_OnSize(w, h);
+}
+
+WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self)
+{
+  return current_map->minimap;
+}
+
+void windinkedit_main_test_fill(WindinkeditMain *self)
+{
+  SDL_Rect dst = {100, 100, 200, 200};
+  SDL_FillRect(lpddsback, &dst, SDL_MapRGB(lpddsback->format, 0, 0, 255));
+}
+
+GType windinkedit_main_get_type (void)
+{
+  static GType type = 0;
+  if (type == 0) {
+    static const GTypeInfo info = {
+      sizeof (WindinkeditMainClass),
+      NULL,   /* base_init */
+      NULL,   /* base_finalize */
+      NULL,   /* class_init */
+      NULL,   /* class_finalize */
+      NULL,   /* class_data */
+      sizeof (WindinkeditMain),
+      0,      /* n_preallocs */
+      NULL    /* instance_init */
+    };
+    type = g_type_register_static (G_TYPE_OBJECT,
+				   "WindinkeditMainType",
+				   &info, (GTypeFlags)0);
+  }
+  return type;
+}
+
+G_END_DECLS

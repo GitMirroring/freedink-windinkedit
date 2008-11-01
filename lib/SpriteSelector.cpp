@@ -4,7 +4,7 @@
 #include "Common.h"
 #include "Globals.h"
 #include "windinkedit-map.h"
-#include "Sequence.h"
+#include "windinkedit-sequence.h"
 #include "windinkedit-sprite.h"
 #include "Structs.h"
 #include "Undo.h"
@@ -73,7 +73,8 @@ int SpriteSelector::render()
 			for (int x = 0; x < sprites_per_row && pics_displayed < maxframe; x++)
 			{
 				// draw the frame
-				frame_exist = current_map->sequence[currentSequence]->render(
+				frame_exist = windinkedit_sequence_render(
+					current_map->sequence[currentSequence],
 					x * (SPRITE_SELECTOR_BMP_WIDTH + SPRITE_SELECTOR_BMP_GAP), 
 					y * (SPRITE_SELECTOR_BMP_HEIGHT + SPRITE_SELECTOR_BMP_GAP), pics_displayed);
 
@@ -92,7 +93,8 @@ int SpriteSelector::render()
 		{
 			for (int x = 0; x < sprites_per_row && pics_displayed < max_sprite; x++)
 			{
-				current_map->sequence[ spriteSelectorList[pics_displayed] ]->render(
+				windinkedit_sequence_render(
+					current_map->sequence[ spriteSelectorList[pics_displayed] ],
 					x * (SPRITE_SELECTOR_BMP_WIDTH + SPRITE_SELECTOR_BMP_GAP), 
 					y * (SPRITE_SELECTOR_BMP_HEIGHT + SPRITE_SELECTOR_BMP_GAP), 0);
 				

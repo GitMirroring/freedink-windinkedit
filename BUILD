@@ -22,9 +22,11 @@ aptitude install libwxgtk2.6-dev libsdl-gfx1.2-dev libsdl-ttf2.0-dev \
 # Gtk attempt
 aptitude install glade
 # 'bonobognome' glade catalog:
-aptitude isntall glade-gnome
+aptitude install glade-gnome
 # PyGTK bindings
 aptitude install python-gtk2 python-gnome2
 
 # /usr/bin/pygtk-codegen-2.0
 aptitude install python-gtk2-dev
+
+aptitude install python-pygame

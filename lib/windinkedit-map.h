@@ -14,10 +14,10 @@ extern "C"
 #include "windinkedit-minimap.h"
 #include "windinkedit-screen.h"
 #include "windinkedit-sprite.h"
+#include "windinkedit-sequence.h"
 class HardTileSelector;
 class ImportMap;
 class Undo;
-class Sequence;
 
 #define WINDINKEDIT_TYPE_MAP		  (windinkedit_map_get_type ())
 #define WINDINKEDIT_MAP(obj)		  (G_TYPE_CHECK_INSTANCE_CAST ((obj), WINDINKEDIT_TYPE_MAP, WindinkeditMap))
@@ -51,7 +51,7 @@ class Sequence;
 /* 	SpriteLibrary sprite_library; */
     Undo* undo_buffer;
     
-    Sequence* sequence[MAX_SEQUENCES];
+    WindinkeditSequence* sequence[MAX_SEQUENCES];
     
     int midi_num[NUM_SCREENS];
     int indoor[NUM_SCREENS];

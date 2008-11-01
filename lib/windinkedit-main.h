@@ -4,10 +4,7 @@
 #include <glib-object.h>
 #include "windinkedit-minimap.h"
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+G_BEGIN_DECLS
 
 #define WINDINKEDIT_TYPE_MAIN		  (windinkedit_main_get_type ())
 #define WINDINKEDIT_MAIN(obj)		  (G_TYPE_CHECK_INSTANCE_CAST ((obj), WINDINKEDIT_TYPE_MAIN, WindinkeditMain))
@@ -16,31 +13,28 @@ extern "C"
 #define MAMAN_IS_BAR_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((klass), WINDINKEDIT_TYPE_MAIN))
 #define WINDINKEDIT_MAIN_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), WINDINKEDIT_TYPE_MAIN, WindinkeditMainClass))
 
-  typedef struct _WindinkeditMain WindinkeditMain;
-  typedef struct _WindinkeditMainClass WindinkeditMainClass;
+typedef struct _WindinkeditMain WindinkeditMain;
+typedef struct _WindinkeditMainClass WindinkeditMainClass;
 
-  struct _WindinkeditMain {
-    GObject parent;
-  };
+struct _WindinkeditMain {
+  GObject parent;
+};
 
-  struct _WindinkeditMainClass {
-    GObjectClass parent;
-  };
+struct _WindinkeditMainClass {
+  GObjectClass parent;
+};
 
-  /* used by WINDINKEDIT_TYPE_MAIN */
-  GType windinkedit_main_get_type (void);
+/* used by WINDINKEDIT_TYPE_MAIN */
+GType windinkedit_main_get_type (void);
 
-  /* API. */
-  void windinkedit_main_rebuild_screen (WindinkeditMain *self);
-  void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y);
-  void windinkedit_main_resize (WindinkeditMain *self, int w, int h);
-  void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y);
-  WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self);
-  void windinkedit_main_mouse_test_fill(WindinkeditMain *self);
+/* API. */
+void windinkedit_main_rebuild_screen (WindinkeditMain *self);
+void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y);
+void windinkedit_main_resize (WindinkeditMain *self, int w, int h);
+void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y);
+WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self);
+void windinkedit_main_mouse_test_fill(WindinkeditMain *self);
 
-#ifdef __cplusplus
-}
-#endif
+G_END_DECLS
 
 #endif
-

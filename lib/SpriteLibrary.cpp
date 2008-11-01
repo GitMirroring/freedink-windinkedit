@@ -8,7 +8,7 @@
 
 
 #include "Globals.h"
-#include "Sequence.h"
+#include "windinkedit-sequence.h"
 #include "SpriteLibrary.h"
 #include "windinkedit-map.h"
 #include "LeftView.h"

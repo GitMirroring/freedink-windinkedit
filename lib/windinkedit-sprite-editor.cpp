@@ -33,7 +33,7 @@
 #include "Engine.h"
 #include "Colors.h"
 #include "Common.h"
-#include "Sequence.h"
+#include "windinkedit-sequence.h"
 #include <fstream>
 using namespace std;
 
@@ -137,7 +137,7 @@ void windinkedit_sprite_editor_DrawHardness(WindinkeditSpriteEditor* self)
 {
 	if (!selfp->depth_x && !selfp->depth_y)
 	{
-		current_map->sequence[selfp->seq]->getCenter(selfp->frame-1, 100,
+	  windinkedit_sequence_getCenter(current_map->sequence[selfp->seq], selfp->frame-1, 100,
 							     selfp->depth_x, selfp->depth_y);
 	}
 
@@ -203,7 +203,7 @@ void windinkedit_sprite_editor_Save(WindinkeditSpriteEditor* self)
 	  //		mainWnd->GetActiveDocument()->SetModifiedFlag(/*TRUE*/1);
 	  printf("windinkedit_sprite_editor_Save() mainWnd->GetActiveDocument()->SetModifiedFlag(true);\n");
 		selfp->edited = false;
-		current_map->sequence[selfp->seq]->addFrameInfo(selfp->frame-1, selfp->depth_x, selfp->depth_y,
+		windinkedit_sequence_addFrameInfo(current_map->sequence[selfp->seq], selfp->frame-1, selfp->depth_x, selfp->depth_y,
 								selfp->x1, selfp->y1, selfp->x2, selfp->y2);
 
 		if (!optimize_dink_ini)
