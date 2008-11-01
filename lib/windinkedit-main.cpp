@@ -65,6 +65,21 @@ void windinkedit_main_test_fill(WindinkeditMain *self)
   SDL_FillRect(lpddsback, &dst, SDL_MapRGB(lpddsback->format, 0, 0, 255));
 }
 
+void windinkedit_main_map_drawScreens(WindinkeditMain *self)
+{
+  windinkedit_map_drawScreens(current_map);
+}
+
+void windinkedit_main_map_centerOnScreen(WindinkeditMain *self, int screen_maths)
+{
+  int col = screen_maths % MAP_COLUMNS;
+  int row = screen_maths / MAP_COLUMNS;
+
+  int x_location = col * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (current_map->window_width / 2);
+  int y_location = row * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (current_map->window_height / 2);
+  windinkedit_map_updateMapPosition(current_map, x_location, y_location);
+}
+
 GType windinkedit_main_get_type (void)
 {
   static GType type = 0;

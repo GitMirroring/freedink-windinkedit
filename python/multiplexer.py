@@ -77,21 +77,23 @@ class Multiplexer(GtkPygame):
     def on_motion_notify_event(self, motion_event):
         self.grab_focus() # grab keyboard focus on mouseover
         self.mode.on_motion_notify_event(self, motion_event)
-        self.refresh()
+        self.redraw()
     def on_button_press_event(self, event):
         self.grab_focus() # grab keyboard focus on click
         self.mode.on_button_press_event(self, event)
-        self.refresh()
+        self.redraw()
     def on_key_press_event(self, event):
         self.mode.on_key_press_event(self, event)
-        self.refresh()
+        self.redraw()
     def on_size_allocate(self, allocation):
         self.mode.on_size_allocate(self, allocation)
-        self.refresh()
+        self.redraw()
 
-    def refresh(self):
+    def redraw(self):
+        self.mode.redraw(self)
         # Generic refresh
-        pygame.display.flip()
+        #pygame.display.flip()
+
 	#graphics_manager.checkMemory();
 
 
@@ -107,6 +109,9 @@ class Mode:
         pass
     @staticmethod
     def on_size_allocate(widget, allocation):
+        pass
+    @staticmethod
+    def redraw(widget):
         pass
 
 class MinimapMode(Mode):
@@ -146,6 +151,8 @@ class MinimapMode(Mode):
         # int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
 
         # windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
+        screen_maths = widget.minimap.getScreenAt(int(event.x), int(event.y)) - 1
+        widget.engine.map_centerOnScreen(screen_maths)
         widget.mode = ScreenMode
         return False
 
@@ -173,7 +180,7 @@ class MinimapMode(Mode):
         widget.engine.rebuild_screen()
 
     @staticmethod
-    def refresh(widget):
+    def redraw(widget):
         # Specific
         # draw a box around the selected tile
         widget.minimap.render()
@@ -182,16 +189,28 @@ class MinimapMode(Mode):
         #ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
         #ScreenText("Right click on any map square to select it's details.", 30);
 
+
 class ScreenMode(Mode):
     @staticmethod
     def on_motion_notify_event(widget, motion_event):
         pass
+
     @staticmethod
     def on_button_press_event(widget, event):
         pass
+
     @staticmethod
-    def on_key_press_event(widget, allocation):
-        pass
+    def on_key_press_event(widget, event):
+        # Tab - back to minimap
+        if (event.keyval == gtk.gdk.keyval_from_name('Tab')):
+            widget.mode = MinimapMode
+
     @staticmethod
     def on_size_allocate(widget, allocation):
+        pass
+
+    @staticmethod
+    def redraw(widget):
+        widget.engine.map_drawScreens()
+        pygame.display.flip()
         pass

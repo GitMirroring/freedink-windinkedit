@@ -67,6 +67,21 @@
   (return-type "none")
 )
 
+(define-method map_drawScreens
+  (of-object "WindinkeditMain")
+  (c-name "windinkedit_main_map_drawScreens")
+  (return-type "none")
+)
+
+(define-method map_centerOnScreen
+  (of-object "WindinkeditMain")
+  (c-name "windinkedit_main_map_centerOnScreen")
+  (return-type "none")
+  (parameters
+    '("int" "screen_maths")
+  )
+)
+
 
 ;; -*- scheme -*-
 ; object definitions ...
