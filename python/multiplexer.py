@@ -28,12 +28,12 @@ from gettext import gettext as _
 import gtk.gdk
 import pygame
 
-from gtksdl import GtkSDL
+from gtksdl import GtkPygame
 import windinkedit
 
-class Multiplexer(GtkSDL):
+class Multiplexer(GtkPygame):
     def __init__(self, status_bar):
-        GtkSDL.__init__(self, 640, 480)
+        GtkPygame.__init__(self, 640, 480)
         self.game_initialized = False
         self.status = status_bar
         self.engine = windinkedit.Main()
