@@ -1,8 +1,7 @@
-#ifndef _COMMON_H_
-#define _COMMON_H_
+#ifndef _COMMON_H
+#define _COMMON_H
 
 #include "SDL.h"
-#include "rect.h"
 
 // PROTOTYPES /////////////////////////////////////////////
 

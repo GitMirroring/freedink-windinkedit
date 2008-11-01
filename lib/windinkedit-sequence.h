@@ -26,13 +26,10 @@
 #define WINDINKEDIT_SEQUENCE_H
 
 #include "SDL.h"
-#include "rect.h"
+#include <glib-object.h>
 
 #include "Globals.h"
-#include "windinkedit-sprite.h"
 
-#include <glib-object.h>
-#include "SDL.h"
 
 G_BEGIN_DECLS
 
@@ -46,6 +43,12 @@ G_BEGIN_DECLS
 typedef struct _WindinkeditSequence WindinkeditSequence;
 typedef struct _WindinkeditSequenceClass WindinkeditSequenceClass;
 typedef struct _WindinkeditSequencePrivate WindinkeditSequencePrivate;
+
+/* Avoid including full .h headers just for pointers */
+#ifndef _WINDINKEDIT_TYPEDEF_SPRITE
+#define _WINDINKEDIT_TYPEDEF_SPRITE
+typedef struct _WindinkeditSprite WindinkeditSprite;
+#endif
 
 
 struct FRAME_INFO
@@ -114,7 +117,7 @@ int/*bool*/ windinkedit_sequence_getBounds(WindinkeditSequence* self, int frame,
 int/*bool*/ windinkedit_sequence_getCenter(WindinkeditSequence* self, int frame, int size, int& center_x, int& center_y);
 
 int windinkedit_sequence_render(WindinkeditSequence* self, int x, int y, int cur_frame);
-int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect &clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* &surface);
+int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* &surface);
 int windinkedit_sequence_drawSpriteInfo(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, int sprite_num);
 int windinkedit_sequence_clipRenderHardness(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect);
 

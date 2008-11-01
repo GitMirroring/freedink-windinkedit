@@ -29,17 +29,15 @@
 #include "SDL_image.h"
 #include "SDL_port.h"
 #include "rect.h"
-#include <fstream>
-#include <iostream>
 
 #include "Colors.h"
 #include "Common.h"
 #include "gfx_fonts.h"
-#include "Globals.h"
 #include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "windinkedit-sprite.h"
-#include "Structs.h"
+
+G_BEGIN_DECLS
 
 #define UNKNOWN_GRAPHIC		0
 #define DMOD_GRAPHIC		1
@@ -55,11 +53,6 @@
 /*************/
 
 static GObjectClass *parent_class = NULL;
-
-enum {
-        WINDINKEDIT_SEQUENCE_CONSTRUCT_MAP = 1,
-};
-
 
 /** Private fields **/
 
@@ -119,7 +112,6 @@ ___set_property (GObject      *object,
   WindinkeditSequence *self = (WindinkeditSequence *) object;
   
   switch (property_id) {
-  case WINDINKEDIT_SEQUENCE_CONSTRUCT_MAP:
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
     break;
@@ -554,7 +546,7 @@ int windinkedit_sequence_render(WindinkeditSequence* self, int x, int y, int cur
 }
 
 // clips sprites to screens, offsets are screen locations
-int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect &clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* &surface)
+int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* &surface)
 {
 	int cur_frame = cur_sprite->frame - 1;
 	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
@@ -610,25 +602,25 @@ int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int
 	// now clip sprites according to what screen they are on
 
 	// clip left side
-	if (dest_rect.left < clip_rect.left)
+	if (dest_rect.left < clip_rect->left)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.left += clip_rect.left - dest_rect.left;
+			source_rect.left += clip_rect->left - dest_rect.left;
 		else
-			source_rect.left += int(double(clip_rect.left - dest_rect.left) / size_ratio);
+			source_rect.left += int(double(clip_rect->left - dest_rect.left) / size_ratio);
 
-		dest_rect.left = clip_rect.left;
+		dest_rect.left = clip_rect->left;
 	}
 
 	// clip right side
-	if (dest_rect.right > clip_rect.right)
+	if (dest_rect.right > clip_rect->right)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.right -= dest_rect.right - clip_rect.right;
+			source_rect.right -= dest_rect.right - clip_rect->right;
 		else
-			source_rect.right -= int(double(dest_rect.right - clip_rect.right) / size_ratio);
+			source_rect.right -= int(double(dest_rect.right - clip_rect->right) / size_ratio);
 
-		dest_rect.right = clip_rect.right;
+		dest_rect.right = clip_rect->right;
 	}
 
 	// return if sprite is not present on the screen
@@ -636,25 +628,25 @@ int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int
 		return 0/*false*/;
 
 	// clip top side
-	if (dest_rect.top < clip_rect.top)
+	if (dest_rect.top < clip_rect->top)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.top += clip_rect.top - dest_rect.top;
+			source_rect.top += clip_rect->top - dest_rect.top;
 		else
-			source_rect.top += int(double(clip_rect.top - dest_rect.top) / size_ratio);
+			source_rect.top += int(double(clip_rect->top - dest_rect.top) / size_ratio);
 
-		dest_rect.top = clip_rect.top;
+		dest_rect.top = clip_rect->top;
 	}
 
 	// clip top side
-	if (dest_rect.bottom > clip_rect.bottom)
+	if (dest_rect.bottom > clip_rect->bottom)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.bottom -= dest_rect.bottom - clip_rect.bottom;
+			source_rect.bottom -= dest_rect.bottom - clip_rect->bottom;
 		else
-			source_rect.bottom -= int(double(dest_rect.bottom - clip_rect.bottom) / size_ratio);
+			source_rect.bottom -= int(double(dest_rect.bottom - clip_rect->bottom) / size_ratio);
 
-		dest_rect.bottom = clip_rect.bottom;
+		dest_rect.bottom = clip_rect->bottom;
 	}
 
 	// return if sprite is not present on the screen
@@ -858,3 +850,5 @@ int windinkedit_sequence_clipRenderHardness(WindinkeditSequence* self, int x_off
 	}
 	return 1/*true*/;
 }
+
+G_END_DECLS

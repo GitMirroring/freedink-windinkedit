@@ -25,7 +25,6 @@
 //#include "WinDinkeditView.h"
 
 #include "SDL.h"
-#include "rect.h"
 
 #include "Globals.h"
 // #include "windinkedit-map.h"

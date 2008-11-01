@@ -25,6 +25,7 @@
 #include "windinkedit-sprite-editor.h"
 
 #include "Globals.h"
+#include "rect.h"
 
 #include "windinkedit-map.h"
 #include "windinkedit-screen.h"

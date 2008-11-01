@@ -22,35 +22,30 @@
  * <http://www.gnu.org/licenses/>.
  */
 
-#ifndef _GLOBALS_H_
-#define _GLOBALS_H_
+#ifndef _GLOBALS_H
+#define _GLOBALS_H
 
 #include <glib.h>
 #include "SDL.h"
 #include "rect.h"
-#include "windinkedit-graphics-manager.h"
 
-#ifndef __TYPEDEF_WINDINKEDIT_MAP__
-#define __TYPEDEF_WINDINKEDIT_MAP__
-  typedef struct _WindinkeditMap WindinkeditMap;
+/* Avoid including full .h headers just for pointers */
+#ifndef _WINDINKEDIT_TYPEDEF_GRAPHICS_MANAGER
+#define _WINDINKEDIT_TYPEDEF_GRAPHICS_MANAGER
+typedef struct _WindinkeditGraphicsManager WindinkeditGraphicsManager;
 #endif
-#ifndef __TYPEDEF_WINDINKEDIT_TILE__
-#define __TYPEDEF_WINDINKEDIT_TILE__
-  typedef struct _WindinkeditTile WindinkeditTile;
+#ifndef _WINDINKEDIT_TYPEDEF_MAP
+#define _WINDINKEDIT_TYPEDEF_MAP
+typedef struct _WindinkeditMap WindinkeditMap;
 #endif
-#ifndef __TYPEDEF_WINDINKEDIT_TILE__
-#define __TYPEDEF_WINDINKEDIT_TILE__
-  typedef struct _WindinkeditTile WindinkeditTile;
+#ifndef _WINDINKEDIT_TYPEDEF_SPRITE_EDITOR
+#define _WINDINKEDIT_TYPEDEF_SPRITE_EDITOR
+typedef struct _WindinkeditSpriteEditor WindinkeditSpriteEditor;
 #endif
-#ifndef __TYPEDEF_WINDINKEDIT_SPRITE_EDITOR__
-#define __TYPEDEF_WINDINKEDIT_SPRITE_EDITOR__
-  typedef struct _WindinkeditSpriteEditor WindinkeditSpriteEditor;
+#ifndef _WINDINKEDIT_TYPEDEF_TILE
+#define _WINDINKEDIT_TYPEDEF_TILE
+typedef struct _WindinkeditTile WindinkeditTile;
 #endif
-
-
-//#define new DEBUG_NEW
-
-// DEFINES ////////////////////////////////////////////////
 
 // defined by the dink engine and can't be changed
 

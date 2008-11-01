@@ -31,7 +31,6 @@ extern "C"
 #endif
 
 #include "SDL.h"
-#include "rect.h"
 
 // PROTOTYPES /////////////////////////////////////////////
 typedef struct COLORREF

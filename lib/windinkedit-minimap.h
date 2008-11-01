@@ -22,8 +22,8 @@
  * <http://www.gnu.org/licenses/>.
  */
 
-#ifndef WINDINKEDIT_MINIMAP_H
-#define WINDINKEDIT_MINIMAP_H
+#ifndef _WINDINKEDIT_MINIMAP_H
+#define _WINDINKEDIT_MINIMAP_H
 
 #include <glib-object.h>
 #include "SDL.h"
@@ -37,7 +37,10 @@ G_BEGIN_DECLS
 #define WINDINKEDIT_IS_MINIMAP_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((klass), WINDINKEDIT_TYPE_MINIMAP))
 #define WINDINKEDIT_MINIMAP_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), WINDINKEDIT_TYPE_MINIMAP, WindinkeditMinimapClass))
 
+#ifndef _WINDINKEDIT_TYPEDEF_MINIMAP
+#define _WINDINKEDIT_TYPEDEF_MINIMAP
 typedef struct _WindinkeditMinimap WindinkeditMinimap;
+#endif
 typedef struct _WindinkeditMinimapClass WindinkeditMinimapClass;
 typedef struct _WindinkeditMinimapPrivate WindinkeditMinimapPrivate;
   

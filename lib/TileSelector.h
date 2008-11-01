@@ -2,7 +2,6 @@
 #define _TILE_SELECTOR_H_
 
 #include "SDL.h"
-#include "rect.h"
 
 #include "Globals.h"
 #include "Structs.h"

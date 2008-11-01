@@ -2,6 +2,7 @@
 
 #include "Globals.h"
 #include "Colors.h"
+#include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "windinkedit-minimap.h"
 #include "Engine.h" /* Game_Main() */

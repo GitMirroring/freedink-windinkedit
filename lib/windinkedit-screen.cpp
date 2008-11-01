@@ -354,7 +354,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		cur_seq = current_map->sequence[temp_sprite->sequence];
 
 		if (cur_seq != NULL)
-		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, clip_rect, sprite_num, show_sprite_info, surface);
+		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, &clip_rect, sprite_num, show_sprite_info, surface);
 	}
 
 	// restore old mousesprite position

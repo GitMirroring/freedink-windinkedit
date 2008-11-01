@@ -33,8 +33,9 @@
 #include "Common.h"
 #include "Engine.h"
 #include "Globals.h"
-#include "windinkedit-map.h"
 #include "MainFrame.h"
+#include "windinkedit-graphics-manager.h"
+#include "windinkedit-map.h"
 #include "windinkedit-screen.h"
 
 

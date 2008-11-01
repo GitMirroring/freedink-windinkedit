@@ -26,9 +26,10 @@
 #include "math.h"
 #include "SDL_rotozoom.h"
 #include "SDL_port.h"
+#include "rect.h"
 
 void
-CopyRect2 (SDL_Rect * dest, struct rect * src)
+CopyRect2(SDL_Rect* dest, struct rect* src)
 {
   dest->x = src->left;
   dest->y = src->top;
@@ -37,7 +38,7 @@ CopyRect2 (SDL_Rect * dest, struct rect * src)
 }
 
 void
-Blt (SDL_Surface * dst, struct rect * dst_rect, SDL_Surface * src, struct rect * src_rect)
+Blt (SDL_Surface* dst, struct rect* dst_rect, SDL_Surface* src, struct rect* src_rect)
 {
   SDL_Rect *dst_r = NULL, *src_r = NULL;
 //   printf("Blt: blit(%p -> %p)", src, dst);
@@ -89,7 +90,7 @@ Blt (SDL_Surface * dst, struct rect * dst_rect, SDL_Surface * src, struct rect *
     free (src_r);
 }
 
-void BltStretch(SDL_Surface * dst, struct rect * dst_rect, SDL_Surface * src, struct rect * src_rect)
+void BltStretch(SDL_Surface* dst, struct rect* dst_rect, SDL_Surface* src, struct rect* src_rect)
 {
   SDL_Rect src_r, dst_r;
   SDL_Surface *scaled;
@@ -142,8 +143,7 @@ void BltStretch(SDL_Surface * dst, struct rect * dst_rect, SDL_Surface * src, st
 }
 
 
-void
-fill_rect (SDL_Surface * surface, struct rect * box, int color)
+void fill_rect(SDL_Surface* surface, struct rect* box, int color)
 {
   SDL_Rect b;
 

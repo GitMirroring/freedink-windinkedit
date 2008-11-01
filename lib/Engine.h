@@ -25,8 +25,6 @@
 #ifndef _ENGINE_H_
 #define _ENGINE_H_
 
-#include "rect.h"
-
 extern int draw_box;
 extern int mouse_x_position, mouse_y_position;
 extern int mouse_x_origin, mouse_y_origin;

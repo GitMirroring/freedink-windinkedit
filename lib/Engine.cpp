@@ -25,8 +25,8 @@
 //#include "WinDinkeditView.h"
 
 #include "SDL.h"
-#include "rect.h"  // include directdraw
 #include "SDL_port.h"
+#include "rect.h"
 
 
 #include "Globals.h"
