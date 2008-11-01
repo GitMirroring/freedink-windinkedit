@@ -32,6 +32,7 @@ import gtk.glade
 
 import app
 from multiplexer import Multiplexer
+from ipython_view import *
 
 class MainWin:
     class AboutBox:
@@ -69,11 +70,11 @@ class MainWin:
 
         self.status = self.xml.get_widget('wde_appbar')
 
-        multiplexer = Multiplexer(self.status)
+        self.multiplexer = Multiplexer(self.status)
 
         #self.win.set_contents(custom)
         hpaned1 = self.xml.get_widget('wde_pane')
-        hpaned1.pack2(multiplexer, resize=True, shrink=False)
+        hpaned1.pack2(self.multiplexer, resize=True, shrink=False)
 
         self.treestore = gtk.TreeStore(str)
         visions = self.treestore.append(None, [_("Visions In Use")])
@@ -87,9 +88,26 @@ class MainWin:
         self.treeview.set_headers_visible(False)
    
         self.status.set_status(_("Welcome to WinDinkedit!"))
-        multiplexer.show()
+        self.multiplexer.show()
         
     def on_about_activate(self, *args):
         # Help->About menu entry
         self.aboutbox.show()
         
+    def on_ipython_activate(self, *args):
+        # Cf. http://ipython.scipy.org/moin/Cookbook/EmbeddingInGTK
+        W = gtk.Window()
+        W.set_size_request(750,550)
+        W.set_resizable(True)
+        S = gtk.ScrolledWindow()
+        S.set_policy(gtk.POLICY_AUTOMATIC,gtk.POLICY_AUTOMATIC)
+        V = IPythonView()
+        V.set_wrap_mode(gtk.WRAP_CHAR)
+        V.show()
+        S.add(V)
+        S.show()
+        W.add(S)
+        W.show()
+        W.connect('delete_event',lambda x,y:False)
+        #W.connect('destroy',lambda x:gtk.main_quit())
+        V.updateNamespace({'mainwin': self})

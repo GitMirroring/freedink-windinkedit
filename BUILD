@@ -30,3 +30,4 @@ aptitude install python-gtk2 python-gnome2
 aptitude install python-gtk2-dev
 
 aptitude install python-pygame
+aptitude install ipython
