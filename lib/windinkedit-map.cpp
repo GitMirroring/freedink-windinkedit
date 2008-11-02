@@ -28,15 +28,18 @@
 #include "Engine.h"
 #include "Undo.h"
 #include "windinkedit-minimap.h"
+#include "windinkedit-sequence.h"
 #include "windinkedit-sprite.h"
+#include "windinkedit-sprite-selector.h"
 #include "windinkedit-tile.h"
 #include "MainFrame.h"
-#include "windinkedit-sequence.h"
 #include "Common.h" /* compensateScreenGap() */
 #include "Colors.h" /* color_screen_selected_box, color_blank_screen_fill */
 #include "SDL_port.h" /* fill_rect() */
 #include "Tools.h" /* printScreen() */
 #include "HardTileSelector.h"
+#include "Modes.h"
+#include "TileSelector.h"
 
 #include <fstream>
 using namespace std;
@@ -131,8 +134,10 @@ ___instance_init(GTypeInstance   *instance,
 
   self->_priv = G_TYPE_INSTANCE_GET_PRIVATE(self, WINDINKEDIT_TYPE_MAP, WindinkeditMapPrivate);
 
-  self->undo_buffer = new Undo();
-  self->hard_tile_selector = new HardTileSelector();
+  undo_buffer = new Undo();
+  hard_tile_selector = new HardTileSelector();
+  tile_selector = new TileSelector();
+  sprite_selector = windinkedit_sprite_selector_new();
 
   need_resizing = true;
   self->cur_vision = 0;
@@ -226,10 +231,10 @@ ___dispose (GObject *obj)
       delete self->minimap;
       self->minimap = NULL;
     }
-  if (self->undo_buffer)
+  if (undo_buffer)
     {
-      delete self->undo_buffer;
-      self->undo_buffer = NULL;
+      delete undo_buffer;
+      undo_buffer = NULL;
     }
   
   // mouse_sprite
@@ -238,6 +243,9 @@ ___dispose (GObject *obj)
       delete self->mouseSprite;
       self->mouseSprite = NULL;
     }
+
+  delete hard_tile_selector;
+  g_object_unref(sprite_selector);
 
   /* Chain up to the parent class */
   G_OBJECT_CLASS(parent_class)->dispose(obj);
@@ -249,7 +257,7 @@ ___finalize (GObject *obj)
   WindinkeditMap *self = (WindinkeditMap *)obj;
   
   windinkedit_map_deallocate_map(self);
-  self->hard_tile_selector->unloadAllBitmaps();
+  hard_tile_selector->unloadAllBitmaps();
   windinkedit_map_release_tile_bmps(self);
   windinkedit_map_deallocate_sequences(self);
   
@@ -381,12 +389,12 @@ void windinkedit_map_updateHoverPosition(WindinkeditMap *self, int x, int y)
 
 void windinkedit_map_undoAction(WindinkeditMap *self)
 {
-	self->undo_buffer->undoAction();
+	undo_buffer->undoAction();
 }
 
 void windinkedit_map_redoAction(WindinkeditMap *self)
 {
-  self->undo_buffer->redoAction();
+  undo_buffer->redoAction();
 }
 
 void windinkedit_map_setMouseSprite(WindinkeditMap *self, WindinkeditSprite* sprite)
@@ -421,7 +429,7 @@ void windinkedit_map_placeTiles(WindinkeditMap *self, int first_x_tile, int firs
 		for (int x = first_x_tile, x_temp = 0; x_temp < width; x++, x_temp++)
 		{
 			cur_screen = MAP_COLUMNS * (y / SCREEN_TILE_HEIGHT) + x / SCREEN_TILE_WIDTH;
-			if (current_map->screen[cur_screen] == NULL)
+			if (self->screen[cur_screen] == NULL)
 				continue;
 			x_tile = x % SCREEN_TILE_WIDTH;
 			y_tile = y % SCREEN_TILE_HEIGHT;
@@ -544,7 +552,7 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 	action->sprite_place.sprite_list = sprite_list;
 	action->sprite_place.stamp_p = stamp_p;
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 
 	return true;
 }
@@ -561,9 +569,9 @@ void windinkedit_map_loadMouseSprite(WindinkeditMap *self, WindinkeditSprite* sp
 	
 	self->mouseSprite = WINDINKEDIT_SPRITE(g_object_ref(sprite));
 
- 	self->sprite_selector.currentSequence = self->mouseSprite->sequence;
- 	self->sprite_selector.currentFrame = self->mouseSprite->frame;
- 	self->sprite_selector.showFrames = true;
+ 	sprite_selector->currentSequence = self->mouseSprite->sequence;
+ 	sprite_selector->currentFrame = self->mouseSprite->frame;
+ 	sprite_selector->showFrames = true;
 
 	int screen_x = screen_num % MAP_COLUMNS;
 	int screen_y = screen_num / MAP_COLUMNS;
@@ -619,7 +627,7 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 	selfp->hover_sprite = NULL;
 	selfp->hover_sprite_num = -1;
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 
 	return true;
 }
@@ -799,7 +807,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 		{
 			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
-			  windinkedit_sequence_drawSpriteInfo(current_map->sequence[selfp->hover_sprite->sequence], x_offset, y_offset-20, selfp->hover_sprite, selfp->hover_sprite_num+1);
+			  windinkedit_sequence_drawSpriteInfo(self->sequence[selfp->hover_sprite->sequence], x_offset, y_offset-20, selfp->hover_sprite, selfp->hover_sprite_num+1);
 			}
 		}
 
@@ -808,7 +816,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
 				//struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
-			  windinkedit_sequence_clipRenderHardness(current_map->sequence[selfp->hover_sprite->sequence], x_offset, y_offset, selfp->hover_sprite, &bounds);
+			  windinkedit_sequence_clipRenderHardness(self->sequence[selfp->hover_sprite->sequence], x_offset, y_offset, selfp->hover_sprite, &bounds);
 			}
 		}
 	}
@@ -896,7 +904,7 @@ void windinkedit_map_newScreen(WindinkeditMap *self, int screen_num)
 		action->type = UT_SCREEN_CREATE;
 		action->screen_delete.screen_num = screen_num;
 
-		current_map->undo_buffer->addUndo(action);
+		undo_buffer->addUndo(action);
 	}
 }
 
@@ -912,7 +920,7 @@ void windinkedit_map_deleteScreen(WindinkeditMap *self, int screen_num)
 		action->screen_delete.indoor = self->indoor[screen_num];
 		action->screen_delete.old_screen = windinkedit_screen_copy(self->screen[screen_num]);
 
-		current_map->undo_buffer->addUndo(action);
+		undo_buffer->addUndo(action);
 	}	
 }
 
@@ -928,7 +936,7 @@ void windinkedit_map_pasteScreen(WindinkeditMap *self, int screen_num, Windinked
 		action->screen_paste.indoor = indoor;
 		action->screen_paste.new_screen = windinkedit_screen_copy(source_screen);
 
-		current_map->undo_buffer->addUndo(action);
+		undo_buffer->addUndo(action);
 	}
 }
 
@@ -950,7 +958,7 @@ void windinkedit_map_changeScreenProperties(WindinkeditMap *self, int screen_num
 		action->screen_properties_change.old_midi = self->midi_num[screen_num];
 		action->screen_properties_change.old_indoor = self->indoor[screen_num];		
 
-		current_map->undo_buffer->addUndo(action);
+		undo_buffer->addUndo(action);
 	}
 }
 
@@ -963,7 +971,7 @@ void windinkedit_map_changeSpriteProperties(WindinkeditMap *self, int screen_num
 	action->sprite_property_change.new_sprite = new_sprite;	// pointer was passed in
 	action->sprite_property_change.old_sprite = WINDINKEDIT_SPRITE(g_object_ref(old_sprite));
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 }
 
 void windinkedit_map_screenshot(WindinkeditMap *self, char* filename)
@@ -1022,11 +1030,11 @@ void windinkedit_map_drawScreen(WindinkeditMap *self, int cur_screen)
 	fill_rect(lpddshidden, &src_rect, color_blank_screen_fill);
 
 	//if the screen is acctually there, draw tiles and sprite
-	if (current_map->screen[cur_screen] != NULL)
+	if (self->screen[cur_screen] != NULL)
 	{
 		
-		windinkedit_screen_drawTiles(current_map->screen[cur_screen], 0, 0, lpddshidden);
-		windinkedit_screen_drawSprites(current_map->screen[cur_screen], 0, 0, src_rect, lpddshidden);
+		windinkedit_screen_drawTiles(self->screen[cur_screen], 0, 0, lpddshidden);
+		windinkedit_screen_drawSprites(self->screen[cur_screen], 0, 0, src_rect, lpddshidden);
 	}
 	self->miniupdated[cur_screen] = true;
 
@@ -1441,47 +1449,47 @@ int windinkedit_map_save_dink_ini(WindinkeditMap *self)
 
 	for (int cur_seq = 1; cur_seq <= MAX_SEQUENCES; cur_seq++)
 	{
-		if (current_map->sequence[cur_seq] != NULL)
+		if (self->sequence[cur_seq] != NULL)
 		{
-			if (current_map->sequence[cur_seq]->now == true)
+			if (self->sequence[cur_seq]->now == true)
 			{
 				//print the load_sequence_now
 				dink_ini << "load_sequence_now " << 
-					current_map->sequence[cur_seq]->graphics_path << " " <<
+					self->sequence[cur_seq]->graphics_path << " " <<
 					cur_seq << " ";
 			} else{
 				dink_ini << "load_sequence " << 
-					current_map->sequence[cur_seq]->graphics_path << " " <<
+					self->sequence[cur_seq]->graphics_path << " " <<
 					cur_seq << " ";
 			}
 
 			//do we need to print all this?
-			if (current_map->sequence[cur_seq]->frame_delay ||
-				current_map->sequence[cur_seq]->center_x || 
-				current_map->sequence[cur_seq]->center_y || 
-				current_map->sequence[cur_seq]->left_boundary || 
-				current_map->sequence[cur_seq]->top_boundary || 
-				current_map->sequence[cur_seq]->right_boundary || 
-				current_map->sequence[cur_seq]->bottom_boundary)
+			if (self->sequence[cur_seq]->frame_delay ||
+				self->sequence[cur_seq]->center_x || 
+				self->sequence[cur_seq]->center_y || 
+				self->sequence[cur_seq]->left_boundary || 
+				self->sequence[cur_seq]->top_boundary || 
+				self->sequence[cur_seq]->right_boundary || 
+				self->sequence[cur_seq]->bottom_boundary)
 			{
 				//yes we do...
-				dink_ini << current_map->sequence[cur_seq]->frame_delay << " " <<
-				current_map->sequence[cur_seq]->center_x << " " <<
-				current_map->sequence[cur_seq]->center_y << " " <<
-				current_map->sequence[cur_seq]->left_boundary << " " <<
-				current_map->sequence[cur_seq]->top_boundary << " " <<
-				current_map->sequence[cur_seq]->right_boundary << " " <<
-				current_map->sequence[cur_seq]->bottom_boundary << " ";
+				dink_ini << self->sequence[cur_seq]->frame_delay << " " <<
+				self->sequence[cur_seq]->center_x << " " <<
+				self->sequence[cur_seq]->center_y << " " <<
+				self->sequence[cur_seq]->left_boundary << " " <<
+				self->sequence[cur_seq]->top_boundary << " " <<
+				self->sequence[cur_seq]->right_boundary << " " <<
+				self->sequence[cur_seq]->bottom_boundary << " ";
 			}
 
 			//print special attrib's if needed
-			if (current_map->sequence[cur_seq]->type == BLACK)
+			if (self->sequence[cur_seq]->type == BLACK)
 				dink_ini << "BLACK";
 
-			else if (current_map->sequence[cur_seq]->type == NOTANIM)
+			else if (self->sequence[cur_seq]->type == NOTANIM)
 				dink_ini << "NOTANIM";
 
-			else if (current_map->sequence[cur_seq]->type == LEFTALIGN)
+			else if (self->sequence[cur_seq]->type == LEFTALIGN)
 				dink_ini << "LEFTALIGN";
 
 			dink_ini << "\n";
@@ -1492,18 +1500,18 @@ int windinkedit_map_save_dink_ini(WindinkeditMap *self)
 
 	for (int cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
 	{
-		if (current_map->sequence[cur_seq] != NULL)
+		if (self->sequence[cur_seq] != NULL)
 		{
 			for (int cur_frame = 1; cur_frame < MAX_FRAMES; cur_frame++)
 			{
-				if (current_map->sequence[cur_seq]->frame_info[cur_frame-1] != NULL)
+				if (self->sequence[cur_seq]->frame_info[cur_frame-1] != NULL)
 				{
-					sprintf(buffer, "set_sprite_info %i %i %i %i %i %i %i %i", cur_seq, cur_frame, current_map->sequence[cur_seq]->frame_info[cur_frame-1]->center_x,
-						current_map->sequence[cur_seq]->frame_info[cur_frame-1]->center_y,
-						current_map->sequence[cur_seq]->frame_info[cur_frame-1]->left_boundary,
-						current_map->sequence[cur_seq]->frame_info[cur_frame-1]->top_boundary,
-						current_map->sequence[cur_seq]->frame_info[cur_frame-1]->right_boundary,
-						current_map->sequence[cur_seq]->frame_info[cur_frame-1]->bottom_boundary);
+					sprintf(buffer, "set_sprite_info %i %i %i %i %i %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->frame_info[cur_frame-1]->center_x,
+						self->sequence[cur_seq]->frame_info[cur_frame-1]->center_y,
+						self->sequence[cur_seq]->frame_info[cur_frame-1]->left_boundary,
+						self->sequence[cur_seq]->frame_info[cur_frame-1]->top_boundary,
+						self->sequence[cur_seq]->frame_info[cur_frame-1]->right_boundary,
+						self->sequence[cur_seq]->frame_info[cur_frame-1]->bottom_boundary);
 
 					dink_ini << buffer << endl;
 				}
@@ -1515,21 +1523,21 @@ int windinkedit_map_save_dink_ini(WindinkeditMap *self)
 
 	for (int cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
 	{
-		if (current_map->sequence[cur_seq] != NULL)
+		if (self->sequence[cur_seq] != NULL)
 		{
 			for (int cur_frame = 1; cur_frame < MAX_FRAMES; cur_frame++)
 			{
-				if (current_map->sequence[cur_seq]->set_frame_delay[cur_frame-1] != 0)
+				if (self->sequence[cur_seq]->set_frame_delay[cur_frame-1] != 0)
 				{
-					sprintf(buffer, "set_frame_delay %i %i %i", cur_seq, cur_frame, current_map->sequence[cur_seq]->set_frame_delay[cur_frame-1]);
+					sprintf(buffer, "set_frame_delay %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->set_frame_delay[cur_frame-1]);
 					dink_ini << buffer << endl;
 				}
-				if (current_map->sequence[cur_seq]->set_frame_special[cur_frame-1] != 0)
+				if (self->sequence[cur_seq]->set_frame_special[cur_frame-1] != 0)
 				{
-					sprintf(buffer, "set_frame_special %i %i %i", cur_seq, cur_frame, current_map->sequence[cur_seq]->set_frame_special[cur_frame-1]);
+					sprintf(buffer, "set_frame_special %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->set_frame_special[cur_frame-1]);
 					dink_ini << buffer << endl;
 				}
-				if (current_map->sequence[cur_seq]->set_frame_frame_seq[cur_frame] != 0)
+				if (self->sequence[cur_seq]->set_frame_frame_seq[cur_frame] != 0)
 				{
 					sprintf(buffer, "set_frame_frame %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->set_frame_frame_seq[cur_frame]);
 					dink_ini << buffer;

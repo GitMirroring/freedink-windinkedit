@@ -4,7 +4,7 @@
 #include "windinkedit-screen.h"
 #include "windinkedit-minimap.h"
 #include "Engine.h"
-#include "SpriteSelector.h"
+#include "windinkedit-sprite-selector.h"
 #include "windinkedit-sprite.h"
 #include "windinkedit-tile.h"
 

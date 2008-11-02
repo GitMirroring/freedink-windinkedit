@@ -28,11 +28,6 @@
 #include <glib-object.h>
 #include "Globals.h" /* NUM_SCREENS... */
 #include "Structs.h" /* TILEDATA */
-#include "TileSelector.h"
-#include "SpriteSelector.h"
-class HardTileSelector;
-class ImportMap;
-class Undo;
 
 G_BEGIN_DECLS
 
@@ -71,13 +66,7 @@ struct _WindinkeditMap {
   int screenMode;
   WindinkeditSprite* mouseSprite;
     
-  ImportMap* import_map;
   WindinkeditScreen* screen[NUM_SCREENS];
-  HardTileSelector* hard_tile_selector; /* sizeof = 2010564 */
-  SpriteSelector sprite_selector;
-  TileSelector tile_selector;
-  /* 	SpriteLibrary sprite_library; */
-  Undo* undo_buffer;
     
   WindinkeditSequence* sequence[MAX_SEQUENCES];
     

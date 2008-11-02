@@ -37,11 +37,13 @@
 #include "windinkedit-sprite-editor.h"
 #include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
-#include "SpriteSelector.h"
+#include "windinkedit-sprite-selector.h"
 #include "Colors.h"
 #include "ImportMap.h"
 #include "Structs.h"
 #include "Common.h"
+#include "Modes.h"
+#include "TileSelector.h"
 
 // DEFINES ////////////////////////////////////////////////
 
@@ -98,7 +100,7 @@ int resize_map_window(int new_width, int new_height)
 	current_map->window_height = new_height;
 	windinkedit_map_updateMapPosition(current_map, current_map->window.left, current_map->window.top);
 
-	current_map->sprite_selector.resizeScreen();
+	windinkedit_sprite_selector_resizeScreen(sprite_selector);
 // 	current_map->hard_tile_selector.resizeScreen();
 //	windinkedit_minimap_resizeScreen(current_map->minimap);
 
@@ -178,9 +180,9 @@ int Game_Main(void)
 			}
 			else
 			{
- 				current_map->tile_selector.renderScreenTileHover(mouse_x_position, mouse_y_position);
+ 				tile_selector->renderScreenTileHover(mouse_x_position, mouse_y_position);
 			}
-  			current_map->tile_selector.screenRender();
+  			tile_selector->screenRender();
 
 			ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 90);
 			ScreenText("Press 'R' for Sprite mode, 'T' for Tile Mode, and 'H' for Hardness Mode", 70);
@@ -229,15 +231,15 @@ int Game_Main(void)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-		current_map->sprite_selector.render();
-		current_map->sprite_selector.drawGrid(mouse_x_position, mouse_y_position);
+		windinkedit_sprite_selector_render(sprite_selector);
+		windinkedit_sprite_selector_drawGrid(sprite_selector, mouse_x_position, mouse_y_position);
 	}
 	// check if tile selector should be shown
 	else if (current_map->render_state == SHOW_TILE_SELECTOR)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
- 		current_map->tile_selector.render();
+ 		tile_selector->render();
 
 		if (draw_box)
 		{
@@ -246,7 +248,7 @@ int Game_Main(void)
 		}
 		else
 		{
- 			current_map->tile_selector.renderTileHover(mouse_x_position, mouse_y_position);
+ 			tile_selector->renderTileHover(mouse_x_position, mouse_y_position);
 		}
 	}
 	// check if sprite selector should be shown
@@ -259,7 +261,7 @@ int Game_Main(void)
 	}
 	else if (current_map->render_state == SHOW_SCREEN_IMPORTER)
 	{
-		current_map->import_map->render();
+		import_map->render();
 	}
 	else if (current_map->render_state == SHOW_TILE_HARDNESS_EDITOR)
 	{

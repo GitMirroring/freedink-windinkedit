@@ -16,6 +16,7 @@
 #include "windinkedit-graphics-manager.h"
 #include "Common.h"
 #include "Undo.h"
+#include "Modes.h"
 
 HardTileSelector::HardTileSelector()
 {
@@ -66,7 +67,7 @@ void HardTileSelector::SetDefaultHardTile()
 	action->set_default_hard_tile.old_index = tileBmp[tile.bmp]->tile_hardness[tile.y][tile.x];
 	action->set_default_hard_tile.new_index = hard_tile_set[0][0];
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 }
 
 //called from MFC class
@@ -97,7 +98,7 @@ void HardTileSelector::TransformHardTile(int hardness)
 
 	memcpy(action->transform_hard_tile.old_tile_data, hardTile[tile_num], 2500);
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 }
 
 // deletes the current hardness on a tile and reverts it back to it's natural hard tile
@@ -157,7 +158,7 @@ int HardTileSelector::revertTile()
 		}
 	}
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 
 	return true;
 }
@@ -264,21 +265,21 @@ int HardTileSelector::renderHardness(int hard_tile_num, bool transparent)
 	struct rect src_rect = {0, 0, TILEWIDTH, TILEHEIGHT};
 	struct rect dest_rect = {0, 0, box_width * 50, box_height * 50};
 
-	if (current_map->hard_tile_selector->hardTileSurface[hard_tile_num] == NULL)
-		current_map->hard_tile_selector->loadSurface(hard_tile_num);
+	if (this->hardTileSurface[hard_tile_num] == NULL)
+		this->loadSurface(hard_tile_num);
 
-  	if (current_map->hard_tile_selector->hardTileSurface[hard_tile_num])
+  	if (this->hardTileSurface[hard_tile_num])
 	{
-	  windinkedit_graphics_manager_moveLocation(graphics_manager, current_map->hard_tile_selector->graphic_que_location[hard_tile_num]);
+	  windinkedit_graphics_manager_moveLocation(graphics_manager, this->graphic_que_location[hard_tile_num]);
 
 		if (transparent)
 		{
 			// blt to destination surface
-			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector->hardTileSurface[hard_tile_num], &src_rect);
+			Blt(lpddsback, &dest_rect, this->hardTileSurface[hard_tile_num], &src_rect);
 		}
 		else
 		{
-			Blt(lpddsback, &dest_rect, current_map->hard_tile_selector->hardTileSurface[hard_tile_num], &src_rect);
+			Blt(lpddsback, &dest_rect, this->hardTileSurface[hard_tile_num], &src_rect);
 		}
 	}
 	
@@ -503,7 +504,7 @@ int HardTileSelector::SaveEditor()
 				memcpy(action->hard_tile_edit.old_tile_data, hardTile[cur_hard_num], sizeof(hardTile[cur_hard_num]));
 				memcpy(action->hard_tile_edit.new_tile_data, current_hardness, sizeof(current_hardness));
 
-				current_map->undo_buffer->addUndo(action);
+				undo_buffer->addUndo(action);
 
 				return true;
 			}
@@ -1025,7 +1026,7 @@ void HardTileSelector::placeTileBox()
 
 	tile_box_points = 0;
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 
 	delete [] mini_matrix;	
 }
@@ -1286,7 +1287,7 @@ int HardTileSelector::placeTiles()
 		}
 	}
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 
 	return true;
 }

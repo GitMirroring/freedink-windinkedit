@@ -76,6 +76,12 @@ GType windinkedit_sprite_get_type (void)
 /**       **/
 /***********/
 
+WindinkeditSprite* windinkedit_sprite_new()
+{
+  WindinkeditSprite* sprite = WINDINKEDIT_SPRITE(g_object_new(WINDINKEDIT_TYPE_SPRITE, NULL));
+  return sprite;
+}
+
 /**
  * Deserialization
  *

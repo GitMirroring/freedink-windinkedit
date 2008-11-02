@@ -120,6 +120,7 @@ struct _WindinkeditSpriteClass {
 /* used by WINDINKEDIT_TYPE_SPRITE */
 GType windinkedit_sprite_get_type(void);
 
+WindinkeditSprite* windinkedit_sprite_new();
 WindinkeditSprite* windinkedit_sprite_new_from(DUMMY_SPRITE* sprite_data);
 WindinkeditSprite* windinkedit_sprite_copy(WindinkeditSprite* self);
 void windinkedit_sprite_formatOutput(WindinkeditSprite* self, DUMMY_SPRITE* sprite_data);

@@ -14,15 +14,16 @@
 #include "windinkedit-screen.h"
 #include "windinkedit-sprite.h"
 #include "Undo.h"
+#include "Modes.h"
 
 /////////////////// Functions
 
 void removeImportMap()
 {
-	if (current_map->import_map != NULL)
+	if (import_map != NULL)
 	{
-		delete current_map->import_map;
-		current_map->import_map = NULL;
+		delete import_map;
+		import_map = NULL;
 	}
 	// show screen
 	windinkedit_minimap_drawSquares(current_map->minimap);
@@ -210,7 +211,7 @@ int ImportMap::importScreen(gchar *pathname, int src_screen, int dest_screen)
 	action->screen_import.indoor = indoor[src_screen];
 	action->screen_import.screen_num = dest_screen;
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 
 	return true;
 }

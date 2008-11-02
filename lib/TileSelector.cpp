@@ -18,6 +18,7 @@
 #include "Colors.h"
 #include "Common.h"
 #include "Undo.h"
+#include "Modes.h"
 
 TileSelector::TileSelector()
 {
@@ -343,7 +344,7 @@ int TileSelector::placeTiles()
 		}
 	}
 
-	current_map->undo_buffer->addUndo(action);
+	undo_buffer->addUndo(action);
 
 	return true;
 }

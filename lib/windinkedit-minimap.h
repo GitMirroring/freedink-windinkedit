@@ -57,7 +57,7 @@ struct _WindinkeditMinimapClass {
 };
 
 /* used by WINDINKEDIT_TYPE_MINIMAP */
-GType windinkedit_minimap_get_type (void);
+GType windinkedit_minimap_get_type(void);
 
 
 /* API. */
