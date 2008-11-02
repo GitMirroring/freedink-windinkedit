@@ -34,7 +34,7 @@ import gobject
 
 import mainwin
 
-# TODO: move to __init__ ?
+# TODO: move to __init__.py ?
 # TODO: or move to another library to make things clearer
 import windinkedit._pywindinkedit
 from windinkedit._pywindinkedit import *
@@ -54,7 +54,7 @@ def main(prefix):
     PKGDATADIR=os.path.join(prefix, 'share', ac_PACKAGE)
     gnome_program = gnome.init('windinkedit', ac_PACKAGE_VERSION)
     inst = mainwin.MainWin()
-    inst.win.show()
+    inst.widget.show()
     gtk.main()
 
 if __name__ == "__main__":

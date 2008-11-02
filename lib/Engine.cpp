@@ -85,29 +85,6 @@ int Game_Init()
 }
 
 
-// resizes backbuffer whenever window size is changed
-int resize_map_window(int new_width, int new_height)
-{
-	need_resizing = 0/*false*/;
-
-	// set dimensions of the new bitmap surface
-	lpddsback = SDL_SetVideoMode(new_width, new_height, 0, SDL_SWSURFACE | SDL_RESIZABLE);
-	// TODO: deal with OOM
-
-
-	// reset the map position, only right and bottom side change
-	current_map->window_width = new_width;
-	current_map->window_height = new_height;
-	windinkedit_map_updateMapPosition(current_map, current_map->window.left, current_map->window.top);
-
-	windinkedit_sprite_selector_resizeScreen(sprite_selector);
-// 	current_map->hard_tile_selector.resizeScreen();
-//	windinkedit_minimap_resizeScreen(current_map->minimap);
-
-	return 1/*true*/;
-}
-///////////////////////////////////////////////////////////
-
 void Game_Shutdown()
 {
 	windinkedit_graphics_manager_empty(graphics_manager);
@@ -141,33 +118,10 @@ int Game_Main(void)
 	    return 0/*false*/;
 	  }
 
-	// check if back buffer needs to be resized
-	if (need_resizing)
-	{
-		int new_width = mapRect.right - mapRect.left;
-		int new_height = mapRect.bottom - mapRect.top;
-	
-		//if the window is too small to resize the back buffer
-		//return out of the main so nothing draws. Otherwise
-		//the program will crash.
-		if (new_width <= 1 || new_height <= 1)
-			return 0/*false*/;
-
-		// make sure it needs resizing first
-		if (new_width != current_map->window_width || new_height != current_map->window_height)
-		{
-			// now resize the map
-			resize_map_window(new_width, new_height);
-		}
-	}
-
 	// draw the main screen
 	if (current_map->render_state == SHOW_SCREEN)
 	{
-		// fills the back buffer with black
-		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-		
-		// draw the screen(s)
+	  // draw the screen(s)
 		windinkedit_map_drawScreens(current_map);
 
 		if (current_map->screenMode == TILE_MODE)

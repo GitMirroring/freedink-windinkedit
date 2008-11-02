@@ -45,7 +45,7 @@ struct _WindinkeditTileClass {
 GType windinkedit_tile_get_type(void);
 
 int windinkedit_tile_loadSurface(WindinkeditTile* self);
-int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, SDL_Surface* &surface);
+int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, SDL_Surface* surface);
 int windinkedit_tile_renderAll(WindinkeditTile* self, int x, int y, int width, int height);
 
 G_END_DECLS

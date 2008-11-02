@@ -16,4 +16,4 @@ run: all
 	PYTHONPATH=python_bindings:python bin/windinkedit
 
 debug: all
-	PYTHONPATH=python_bindings:python gdb --args python bin/windinkedit
+	PYTHONPATH=python_bindings:python G_DEBUG=fatal_warnings gdb --args python bin/windinkedit

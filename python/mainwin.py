@@ -36,19 +36,20 @@ from ipython_view import *
 
 class MainWin:
     class AboutBox:
-        def __init__(self, win):
-            self.win = win
-            win.connect('delete_event', self.delete_event)
+        def __init__(self, widget):
+            self.widget = widget
+            widget.connect('delete_event', self.delete_event)
 
         # User clicked on "Close" button, or otherwise closed the
         # window
         def on_response(self, dialog, response, *args):
-            self.win.hide()
+            print dialog
+            self.widget.hide()
 
         # Window is closed but we don't destroy it so we can show it
         # again later on
         def delete_event(self, *args):
-            self.win.hide()
+            self.widget.hide()
             return True # don't destroy the window
 
     # Main editor window
@@ -56,13 +57,13 @@ class MainWin:
         self.xml = gtk.glade.XML(os.path.join(app.PKGDATADIR, 'windinkedit.glade'),
                                  domain=app.ac_PACKAGE)
 
-        self.win = self.xml.get_widget('wde_mainwin')
+        self.widget = self.xml.get_widget('wde_mainwin')
 	#self.win = gtk.Window()
-        if (self.win is None):
+        if (self.widget is None):
             print "Cannot load main window user interface."
             sys.exit(1)
         self.xml.signal_autoconnect(self)
-        self.win.connect("destroy", gtk.main_quit)
+        self.widget.connect("destroy", gtk.main_quit)
 
 	self.aboutbox = self.xml.get_widget('wde_aboutbox')
         tmp = self.AboutBox(self.aboutbox)
@@ -111,3 +112,4 @@ class MainWin:
         W.connect('delete_event',lambda x,y:False)
         #W.connect('destroy',lambda x:gtk.main_quit())
         V.updateNamespace({'mainwin': self})
+        V.updateNamespace({'map': self.multiplexer.map})

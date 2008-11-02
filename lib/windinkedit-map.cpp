@@ -646,6 +646,9 @@ WindinkeditSprite* windinkedit_map_getSpriteClick(WindinkeditMap* self, int* psp
 
 int windinkedit_map_drawScreens(WindinkeditMap *self)
 {
+  // fills the back buffer with black
+  SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
+
 	memset(new_vision_used, 0, VISIONS_TRACKED);
 
 	int cur_screen;
@@ -719,13 +722,13 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			  windinkedit_screen_drawTiles(self->screen[cur_screen], x_total_offset, y_total_offset, lpddsback);
 
 				// render sprites
-			  windinkedit_screen_drawSprites(self->screen[selfp->screen_hover], x_total_offset, y_total_offset, minimap_src_rect, lpddsback);
+			  windinkedit_screen_drawSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect, lpddsback);
 
 				// draw hardness
 				if (displayhardness)
 				{
 				  windinkedit_screen_drawHardTiles(self->screen[cur_screen], x_total_offset, y_total_offset);
-				  windinkedit_screen_drawHardSprites(self->screen[cur_screen], x_total_offset, y_total_offset, minimap_src_rect);
+				  windinkedit_screen_drawHardSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect);
 				}
 
 				// add screen to minimap
@@ -1034,7 +1037,7 @@ void windinkedit_map_drawScreen(WindinkeditMap *self, int cur_screen)
 	{
 		
 		windinkedit_screen_drawTiles(self->screen[cur_screen], 0, 0, lpddshidden);
-		windinkedit_screen_drawSprites(self->screen[cur_screen], 0, 0, src_rect, lpddshidden);
+		windinkedit_screen_drawSprites(self->screen[cur_screen], 0, 0, &src_rect, lpddshidden);
 	}
 	self->miniupdated[cur_screen] = true;
 
@@ -1873,4 +1876,28 @@ int windinkedit_map_save_map_dat(WindinkeditMap *self)
 	fclose(stream);
 
 	return true;
+}
+
+
+WindinkeditScreen* windinkedit_map_get_screen(WindinkeditMap* self, int screen_maths)
+{
+  g_return_val_if_fail(screen_maths >= 0 && screen_maths < NUM_SCREENS, NULL);
+
+  return self->screen[screen_maths];
+}
+
+void windinkedit_map_set_screen(WindinkeditMap* self, int screen_maths, WindinkeditScreen* new_screen)
+{
+  g_return_if_fail(screen_maths >= 0 && screen_maths < NUM_SCREENS);
+
+  if (self->screen[screen_maths] != NULL)
+    g_object_unref(self->screen);
+  self->screen[screen_maths] = new_screen;
+}
+
+void windinkedit_map_set_graphics_size(WindinkeditMap* self, int new_width, int new_height)
+{
+  self->window_width = new_width;
+  self->window_height = new_height;
+  windinkedit_map_updateMapPosition(self, current_map->window.left, current_map->window.top);
 }

@@ -546,7 +546,7 @@ int windinkedit_sequence_render(WindinkeditSequence* self, int x, int y, int cur
 }
 
 // clips sprites to screens, offsets are screen locations
-int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* &surface)
+int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* surface)
 {
 	int cur_frame = cur_sprite->frame - 1;
 	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)

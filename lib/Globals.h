@@ -146,8 +146,6 @@ extern SDL_Surface*		lpddshidden;    // dd hidden surface
 
 /* extern DDBLTFX hardFill;	// used for sequences */
 
-extern struct rect mapRect;	// location of the map on the screen
-
 extern WindinkeditMap* current_map;
 
 extern WindinkeditTile* tileBmp[MAX_TILE_BMPS];

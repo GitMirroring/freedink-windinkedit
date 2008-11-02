@@ -151,7 +151,7 @@ int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int 
 }
 
 // draw all the sprite hardboxes for the screen
-int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect &clip_rect)
+int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect)
 {
 	WindinkeditSequence *cur_seq;
 	// read in the sprites to a sprite list so we can sort for depth que
@@ -168,7 +168,7 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 			cur_seq = current_map->sequence[self->sprite[i]->sequence];
 			if (cur_seq != NULL)
 			{
-			  windinkedit_sequence_clipRenderHardness(cur_seq, x_offset, y_offset, self->sprite[i], &clip_rect);
+			  windinkedit_sequence_clipRenderHardness(cur_seq, x_offset, y_offset, self->sprite[i], clip_rect);
 			}
 		}
 	}
@@ -177,7 +177,7 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 }
 
 // draw all the tiles for the screen
-int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* &surface)
+int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* surface)
 {
 	struct rect dest_rect;
 
@@ -207,7 +207,7 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 ///////////////////////////////////////////////////////////
 
 // draw all the sprites to the screen
-int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect &clip_rect, SDL_Surface* &surface)
+int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, SDL_Surface* surface)
 {
 	struct SPRITEQUE
 	{
@@ -354,7 +354,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		cur_seq = current_map->sequence[temp_sprite->sequence];
 
 		if (cur_seq != NULL)
-		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, &clip_rect, sprite_num, show_sprite_info, surface);
+		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, clip_rect, sprite_num, show_sprite_info, surface);
 	}
 
 	// restore old mousesprite position

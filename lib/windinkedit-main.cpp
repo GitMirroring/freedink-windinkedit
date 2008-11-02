@@ -19,9 +19,8 @@ void windinkedit_main_init ()
   printf("windinkedit_main_init\n");
   /* Grab video buffer initialized with SDL_WINDOWID by the GUI */
   lpddsback = SDL_GetVideoSurface();
-  mapRect.left = mapRect.top = 0;
-  mapRect.right = lpddsback->w;
-  mapRect.bottom = lpddsback->h;
+  // lpddsback = SDL_SetVideoMode(new_width, new_height, 0, SDL_SWSURFACE | SDL_RESIZABLE);
+  // lpddsback = SDL_SetVideoMode(640, 480, 0, SDL_SWSURFACE | SDL_RESIZABLE);
 
   graphics_manager = WINDINKEDIT_GRAPHICS_MANAGER(g_object_new(WINDINKEDIT_TYPE_GRAPHICS_MANAGER, NULL));
 
@@ -31,6 +30,7 @@ void windinkedit_main_init ()
 
   gchar *my_dmod_path = g_strdup("/downloads/dink/dink");
   current_map = WINDINKEDIT_MAP(g_object_new (WINDINKEDIT_TYPE_MAP, "dmod-path", my_dmod_path, NULL));
+  windinkedit_map_set_graphics_size(current_map, 640, 480);
 }
 
 void windinkedit_main_rebuild_screen (WindinkeditMain *self)
@@ -47,11 +47,6 @@ void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y)
 void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y)
 {
   //    mouseLeftPressed(x, y);
-}
-
-void windinkedit_main_resize (WindinkeditMain *self, int w, int h)
-{
-  //    gui_OnSize(w, h);
 }
 
 WindinkeditMap* windinkedit_main_get_map(WindinkeditMain *self)

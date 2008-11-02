@@ -207,7 +207,7 @@ int windinkedit_tile_renderAll(WindinkeditTile* self, int x, int y, int dest_wid
 	return true;
 } // end render
 
-int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, SDL_Surface* &surface)
+int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, SDL_Surface* surface)
 {
 	// draw a bob at the x,y defined in the BOB
 	// on the destination surface defined in dest

@@ -37,7 +37,6 @@ class Multiplexer(GtkPygame):
         self.game_initialized = False
         self.status = status_bar
         self.engine = windinkedit.Main()
-        self.mode = MinimapMode
         self.busy = False
         # SDL init
         self.connect_after('map-event', Multiplexer.on_map_event)
@@ -54,12 +53,18 @@ class Multiplexer(GtkPygame):
         # Tell Gtk that we can grab the keyboard focus (and events)
         self.set_flags(self.flags() | gtk.CAN_FOCUS)
 
+    def switch_mode(self, mode):
+        self.mode = mode
+        self.mode.redraw()
+        
+
     # Start SDL when we're ready to draw
     def on_map_event(self, *args):
         # Init engine
         if self.game_initialized == False:
             windinkedit.init()
             self.game_initialized = True
+            self.map = self.engine.get_map()
             self.minimap = self.engine.get_minimap()
             def callback_progress(minimap, cur_screen):
                 self.status.set_progress_percentage(1.0 * cur_screen / 768)
@@ -73,50 +78,61 @@ class Multiplexer(GtkPygame):
         # menu bar by default)
         self.grab_focus()
 
+        self.screen_mode = ScreenMode(self.map, self)
+        self.minimap_mode = MinimapMode(self.minimap, self)
+
+        self.switch_mode(self.minimap_mode)
+
     # Proxy event handlers
     def on_motion_notify_event(self, motion_event):
         self.grab_focus() # grab keyboard focus on mouseover
-        self.mode.on_motion_notify_event(self, motion_event)
+        self.mode.on_motion_notify_event(motion_event)
         self.redraw()
     def on_button_press_event(self, event):
         self.grab_focus() # grab keyboard focus on click
-        self.mode.on_button_press_event(self, event)
+        self.mode.on_button_press_event(event)
         self.redraw()
     def on_key_press_event(self, event):
-        self.mode.on_key_press_event(self, event)
+        self.mode.on_key_press_event(event)
         self.redraw()
     def on_size_allocate(self, allocation):
-        self.mode.on_size_allocate(self, allocation)
+        # Replicate resize on all modes even if not currently active
+        self.minimap_mode.on_size_allocate(allocation)
+        self.screen_mode.on_size_allocate(allocation)
+	#windinkedit_sprite_selector_resizeScreen(sprite_selector);
+ 	#current_map->hard_tile_selector.resizeScreen();
         self.redraw()
 
     def redraw(self):
-        self.mode.redraw(self)
+        self.mode.redraw()
         # Generic refresh
-        #pygame.display.flip()
+        pygame.display.flip()
 
 	#graphics_manager.checkMemory();
 
 
 class Mode:
-    @staticmethod
-    def on_motion_notify_event(widget, motion_event):
+    def on_motion_notify_event(self, motion_event):
         pass
-    @staticmethod
-    def on_button_press_event(widget, event):
+    
+    def on_button_press_event(self, event):
         pass
-    @staticmethod
-    def on_key_press_event(widget, allocation):
+    
+    def on_key_press_event(self, allocation):
         pass
-    @staticmethod
-    def on_size_allocate(widget, allocation):
+    
+    def on_size_allocate(self, allocation):
         pass
-    @staticmethod
-    def redraw(widget):
+    
+    def redraw(self):
         pass
 
 class MinimapMode(Mode):
-    @staticmethod
-    def on_motion_notify_event(widget, motion_event):
+    def __init__(self, minimap, widget):
+        self.minimap = minimap
+        self.widget = widget
+
+    def on_motion_notify_event(self, motion_event):
         print "on_motion_notify_event", motion_event.x, motion_event.y, motion_event.is_hint
         x = motion_event.x
         y = motion_event.y
@@ -125,7 +141,7 @@ class MinimapMode(Mode):
             #x = state[0]
             #y = state[1]
             pass
-        widget.engine.mouse_move(int(x), int(y))
+        self.widget.engine.mouse_move(int(x), int(y))
         # The last motion we get may be different than the final
         # mouse position, in which case the display processing
         # does not match the mouse position at the end of the
@@ -138,52 +154,48 @@ class MinimapMode(Mode):
         # is not recommended by the documentation.
 
         #widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (hover_screen, 0, 0))
-        cur_screen = widget.minimap.getScreenAt(int(x), int(y))
-        widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (cur_screen, 0, 0))
-        widget.minimap.highlight(cur_screen)
+        cur_screen = self.minimap.getScreenAt(int(x), int(y))
+        self.widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (cur_screen, 0, 0))
+        self.minimap.highlight(cur_screen)
 
         gtk.gdk.event_request_motions(motion_event)
 
-    @staticmethod
-    def on_button_press_event(widget, event):
-        widget.engine.mouse_left_pressed(int(event.x), int(event.y))
+    def on_button_press_event(self, event):
+        self.widget.engine.mouse_left_pressed(int(event.x), int(event.y))
         # int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
         # int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
 
         # windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
-        screen_maths = widget.minimap.getScreenAt(int(event.x), int(event.y)) - 1
-        widget.engine.map_centerOnScreen(screen_maths)
-        widget.mode = ScreenMode
+        screen_maths = self.minimap.getScreenAt(int(event.x), int(event.y)) - 1
+        self.widget.engine.map_centerOnScreen(screen_maths)
+        self.widget.switch_mode(self.widget.screen_mode)
         return False
 
-    @staticmethod
-    def on_key_press_event(widget, event):
+    def on_key_press_event(self, event):
         # Space - compute minimap
         if (event.keyval == gtk.gdk.keyval_from_name('space')):
-            widget.busy = True
-            widget.status.set_status(_("Minimap detailing in progress (ESC to stop)"))
+            self.widget.busy = True
+            self.widget.status.set_status(_("Minimap detailing in progress (ESC to stop)"))
             # compute minimap
-            complete = widget.minimap.drawMap()
-            widget.status.set_progress_percentage(0)
+            complete = self.minimap.drawMap()
+            self.widget.status.set_progress_percentage(0)
             if (complete < 0):
-                widget.status.set_status(_("Aborted minimap detailing"))
+                self.widget.status.set_status(_("Aborted minimap detailing"))
             else:
-                widget.status.set_status(_("Finished minimap detailing"))
-            widget.busy = False
+                self.widget.status.set_status(_("Finished minimap detailing"))
+            self.widget.busy = False
         elif (event.keyval == gtk.gdk.keyval_from_name('Escape')):
-            widget.minimap.stopRendering()
+            self.minimap.stopRendering()
         print gtk.gdk.keyval_name(event.keyval)
 
-    @staticmethod
-    def on_size_allocate(widget, allocation):
-        widget.engine.resize(allocation.width, allocation.height)
-        widget.engine.rebuild_screen()
+    def on_size_allocate(self, allocation):
+	#windinkedit_minimap_resizeScreen(current_map->minimap);
+        pass
 
-    @staticmethod
-    def redraw(widget):
+    def redraw(self):
         # Specific
         # draw a box around the selected tile
-        widget.minimap.render()
+        self.minimap.render()
 
         #ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
         #ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
@@ -191,26 +203,27 @@ class MinimapMode(Mode):
 
 
 class ScreenMode(Mode):
-    @staticmethod
-    def on_motion_notify_event(widget, motion_event):
+    def __init__(self, map, widget):
+        self.map = map
+        self.widget = widget
+
+    def on_motion_notify_event(self, motion_event):
         pass
 
-    @staticmethod
-    def on_button_press_event(widget, event):
+    def on_button_press_event(self, event):
         pass
 
-    @staticmethod
-    def on_key_press_event(widget, event):
+    def on_key_press_event(self, event):
         # Tab - back to minimap
-        if (event.keyval == gtk.gdk.keyval_from_name('Tab')):
-            widget.mode = MinimapMode
+        if (event.keyval == gtk.gdk.keyval_from_name('Tab')
+            or event.keyval == gtk.gdk.keyval_from_name('Escape')):
+            self.widget.switch_mode(self.widget.minimap_mode)
 
-    @staticmethod
-    def on_size_allocate(widget, allocation):
+    def on_size_allocate(self, allocation):
+        self.map.set_graphics_size(allocation.width, allocation.height)
         pass
 
-    @staticmethod
-    def redraw(widget):
-        widget.engine.map_drawScreens()
+    def redraw(self):
+        self.widget.engine.map_drawScreens()
         pygame.display.flip()
         pass

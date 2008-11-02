@@ -116,6 +116,10 @@ void windinkedit_map_setVision(WindinkeditMap *self, int new_vision);
 
 int windinkedit_map_save_dmod(WindinkeditMap *self);
 
+WindinkeditScreen* windinkedit_map_get_screen(WindinkeditMap* self, int screen_maths);
+void windinkedit_map_set_screen(WindinkeditMap* self, int screen_maths, WindinkeditScreen* screen);
+void windinkedit_map_set_graphics_size(WindinkeditMap* self, int new_width, int new_height);
+
 G_END_DECLS
 
 #endif
