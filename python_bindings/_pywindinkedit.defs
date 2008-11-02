@@ -55,6 +55,12 @@
   )
 )
 
+(define-method get_map
+  (of-object "WindinkeditMain")
+  (c-name "windinkedit_main_get_map")
+  (return-type "WindinkeditMap*")
+)
+
 (define-method get_minimap
   (of-object "WindinkeditMain")
   (c-name "windinkedit_main_get_minimap")
@@ -178,6 +184,170 @@
 (define-method loadSurface
   (of-object "WindinkeditMinimap")
   (c-name "windinkedit_minimap_loadSurface")
+  (return-type "int")
+)
+
+
+;; -*- scheme -*-
+; object definitions ...
+(define-object Map
+  (in-module "Windinkedit")
+  (parent "GObject")
+  (c-name "WindinkeditMap")
+  (gtype-id "WINDINKEDIT_TYPE_MAP")
+)
+
+;; Enumerations and flags ...
+
+
+;; From windinkedit-map.h
+
+(define-function windinkedit_map_get_type
+  (c-name "windinkedit_map_get_type")
+  (return-type "GType")
+)
+
+(define-method drawScreens
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_drawScreens")
+  (return-type "int")
+)
+
+(define-method getMouseSprite
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_getMouseSprite")
+  (return-type "WindinkeditSprite*")
+)
+
+(define-method loadMouseSprite
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_loadMouseSprite")
+  (return-type "none")
+  (parameters
+    '("WindinkeditSprite*" "sprite")
+    '("int" "screen_num")
+  )
+)
+
+(define-method setMouseSprite
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_setMouseSprite")
+  (return-type "none")
+  (parameters
+    '("WindinkeditSprite*" "sprite")
+  )
+)
+
+(define-method placeTiles
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_placeTiles")
+  (return-type "none")
+  (parameters
+    '("int" "first_x_tile")
+    '("int" "first_y_tile")
+    '("int" "width")
+    '("int" "height")
+    '("TILEDATA-tile_set[SCREEN_TILE_WIDTH*-2][SCREEN_TILE_HEIGHT*" "2]")
+  )
+)
+
+(define-method updateMapPosition
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_updateMapPosition")
+  (return-type "none")
+  (parameters
+    '("int" "x")
+    '("int" "y")
+  )
+)
+
+(define-method setVision
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_setVision")
+  (return-type "none")
+  (parameters
+    '("int" "new_vision")
+  )
+)
+
+(define-method save_dmod
+  (of-object "WindinkeditMap")
+  (c-name "windinkedit_map_save_dmod")
+  (return-type "int")
+)
+
+
+;; -*- scheme -*-
+; object definitions ...
+(define-object Sprite
+  (in-module "Windinkedit")
+  (parent "GObject")
+  (c-name "WindinkeditSprite")
+  (gtype-id "WINDINKEDIT_TYPE_SPRITE")
+)
+
+;; Enumerations and flags ...
+
+
+;; From windinkedit-sprite.h
+
+(define-function windinkedit_sprite_get_type
+  (c-name "windinkedit_sprite_get_type")
+  (return-type "GType")
+)
+
+(define-function windinkedit_sprite_new
+  (c-name "windinkedit_sprite_new")
+  (is-constructor-of "WindinkeditSprite")
+  (return-type "WindinkeditSprite*")
+  (parameters
+  )
+)
+
+(define-function windinkedit_sprite_new_from
+  (c-name "windinkedit_sprite_new_from")
+  (return-type "WindinkeditSprite*")
+  (parameters
+    '("DUMMY_SPRITE*" "sprite_data")
+  )
+)
+
+(define-method copy
+  (of-object "WindinkeditSprite")
+  (c-name "windinkedit_sprite_copy")
+  (return-type "WindinkeditSprite*")
+)
+
+(define-method formatOutput
+  (of-object "WindinkeditSprite")
+  (c-name "windinkedit_sprite_formatOutput")
+  (return-type "none")
+  (parameters
+    '("DUMMY_SPRITE*" "sprite_data")
+  )
+)
+
+(define-method getImageBounds
+  (of-object "WindinkeditSprite")
+  (c-name "windinkedit_sprite_getImageBounds")
+  (return-type "int")
+  (parameters
+    '("struct-rect*" "bounds")
+  )
+)
+
+(define-method setVision
+  (of-object "WindinkeditSprite")
+  (c-name "windinkedit_sprite_setVision")
+  (return-type "none")
+  (parameters
+    '("int" "new_vision")
+  )
+)
+
+(define-method getVision
+  (of-object "WindinkeditSprite")
+  (c-name "windinkedit_sprite_getVision")
   (return-type "int")
 )
 

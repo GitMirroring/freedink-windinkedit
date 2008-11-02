@@ -40,7 +40,10 @@ G_BEGIN_DECLS
 #define WINDINKEDIT_IS_SEQUENCE_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((klass), WINDINKEDIT_TYPE_SEQUENCE))
 #define WINDINKEDIT_SEQUENCE_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), WINDINKEDIT_TYPE_SEQUENCE, WindinkeditSequenceClass))
 
+#ifndef _WINDINKEDIT_TYPEDEF_SEQUENCE
+#define _WINDINKEDIT_TYPEDEF_SEQUENCE
 typedef struct _WindinkeditSequence WindinkeditSequence;
+#endif
 typedef struct _WindinkeditSequenceClass WindinkeditSequenceClass;
 typedef struct _WindinkeditSequencePrivate WindinkeditSequencePrivate;
 

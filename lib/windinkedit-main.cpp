@@ -54,6 +54,11 @@ void windinkedit_main_resize (WindinkeditMain *self, int w, int h)
   //    gui_OnSize(w, h);
 }
 
+WindinkeditMap* windinkedit_main_get_map(WindinkeditMain *self)
+{
+  return current_map;
+}
+
 WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self)
 {
   return current_map->minimap;

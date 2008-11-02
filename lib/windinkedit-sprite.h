@@ -32,7 +32,7 @@ struct DUMMY_SPRITE
   int frame;
   int type;
   int size;
-  bool sprite_exist;
+  char/*bool*/ sprite_exist; /* keep this 1 byte size, used in serialization */
   int rotation;	// doesn't work
   int special;
   int brain;
@@ -121,9 +121,9 @@ struct _WindinkeditSpriteClass {
 GType windinkedit_sprite_get_type(void);
 
 WindinkeditSprite* windinkedit_sprite_new();
-WindinkeditSprite* windinkedit_sprite_new_from(DUMMY_SPRITE* sprite_data);
+WindinkeditSprite* windinkedit_sprite_new_from(struct DUMMY_SPRITE* sprite_data);
 WindinkeditSprite* windinkedit_sprite_copy(WindinkeditSprite* self);
-void windinkedit_sprite_formatOutput(WindinkeditSprite* self, DUMMY_SPRITE* sprite_data);
+void windinkedit_sprite_formatOutput(WindinkeditSprite* self, struct DUMMY_SPRITE* sprite_data);
 int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, struct rect* bounds);
 void windinkedit_sprite_setVision(WindinkeditSprite* self, int new_vision);
 int windinkedit_sprite_getVision(WindinkeditSprite* self);

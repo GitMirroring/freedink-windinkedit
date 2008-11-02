@@ -2,7 +2,14 @@
 #define WINDINKEDIT_MAIN_H
 
 #include <glib-object.h>
-#include "windinkedit-minimap.h"
+#ifndef _WINDINKEDIT_TYPEDEF_MAP
+#define _WINDINKEDIT_TYPEDEF_MAP
+typedef struct _WindinkeditMap WindinkeditMap;
+#endif
+#ifndef _WINDINKEDIT_TYPEDEF_MINIMAP
+#define _WINDINKEDIT_TYPEDEF_MINIMAP
+typedef struct _WindinkeditMinimap WindinkeditMinimap;
+#endif
 
 G_BEGIN_DECLS
 
@@ -32,6 +39,7 @@ void windinkedit_main_rebuild_screen (WindinkeditMain *self);
 void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y);
 void windinkedit_main_resize (WindinkeditMain *self, int w, int h);
 void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y);
+WindinkeditMap* windinkedit_main_get_map(WindinkeditMain *self);
 WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self);
 void windinkedit_main_mouse_test_fill(WindinkeditMain *self);
 void windinkedit_main_map_drawScreens(WindinkeditMain *self);

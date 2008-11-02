@@ -50,9 +50,18 @@ typedef struct _WindinkeditMapPrivate WindinkeditMapPrivate;
 #define _WINDINKEDIT_TYPEDEF_MINIMAP
 typedef struct _WindinkeditMinimap WindinkeditMinimap;
 #endif
+#ifndef _WINDINKEDIT_TYPEDEF_SCREEN
+#define _WINDINKEDIT_TYPEDEF_SCREEN
 typedef struct _WindinkeditScreen WindinkeditScreen;
+#endif
+#ifndef _WINDINKEDIT_TYPEDEF_SPRITE
+#define _WINDINKEDIT_TYPEDEF_SPRITE
 typedef struct _WindinkeditSprite WindinkeditSprite;
+#endif
+#ifndef _WINDINKEDIT_TYPEDEF_SEQUENCE
+#define _WINDINKEDIT_TYPEDEF_SEQUENCE
 typedef struct _WindinkeditSequence WindinkeditSequence;
+#endif
 
 struct _WindinkeditMap {
   GObject parent;
@@ -72,7 +81,7 @@ struct _WindinkeditMap {
     
   int midi_num[NUM_SCREENS];
   int indoor[NUM_SCREENS];
-  bool miniupdated[NUM_SCREENS];
+  int/*bool*/ miniupdated[NUM_SCREENS];
     
   // coordinates of window in relation to position on map
   struct rect window; // absolute (x,y) pos from screen#1(0,0)
@@ -100,7 +109,7 @@ void    windinkedit_map_loadMouseSprite(WindinkeditMap *self, WindinkeditSprite*
 void    windinkedit_map_setMouseSprite(WindinkeditMap *self, WindinkeditSprite* sprite);
   
 void windinkedit_map_placeTiles(WindinkeditMap *self, int first_x_tile, int first_y_tile, int width, int height, 
-				TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2]);
+				struct TILEDATA tile_set[SCREEN_TILE_WIDTH * 2][SCREEN_TILE_HEIGHT * 2]);
 
 void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y);
 void windinkedit_map_setVision(WindinkeditMap *self, int new_vision);

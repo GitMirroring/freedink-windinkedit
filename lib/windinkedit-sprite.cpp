@@ -88,7 +88,7 @@ WindinkeditSprite* windinkedit_sprite_new()
  * Creates a sprite from a sprite structure used to read the file from
  * the map file
  **/
-WindinkeditSprite* windinkedit_sprite_new_from(DUMMY_SPRITE* sprite_data)
+WindinkeditSprite* windinkedit_sprite_new_from(struct DUMMY_SPRITE* sprite_data)
 {
   WindinkeditSprite* copy_sprite = WINDINKEDIT_SPRITE(g_object_new(WINDINKEDIT_TYPE_SPRITE, NULL));
 
@@ -132,7 +132,7 @@ WindinkeditSprite* windinkedit_sprite_new_from(DUMMY_SPRITE* sprite_data)
 /**
  * Serialization
  */
-void windinkedit_sprite_formatOutput(WindinkeditSprite* self, DUMMY_SPRITE* sprite_data)
+void windinkedit_sprite_formatOutput(WindinkeditSprite* self, struct DUMMY_SPRITE* sprite_data)
 {
   memset(&sprite_data, 0 , sizeof(DUMMY_SPRITE));
 
