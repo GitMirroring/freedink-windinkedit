@@ -27,6 +27,7 @@
 #include "SDL.h"
 
 #include "Globals.h"
+#include "windinkedit-tile.h"
 // #include "windinkedit-map.h"
 // #include "Engine.h"
 
@@ -46,11 +47,10 @@ SDL_Surface*	lpddshidden		= NULL;     // dd hidden surface
 
 struct rect mapRect;	// stores the location of the drawing window
 
+WindinkeditDmod* current_dmod = NULL;
 WindinkeditMap* current_map = NULL;
 
 WindinkeditTile* tileBmp[MAX_TILE_BMPS];
-
-WindinkeditSpriteEditor* spriteeditor;
 
 WindinkeditGraphicsManager* graphics_manager = NULL;
 

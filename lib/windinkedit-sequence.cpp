@@ -33,6 +33,7 @@
 #include "Colors.h"
 #include "Common.h"
 #include "gfx_fonts.h"
+#include "windinkedit-dmod.h"
 #include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "windinkedit-sprite.h"
@@ -483,14 +484,16 @@ int/*bool*/ windinkedit_sequence_loadFrame(WindinkeditSequence* self, int cur_fr
 	else if (selfp->graphic_location == UNKNOWN_GRAPHIC)
 	{
 		// try the dmod directory first
-		sprintf(bmp_file, "%s%s%.2d.bmp", current_map->dmod_path, self->graphics_path, 1);
+		sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_dmoddir(current_dmod),
+			self->graphics_path, 1);
 		if (windinkedit_sequence_loadFrameFromFile(self, 0, bmp_file) == 1/*true*/)
 		{
 			selfp->graphic_location = DMOD_GRAPHIC;
 		}
 		else
 		{
-			g_sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, self->graphics_path, 1);
+		  g_sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_refdir(current_dmod),
+			    self->graphics_path, 1);
 			if (windinkedit_sequence_loadFrameFromFile(self, 0, bmp_file) == 1/*true*/)
 			{
 				selfp->graphic_location = DINK_GRAPHIC;
@@ -506,13 +509,13 @@ int/*bool*/ windinkedit_sequence_loadFrame(WindinkeditSequence* self, int cur_fr
 	if (selfp->graphic_location == DMOD_GRAPHIC)
 	{
 		sprintf(bmp_file, "%s%s%.2d.bmp",
-			current_map->dmod_path,
+			windinkedit_dmod_get_dmoddir(current_dmod),
 			self->graphics_path, cur_frame + 1);
 		return windinkedit_sequence_loadFrameFromFile(self, cur_frame, bmp_file);
 	}
 	else if (selfp->graphic_location == DINK_GRAPHIC)
 	{
-		sprintf(bmp_file, "%s%s%.2d.bmp", dink_path, self->graphics_path, cur_frame + 1);
+	  sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_refdir(current_dmod), self->graphics_path, cur_frame + 1);
 		return windinkedit_sequence_loadFrameFromFile(self, cur_frame, bmp_file);
 	}
 

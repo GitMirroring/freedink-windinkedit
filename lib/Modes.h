@@ -36,7 +36,8 @@ class TileSelector;
 
 extern HardTileSelector* hard_tile_selector; /* sizeof = 2010564 */
 extern TileSelector* tile_selector;
-extern WindinkeditSpriteSelector* sprite_selector;
+//extern WindinkeditSpriteSelector* sprite_selector;
+//extern WindinkeditSpriteEditor* spriteeditor;
 extern ImportMap* import_map;
 extern Undo* undo_buffer;
 

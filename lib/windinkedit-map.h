@@ -27,6 +27,7 @@
 
 #include <glib-object.h>
 #include "Globals.h" /* NUM_SCREENS... */
+#include "windinkedit-tile.h"
 #include "Structs.h" /* TILEDATA */
 
 G_BEGIN_DECLS
@@ -66,7 +67,7 @@ typedef struct _WindinkeditSequence WindinkeditSequence;
 struct _WindinkeditMap {
   GObject parent;
 
-  gchar *dmod_path;	// pathname to dmod directory
+  //gchar *dmod_path;	// pathname to dmod directory
   gchar *import_dmod_path;
     
   WindinkeditMinimap* minimap;
@@ -76,8 +77,6 @@ struct _WindinkeditMap {
   WindinkeditSprite* mouseSprite;
     
   WindinkeditScreen* screen[NUM_SCREENS];
-    
-  WindinkeditSequence* sequence[MAX_SEQUENCES];
     
   int midi_num[NUM_SCREENS];
   int indoor[NUM_SCREENS];
@@ -114,11 +113,17 @@ void windinkedit_map_placeTiles(WindinkeditMap *self, int first_x_tile, int firs
 void windinkedit_map_updateMapPosition(WindinkeditMap *self, int x, int y);
 void windinkedit_map_setVision(WindinkeditMap *self, int new_vision);
 
-int windinkedit_map_save_dmod(WindinkeditMap *self);
-
 WindinkeditScreen* windinkedit_map_get_screen(WindinkeditMap* self, int screen_maths);
 void windinkedit_map_set_screen(WindinkeditMap* self, int screen_maths, WindinkeditScreen* screen);
 void windinkedit_map_set_graphics_size(WindinkeditMap* self, int new_width, int new_height);
+
+int windinkedit_map_parse_dink_dat(WindinkeditMap *self);
+int windinkedit_map_parse_map_dat(WindinkeditMap *self, int *screen_order);
+int windinkedit_map_save_dink_dat(WindinkeditMap *self);
+int windinkedit_map_save_map_dat(WindinkeditMap *self);
+
+int windinkedit_map_save_hard_dat(WindinkeditMap *self);
+int windinkedit_map_parse_hard_dat(WindinkeditMap *self);
 
 G_END_DECLS
 

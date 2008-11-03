@@ -3,13 +3,14 @@
 #include "SDL.h"
 
 #include "rect.h"
-#include "Globals.h"
-#include "windinkedit-tile.h"
-#include "windinkedit-map.h"
 #include "Engine.h"
+#include "Globals.h"
+#include "windinkedit-dmod.h"
+#include "windinkedit-map.h"
 #include "windinkedit-sequence.h"
-#include "HardTileSelector.h"
 #include "windinkedit-sprite.h"
+#include "windinkedit-tile.h"
+#include "HardTileSelector.h"
 #include "Common.h"
 
 
@@ -139,7 +140,7 @@ int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int 
 			else
 			{
 				// use the default hardness for this tile
-				hard_tile_num = tileBmp[self->tiles[y][x].bmp]->tile_hardness[self->tiles[y][x].y][self->tiles[y][x].x];
+			  hard_tile_num = windinkedit_dmod_get_tile(current_dmod, self->tiles[y][x].bmp)->tile_hardness[self->tiles[y][x].y][self->tiles[y][x].x];
 			}
 
 			// render the tile
@@ -165,7 +166,7 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 			if ((sprite_vision != current_map->cur_vision) & (sprite_vision != 0))
 				continue;
 
-			cur_seq = current_map->sequence[self->sprite[i]->sequence];
+			cur_seq = windinkedit_dmod_get_sequence(current_dmod, self->sprite[i]->sequence);
 			if (cur_seq != NULL)
 			{
 			  windinkedit_sequence_clipRenderHardness(cur_seq, x_offset, y_offset, self->sprite[i], clip_rect);
@@ -192,7 +193,8 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
 			// render the tile
-		  windinkedit_tile_render(tileBmp[self->tiles[y][x].bmp], dest_rect, 
+		  WindinkeditTile* tile = windinkedit_dmod_get_tile(current_dmod, self->tiles[y][x].bmp);
+		  windinkedit_tile_render(tile, dest_rect, 
 					  self->tiles[y][x].x, self->tiles[y][x].y, surface);
 
 			dest_rect.left   += TILEWIDTH;
@@ -351,7 +353,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 	{
 		temp_sprite = background_sprite_list[i].sprite;
 		sprite_num = background_sprite_list[i].sprite_num;
-		cur_seq = current_map->sequence[temp_sprite->sequence];
+		cur_seq = windinkedit_dmod_get_sequence(current_dmod, temp_sprite->sequence);
 
 		if (cur_seq != NULL)
 		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, clip_rect, sprite_num, show_sprite_info, surface);

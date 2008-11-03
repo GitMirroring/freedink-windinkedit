@@ -1,10 +1,8 @@
 #ifndef _TILE_SELECTOR_H_
 #define _TILE_SELECTOR_H_
 
-#include "SDL.h"
-
-#include "Globals.h"
 #include "Structs.h"
+#include "windinkedit-tile.h"
 
 class TileSelector
 {

@@ -1,5 +1,5 @@
 /**
- * Main D-Mod data structure
+ * 728 screens, with tiles and sprites
 
  * Copyright (C) 2001, 2002  Gary Hertel
  * Copyright (C) 2002, 2003  Michael S. Braecklein Jr.
@@ -27,11 +27,12 @@
 #include "SDL.h"
 #include "Engine.h"
 #include "Undo.h"
+#include "windinkedit-dmod.h"
 #include "windinkedit-minimap.h"
 #include "windinkedit-sequence.h"
-#include "windinkedit-sprite.h"
-#include "windinkedit-sprite-selector.h"
-#include "windinkedit-tile.h"
+// #include "windinkedit-sprite.h"
+// #include "windinkedit-sprite-selector.h"
+// #include "windinkedit-tile.h"
 #include "MainFrame.h"
 #include "Common.h" /* compensateScreenGap() */
 #include "Colors.h" /* color_screen_selected_box, color_blank_screen_fill */
@@ -65,16 +66,7 @@ void windinkedit_map_toggleAutoUpdateMinimap(WindinkeditMap *self);
 
 // io functions
 int windinkedit_map_open_dmod(WindinkeditMap *self);
-int windinkedit_map_parse_dink_ini(WindinkeditMap *self);
-int windinkedit_map_parse_dink_dat(WindinkeditMap *self);
-int windinkedit_map_parse_map_dat(WindinkeditMap *self, int *screen_order);
-int windinkedit_map_parse_hard_dat(WindinkeditMap *self);
 int windinkedit_map_read_tile_bmps(WindinkeditMap *self);
-
-int windinkedit_map_save_dink_dat(WindinkeditMap *self);
-int windinkedit_map_save_map_dat(WindinkeditMap *self);
-int windinkedit_map_save_dink_ini(WindinkeditMap *self);
-int windinkedit_map_save_hard_dat(WindinkeditMap *self);
 
 int  windinkedit_map_deallocate_sequences(WindinkeditMap *self);
 int  windinkedit_map_deallocate_map(WindinkeditMap *self);
@@ -93,7 +85,7 @@ void windinkedit_map_unlock_screen(WindinkeditMap *self);
 static GObjectClass *parent_class = NULL;
 
 enum {
-        WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH = 1,
+  WINDINKEDIT_MAP_CONSTRUCT_DMOD = 1,
 };
 
 
@@ -102,6 +94,7 @@ enum {
 #define selfp (self->_priv)
 
 struct _WindinkeditMapPrivate {
+  WindinkeditDmod* dmod;
   /* If != -1, 'locked_screen' is the screen where sprites will be
      placed (when stamping a new sprite or moving an existing one). Or
      at least that was the original intent, but due to the way keys
@@ -134,11 +127,6 @@ ___instance_init(GTypeInstance   *instance,
 
   self->_priv = G_TYPE_INSTANCE_GET_PRIVATE(self, WINDINKEDIT_TYPE_MAP, WindinkeditMapPrivate);
 
-  undo_buffer = new Undo();
-  hard_tile_selector = new HardTileSelector();
-  tile_selector = new TileSelector();
-  sprite_selector = windinkedit_sprite_selector_new();
-
   need_resizing = true;
   self->cur_vision = 0;
   selfp->locked_screen = -1;
@@ -161,9 +149,8 @@ ___instance_init(GTypeInstance   *instance,
   self->window.left = 0;
   self->window.top = 0;
   
-  //zero out the sequence memory
-  memset(self->sequence, 0, MAX_SEQUENCES * sizeof(WindinkeditSequence*));
   memset(vision_used, 0, VISIONS_TRACKED);
+  memset(&self->miniupdated, 0, sizeof(self->miniupdated));
 }
 
 /**
@@ -173,14 +160,7 @@ static void
 ___constructed(GObject* object)
 {
   WindinkeditMap* self = WINDINKEDIT_MAP(object);
-  self->dmod_path = g_strconcat(self->dmod_path, "/", NULL);
-
-  windinkedit_map_open_dmod(self);
-  self->minimap = WINDINKEDIT_MINIMAP(g_object_new(WINDINKEDIT_TYPE_MINIMAP, "map", self, NULL));
-// 	sprite_library.readList();
-// 	sprite_selector.createList();
-//	mainWnd->GetLeftPane()->PopulateTree();
-  Game_Main();
+  
 }
 
 
@@ -193,8 +173,8 @@ ___get_property(GObject      *object,
   WindinkeditMap *self = (WindinkeditMap *) object;
   
   switch (property_id) {
-  case WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH:
-    g_value_set_string (value, self->dmod_path);
+  case WINDINKEDIT_MAP_CONSTRUCT_DMOD:
+    g_value_set_object(value, selfp->dmod);
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
@@ -211,9 +191,10 @@ ___set_property (GObject      *object,
   WindinkeditMap *self = (WindinkeditMap *) object;
   
   switch (property_id) {
-  case WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH:
-    g_free(self->dmod_path);
-    self->dmod_path = g_value_dup_string(value);
+  case WINDINKEDIT_MAP_CONSTRUCT_DMOD:
+    g_return_if_fail(selfp->dmod == NULL);
+    selfp->dmod = WINDINKEDIT_DMOD(g_value_get_object(value));
+    /* dmod is passed by reference */
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
@@ -226,26 +207,12 @@ ___dispose (GObject *obj)
 {
   WindinkeditMap *self = (WindinkeditMap *)obj;
   
-  if (self->minimap)
-    {
-      delete self->minimap;
-      self->minimap = NULL;
-    }
-  if (undo_buffer)
-    {
-      delete undo_buffer;
-      undo_buffer = NULL;
-    }
-  
   // mouse_sprite
   if (self->mouseSprite != NULL)
     {
       delete self->mouseSprite;
       self->mouseSprite = NULL;
     }
-
-  delete hard_tile_selector;
-  g_object_unref(sprite_selector);
 
   /* Chain up to the parent class */
   G_OBJECT_CLASS(parent_class)->dispose(obj);
@@ -257,13 +224,7 @@ ___finalize (GObject *obj)
   WindinkeditMap *self = (WindinkeditMap *)obj;
   
   windinkedit_map_deallocate_map(self);
-  hard_tile_selector->unloadAllBitmaps();
-  windinkedit_map_release_tile_bmps(self);
-  windinkedit_map_deallocate_sequences(self);
   
-  g_free (self->dmod_path);
-  Game_Shutdown();
-
   /* Chain up to the parent class */
   G_OBJECT_CLASS(parent_class)->finalize(obj);
 }
@@ -273,8 +234,8 @@ static void
 ___class_init (gpointer g_class,
 			    gpointer g_class_data)
 {
-  GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
-  WindinkeditMapClass *klass = WINDINKEDIT_MAP_CLASS (g_class);
+  GObjectClass *gobject_class = G_OBJECT_CLASS(g_class);
+  WindinkeditMapClass *klass = WINDINKEDIT_MAP_CLASS(g_class);
   GParamSpec *pspec;
   
   gobject_class->constructed = ___constructed;
@@ -285,15 +246,15 @@ ___class_init (gpointer g_class,
 
   g_type_class_add_private(g_class, sizeof(WindinkeditMapPrivate));
   parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));
-  
-  pspec = g_param_spec_string ("dmod-path",
-			       "Map dmod-path nick",
-			       "D-Mod to open",
-			       NULL /* default value */,
-			       (GParamFlags)(G_PARAM_CONSTRUCT_ONLY | G_PARAM_READWRITE));
-  g_object_class_install_property (gobject_class,
-				   WINDINKEDIT_MAP_CONSTRUCT_DMOD_PATH,
-				   pspec);
+
+  pspec = g_param_spec_object("dmod",
+			      "D-Mod that contains this map",
+			      "Allow to get D-Mod properties such as its path",
+			      WINDINKEDIT_TYPE_DMOD /* type */,
+			      (GParamFlags)(G_PARAM_CONSTRUCT_ONLY | G_PARAM_READWRITE));
+  g_object_class_install_property(gobject_class,
+				  WINDINKEDIT_MAP_CONSTRUCT_DMOD,
+				  pspec);
 }
 
 GType windinkedit_map_get_type (void)
@@ -455,8 +416,8 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 	// use screenmatch when laying down sprites
 	if (selfp->screenmatch & (selfp->locked_screen == -1))
 	{
-		WindinkeditSequence* cur_seq = self->sequence[self->mouseSprite->sequence];
-		int cur_frame = self->mouseSprite->frame - 1;
+	  WindinkeditSequence* cur_seq = windinkedit_dmod_get_sequence(selfp->dmod, self->mouseSprite->sequence);
+	  int cur_frame = self->mouseSprite->frame - 1;
 
 		if (cur_seq == NULL || cur_seq->frame_image[cur_frame] == NULL)
 			return false;
@@ -569,9 +530,9 @@ void windinkedit_map_loadMouseSprite(WindinkeditMap *self, WindinkeditSprite* sp
 	
 	self->mouseSprite = WINDINKEDIT_SPRITE(g_object_ref(sprite));
 
- 	sprite_selector->currentSequence = self->mouseSprite->sequence;
- 	sprite_selector->currentFrame = self->mouseSprite->frame;
- 	sprite_selector->showFrames = true;
+// 	sprite_selector->currentSequence = self->mouseSprite->sequence;
+// 	sprite_selector->currentFrame = self->mouseSprite->frame;
+// 	sprite_selector->showFrames = true;
 
 	int screen_x = screen_num % MAP_COLUMNS;
 	int screen_y = screen_num / MAP_COLUMNS;
@@ -612,13 +573,14 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 	{
 	  int seq = self->screen[selfp->screen_hover]->sprite[sprite_num]->sequence;
 	  int frame = self->screen[selfp->screen_hover]->sprite[sprite_num]->frame;
+	  WindinkeditSequence* seqobj = windinkedit_dmod_get_sequence(selfp->dmod, seq);
 	  printf("picked up (s%d,f%d) - (%d,%d)x%dx%d - m(%d,%d) - d(%d,%d)\n",
 		 seq,
 		 frame,
 		 self->screen[selfp->screen_hover]->sprite[sprite_num]->x,
 		 self->screen[selfp->screen_hover]->sprite[sprite_num]->y,
-		 self->sequence[seq]->frame_width[frame-1],
-		 self->sequence[seq]->frame_height[frame-1],
+		 seqobj->frame_width[frame-1],
+		 seqobj->frame_height[frame-1],
 		 selfp->x_hover, selfp->y_hover,
 		 selfp->mouseSprite_dx, selfp->mouseSprite_dy);
 	}
@@ -810,7 +772,9 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 		{
 			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
-			  windinkedit_sequence_drawSpriteInfo(self->sequence[selfp->hover_sprite->sequence], x_offset, y_offset-20, selfp->hover_sprite, selfp->hover_sprite_num+1);
+			  WindinkeditSequence* seq = windinkedit_dmod_get_sequence(selfp->dmod,
+										   selfp->hover_sprite->sequence);
+			  windinkedit_sequence_drawSpriteInfo(seq, x_offset, y_offset-20, selfp->hover_sprite, selfp->hover_sprite_num+1);
 			}
 		}
 
@@ -818,8 +782,10 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 		{
 			if (selfp->hover_sprite_num >= 0 && selfp->hover_sprite_num < 100)
 			{
-				//struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
-			  windinkedit_sequence_clipRenderHardness(self->sequence[selfp->hover_sprite->sequence], x_offset, y_offset, selfp->hover_sprite, &bounds);
+			  //struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
+			  WindinkeditSequence* seq = windinkedit_dmod_get_sequence(selfp->dmod,
+										   selfp->hover_sprite->sequence);
+			  windinkedit_sequence_clipRenderHardness(seq, x_offset, y_offset, selfp->hover_sprite, &bounds);
 			}
 		}
 	}
@@ -841,8 +807,9 @@ void windinkedit_map_trimSprite(WindinkeditMap *self, struct rect trim)
 {
   // Make a copy for Undo
   WindinkeditSprite *new_sprite = windinkedit_sprite_copy(self->mouseSprite);
+  WindinkeditSequence *seq = windinkedit_dmod_get_sequence(selfp->dmod, new_sprite->sequence);
 
-  if (self->sequence[new_sprite->sequence] == NULL)
+  if (seq == NULL)
     return;
 
   struct rect image_bounds;
@@ -1084,105 +1051,23 @@ struct DUMMY_TILE_HARDNESS
 };
 
 
-int windinkedit_map_open_dmod(WindinkeditMap *self)
-{
-	Game_Init();	// load up SDL
-
-	if (!windinkedit_map_parse_dink_dat(self))
-	{
-		return false;
-	}
-	if (!windinkedit_map_read_tile_bmps(self))
-	{
-		return false;
-	}
-	if (!windinkedit_map_parse_dink_ini(self))
-	{
-		return false;
-	}
-	if (!windinkedit_map_parse_hard_dat(self))
-	{
-		return false;
-	}
-
-	memset(&self->miniupdated, 0, sizeof(self->miniupdated));
-
-	return true;
-}
-
-int windinkedit_map_save_dmod(WindinkeditMap *self)
-{
-	if(optimize_dink_ini)
-		windinkedit_map_save_dink_ini(self);
-
-	if (!windinkedit_map_save_dink_dat(self))
-	{
-		return false;
-	}
-	if (!windinkedit_map_save_map_dat(self))
-	{
-		return false;
-	}
-// 	sprite_library.storeList();
-	if (!windinkedit_map_save_hard_dat(self))
-	{
-		return false;
-	}
-
-	return true;
-}
-
-int windinkedit_map_deallocate_sequences(WindinkeditMap *self)
-{
-	for (int i = 0; i < MAX_SEQUENCES; i++)
-	{
-		if (self->sequence[i])
-		{
-			delete self->sequence[i];
-			self->sequence[i] = NULL;
-		}
-	}
-	return true;
-}
-
-void windinkedit_map_release_tile_bmps(WindinkeditMap *self)
-{
-  for (int i = 0; i < MAX_TILE_BMPS; i++)
-    {
-      if (tileBmp[i])
-	{
-	  g_object_unref(tileBmp[i]);
-	  tileBmp[i] = NULL;
-	}
-    }
-}
-
 int windinkedit_map_deallocate_map(WindinkeditMap *self)
 {
-	for (int i = 0; i < NUM_SCREENS; i++)
-	{
-		if (self->screen[i])
-		{
-			delete self->screen[i];
-			self->screen[i] = NULL;
-		}
-	}
-	return true;
-}
-
-int windinkedit_map_read_tile_bmps(WindinkeditMap *self)
-{
-  for (int i = 0; i < MAX_TILE_BMPS; i++)
+  for (int i = 0; i < NUM_SCREENS; i++)
     {
-      tileBmp[i] = WINDINKEDIT_TILE(g_object_new(WINDINKEDIT_TYPE_TILE, "file-location", i + 1, NULL));
+      if (self->screen[i])
+	{
+	  g_object_unref(self->screen[i]);
+	  self->screen[i] = NULL;
+	}
     }
-  return 1/*true*/;
+  return true;
 }
 
 int windinkedit_map_save_hard_dat(WindinkeditMap *self)
 {
   
-  gchar *filename = g_strconcat(self->dmod_path, "hard.dat", NULL);
+  gchar *filename = g_strconcat(windinkedit_dmod_get_dmoddir(selfp->dmod), "hard.dat", NULL);
 	FILE *stream = stream = fopen(filename, "wb");
 	g_free(filename);
 
@@ -1220,8 +1105,10 @@ int windinkedit_map_save_hard_dat(WindinkeditMap *self)
 	DUMMY_TILE_HARDNESS hard_tile_table[MAX_TILE_BMPS]; 
 
 	for (int i = 0; i < MAX_TILE_BMPS; i++) 
-	{ 
-		memcpy(&hard_tile_table[i], tileBmp[i]->tile_hardness, sizeof(int) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH); 
+	{
+	  WindinkeditTile* cur_tile = windinkedit_dmod_get_tile(selfp->dmod, i);
+	  memcpy(&hard_tile_table[i], cur_tile->tile_hardness,
+		 sizeof(int) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH); 
 	} 
  
 	fwrite(&hard_tile_table, sizeof(DUMMY_TILE_HARDNESS) * MAX_TILE_BMPS, 1, stream); 
@@ -1249,7 +1136,7 @@ int windinkedit_map_parse_hard_dat(WindinkeditMap *self)
 
 	//unsigned char data[TILEWIDTH][TILEHEIGHT + 1];	// 1 extra garbage bit
 
-  gchar *filename = g_strconcat(self->dmod_path, "hard.dat", NULL);
+  gchar *filename = g_strconcat(windinkedit_dmod_get_dmoddir(selfp->dmod), "hard.dat", NULL);
 	FILE *stream = stream = fopen(filename, "rb");
 	g_free(filename);
 	if (stream == NULL)
@@ -1290,7 +1177,9 @@ int windinkedit_map_parse_hard_dat(WindinkeditMap *self)
 
 	for (int i = 0; i < MAX_TILE_BMPS; i++)
 	{
-		memcpy(tileBmp[i]->tile_hardness, &hard_tile_table[i], sizeof(int) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH);
+	  WindinkeditTile* cur_tile = windinkedit_dmod_get_tile(selfp->dmod, i);
+	  memcpy(cur_tile->tile_hardness, &hard_tile_table[i],
+		 sizeof(int) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH);
 	}
 
 	fclose(stream);
@@ -1302,7 +1191,7 @@ int windinkedit_map_parse_dink_dat(WindinkeditMap *self)
 {
 	int screen_order[NUM_SCREENS];
 
-	char *filename = g_strconcat(self->dmod_path, "dink.dat", NULL);
+	char *filename = g_strconcat(windinkedit_dmod_get_dmoddir(selfp->dmod), "dink.dat", NULL);
 	FILE *stream = fopen(filename, "rb");
 	g_free(filename);
 
@@ -1357,7 +1246,7 @@ int windinkedit_map_parse_map_dat(WindinkeditMap *self, int screen_order[NUM_SCR
 	int i;
 
 	gchar *filename;
-	filename = g_strconcat(self->dmod_path, "map.dat", NULL);
+	filename = g_strconcat(windinkedit_dmod_get_dmoddir(selfp->dmod), "map.dat", NULL);
 
 	if ((stream = fopen(filename, "rb")) == NULL)
 	{
@@ -1441,299 +1330,12 @@ int windinkedit_map_parse_map_dat(WindinkeditMap *self, int screen_order[NUM_SCR
 	return true;
 }
 
-int windinkedit_map_save_dink_ini(WindinkeditMap *self)
-{
-	char buffer[PATH_MAX];
-
-	gchar *filename = g_strconcat(self->dmod_path, "dink.ini", NULL);
-	// open the dink.ini file
-	ofstream dink_ini(filename);
-	g_free(filename);
-
-	for (int cur_seq = 1; cur_seq <= MAX_SEQUENCES; cur_seq++)
-	{
-		if (self->sequence[cur_seq] != NULL)
-		{
-			if (self->sequence[cur_seq]->now == true)
-			{
-				//print the load_sequence_now
-				dink_ini << "load_sequence_now " << 
-					self->sequence[cur_seq]->graphics_path << " " <<
-					cur_seq << " ";
-			} else{
-				dink_ini << "load_sequence " << 
-					self->sequence[cur_seq]->graphics_path << " " <<
-					cur_seq << " ";
-			}
-
-			//do we need to print all this?
-			if (self->sequence[cur_seq]->frame_delay ||
-				self->sequence[cur_seq]->center_x || 
-				self->sequence[cur_seq]->center_y || 
-				self->sequence[cur_seq]->left_boundary || 
-				self->sequence[cur_seq]->top_boundary || 
-				self->sequence[cur_seq]->right_boundary || 
-				self->sequence[cur_seq]->bottom_boundary)
-			{
-				//yes we do...
-				dink_ini << self->sequence[cur_seq]->frame_delay << " " <<
-				self->sequence[cur_seq]->center_x << " " <<
-				self->sequence[cur_seq]->center_y << " " <<
-				self->sequence[cur_seq]->left_boundary << " " <<
-				self->sequence[cur_seq]->top_boundary << " " <<
-				self->sequence[cur_seq]->right_boundary << " " <<
-				self->sequence[cur_seq]->bottom_boundary << " ";
-			}
-
-			//print special attrib's if needed
-			if (self->sequence[cur_seq]->type == BLACK)
-				dink_ini << "BLACK";
-
-			else if (self->sequence[cur_seq]->type == NOTANIM)
-				dink_ini << "NOTANIM";
-
-			else if (self->sequence[cur_seq]->type == LEFTALIGN)
-				dink_ini << "LEFTALIGN";
-
-			dink_ini << "\n";
-		}
-	}
-
-	dink_ini << "\n\n";
-
-	for (int cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
-	{
-		if (self->sequence[cur_seq] != NULL)
-		{
-			for (int cur_frame = 1; cur_frame < MAX_FRAMES; cur_frame++)
-			{
-				if (self->sequence[cur_seq]->frame_info[cur_frame-1] != NULL)
-				{
-					sprintf(buffer, "set_sprite_info %i %i %i %i %i %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->frame_info[cur_frame-1]->center_x,
-						self->sequence[cur_seq]->frame_info[cur_frame-1]->center_y,
-						self->sequence[cur_seq]->frame_info[cur_frame-1]->left_boundary,
-						self->sequence[cur_seq]->frame_info[cur_frame-1]->top_boundary,
-						self->sequence[cur_seq]->frame_info[cur_frame-1]->right_boundary,
-						self->sequence[cur_seq]->frame_info[cur_frame-1]->bottom_boundary);
-
-					dink_ini << buffer << endl;
-				}
-			}
-		}
-	}
-
-	dink_ini << "\n\n";
-
-	for (int cur_seq = 1; cur_seq < MAX_SEQUENCES; cur_seq++)
-	{
-		if (self->sequence[cur_seq] != NULL)
-		{
-			for (int cur_frame = 1; cur_frame < MAX_FRAMES; cur_frame++)
-			{
-				if (self->sequence[cur_seq]->set_frame_delay[cur_frame-1] != 0)
-				{
-					sprintf(buffer, "set_frame_delay %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->set_frame_delay[cur_frame-1]);
-					dink_ini << buffer << endl;
-				}
-				if (self->sequence[cur_seq]->set_frame_special[cur_frame-1] != 0)
-				{
-					sprintf(buffer, "set_frame_special %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->set_frame_special[cur_frame-1]);
-					dink_ini << buffer << endl;
-				}
-				if (self->sequence[cur_seq]->set_frame_frame_seq[cur_frame] != 0)
-				{
-					sprintf(buffer, "set_frame_frame %i %i %i", cur_seq, cur_frame, self->sequence[cur_seq]->set_frame_frame_seq[cur_frame]);
-					dink_ini << buffer;
-
-					if (self->sequence[cur_seq]->set_frame_frame_seq[cur_frame] != -1)
-						dink_ini << " " << self->sequence[cur_seq]->set_frame_frame_frame[cur_frame];
-
-					dink_ini << endl;
-				}
-			}
-		}
-	}
-	dink_ini.close();
-
-	return true;
-}
-
-int windinkedit_map_parse_dink_ini(WindinkeditMap *self)
-{
-  gchar *filename = g_strconcat(self->dmod_path, "dink.ini", NULL);
-  // open the dink.ini file
-  ifstream dink_ini(filename);
-  g_free(filename);
-
-	char input_line[MAX_LINE_LENGTH];
-	char parse_inputs[MAX_PARSE_INPUTS][MAX_LINE_LENGTH];
-
-	int num_tokens = 0;
-
-	int num_special_frames = 0;
-
-	while (dink_ini.getline(input_line, MAX_LINE_LENGTH))
-	{
-		// quick hack to make getline() works like woe's
-		if (input_line[strlen(input_line)-1] == '\r')
-			input_line[strlen(input_line)-1] = '\0';
-		
-		// now let's process the text from this line
-
-		// check for comments or blank lines and skip them
-		if (input_line[0] == ';' || input_line[0] == '/' || strlen(input_line) == 0)
-			continue;
-
-		// parse line into up to MAX_PARSE_INPUTS strings
-		char *token;
-		token = strtok(input_line, " ,\t,\n");
-		if (token == NULL)
-			continue;
-		strcpy(parse_inputs[0], token);
-		
-		for (num_tokens = 1; num_tokens < MAX_PARSE_INPUTS; num_tokens++)
-		{
-			token = strtok(NULL, " ,\t,\n");
-			if (token == NULL)
-				break;
-			strcpy(parse_inputs[num_tokens], token);
-		}
-
-		if (num_tokens > 2)
-		{
-			// process command: load_sequence_now
-			if (strcasecmp("load_sequence_now", parse_inputs[0]) == 0 || strcasecmp("load_sequence", parse_inputs[0]) == 0)
-			{
-				bool now;
-
-				if (strcasecmp("load_sequence_now", parse_inputs[0]) == 0)
-					now = true;
-				else
-					now = false;
-
-				int frame_delay = 0;
-				int center_x = 0;
-				int center_y = 0;
-				int left_boundary = 0;
-				int top_boundary = 0;
-				int right_boundary = 0;
-				int bottom_boundary = 0;
-				int type = 0;
-
-				int sequence_num = atoi(parse_inputs[2]);
-
-				if (num_tokens >= 10)
-				{
-					frame_delay = atoi(parse_inputs[3]);
-					center_x = atoi(parse_inputs[4]);
-					center_y = atoi(parse_inputs[5]);
-					left_boundary = atoi(parse_inputs[6]);
-					top_boundary = atoi(parse_inputs[7]);
-					right_boundary = atoi(parse_inputs[8]);
-					bottom_boundary = atoi(parse_inputs[9]);
-				//	type = NOTANIM;
-				}
-				else if (num_tokens != 3)
-				{
-					if (strcasecmp("BLACK", parse_inputs[3]) == 0)
-					{
-						type = BLACK;
-					}
-					else if (strcasecmp("NOTANIM", parse_inputs[3]) == 0)
-					{
-						type = NOTANIM;
-					}
-					else if (strcasecmp("LEFTALIGN", parse_inputs[3]) == 0)
-					{
-						type = LEFTALIGN;
-					}
-					else
-					{
-						frame_delay = atoi(parse_inputs[3]);
-					}
-				}
-
-				if (self->sequence[sequence_num] != NULL)
-					continue;
-
-				self->sequence[sequence_num] = windinkedit_sequence_new(sequence_num + 1, parse_inputs[1], frame_delay, type,
-						center_x, center_y, left_boundary, top_boundary, right_boundary, bottom_boundary, now);
-			}
-			else if (strcasecmp("set_sprite_info", parse_inputs[0]) == 0)
-			{
-				int cur_sequence = atoi(parse_inputs[1]);
-				// check if sequence exists first
-				if (self->sequence[cur_sequence] == NULL)
-					continue;
-				
-				int frame_num = atoi(parse_inputs[2]) - 1;
-
-				windinkedit_sequence_addFrameInfo(self->sequence[cur_sequence], frame_num,
-									   atoi(parse_inputs[3]),
-									   atoi(parse_inputs[4]),
-									   atoi(parse_inputs[5]),
-									   atoi(parse_inputs[6]),
-									   atoi(parse_inputs[7]),
-									   atoi(parse_inputs[8]));
-
-				num_special_frames++;
-			}
-			else if (strcasecmp("set_frame_frame", parse_inputs[0]) == 0)
-			{
-				int dest_sequence = atoi(parse_inputs[1]);
-				int dest_frame = atoi(parse_inputs[2]);
-				int cur_sequence = atoi(parse_inputs[3]);
-				int cur_frame = atoi(parse_inputs[4]);
-
-				if (self->sequence[dest_sequence] == NULL)
-					continue;
-
-				self->sequence[dest_sequence]->set_frame_frame_seq[dest_frame] = cur_sequence;
-
-				if (cur_sequence != -1)
-				  self->sequence[dest_sequence]->set_frame_frame_frame[dest_frame] = cur_frame;
-			}
-			else if (strcasecmp("set_frame_delay", parse_inputs[0]) == 0)
-			{
-				int cur_sequence = atoi(parse_inputs[1]);
-				int cur_frame = atoi(parse_inputs[2]);
-				int delay = atoi(parse_inputs[3]);
-
-				if (self->sequence[cur_sequence] == NULL)
-					continue;
-
-				self->sequence[cur_sequence]->set_frame_delay[cur_frame-1] = delay;
-			}
-			else if (strcasecmp("set_frame_special", parse_inputs[0]) == 0)
-			{
-				int cur_sequence = atoi(parse_inputs[1]);
-				int cur_frame = atoi(parse_inputs[2]);
-				int hit = atoi(parse_inputs[3]);
-
-				if (self->sequence[cur_sequence] == NULL)
-					continue;
-
-				self->sequence[cur_sequence]->set_frame_special[cur_frame-1] = hit;
-			}
-		}
-	} // end while loop
-
-	if (num_special_frames >= MAX_FRAME_INFOS)
-	{
-		wxString warning_message;
-		warning_message.Printf(_("Note that you have exceeded the maximum number of \"set_sprite_info\" commands by %d. These will still work in WinDinkedit but will be ignored by Dinkedit and the Dink engine. Enable Optimize Dink.ini in the options menu and WDE will attempt to fix this on the next save."), num_special_frames - MAX_FRAME_INFOS + 1);
-		wxMessageBox(warning_message, wxT("Warning: Too many set_sprite_info commands"));
-	}
-
-	return true;
-}
-
 int windinkedit_map_save_dink_dat(WindinkeditMap *self)
 {
 	unsigned char dummy_array[2240];
 	memset(dummy_array, 0, 2240);
 
-	gchar *filename = g_strconcat(self->dmod_path, "dink.dat", NULL);
+	gchar *filename = g_strconcat(windinkedit_dmod_get_dmoddir(selfp->dmod), "dink.dat", NULL);
 	FILE* stream = fopen(filename, "wb");
 	g_free(filename);
 	if (stream == NULL)
@@ -1806,7 +1408,7 @@ int windinkedit_map_save_map_dat(WindinkeditMap *self)
 	memset(tile_data, 0, SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH * sizeof(DUMMY_TILE));
 
 	// open the map file
-	gchar *filename = g_strconcat(self->dmod_path, "map.dat", NULL);
+	gchar *filename = g_strconcat(windinkedit_dmod_get_dmoddir(selfp->dmod), "map.dat", NULL);
 	FILE *stream = fopen(filename, "wb");
 	g_free(filename);
 	if (stream == NULL)

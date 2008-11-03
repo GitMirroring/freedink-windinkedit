@@ -1,9 +1,10 @@
 #include "Undo.h"
+#include "Engine.h"
 #include "Globals.h"
+#include "windinkedit-dmod.h"
 #include "windinkedit-map.h"
 #include "windinkedit-screen.h"
 #include "windinkedit-minimap.h"
-#include "Engine.h"
 #include "windinkedit-sprite-selector.h"
 #include "windinkedit-sprite.h"
 #include "windinkedit-tile.h"
@@ -115,7 +116,8 @@ void Undo::doAction(UNDO_ACTION* action)
 		int y = action->set_default_hard_tile.y;
 		int bmp = action->set_default_hard_tile.bmp;
 
-		tileBmp[bmp]->tile_hardness[y][x] = action->set_default_hard_tile.new_index;
+		WindinkeditTile* tileobj = windinkedit_dmod_get_tile(current_dmod, bmp);
+		tileobj->tile_hardness[y][x] = action->set_default_hard_tile.new_index;
 
 /*		mainWnd->SetStatusText(wxT("Action: Set default hard tile."));*/
 	}
@@ -439,7 +441,8 @@ void Undo::undoAction()
 
 		int index = action->set_default_hard_tile.old_index;
 
-		tileBmp[bmp]->tile_hardness[y][x] = index;
+		WindinkeditTile* tileobj = windinkedit_dmod_get_tile(current_dmod, bmp);
+		tileobj->tile_hardness[y][x] = index;
 
 /*		mainWnd->SetStatusText(wxT("Undo Action: Set default hard tile."));*/
 	}

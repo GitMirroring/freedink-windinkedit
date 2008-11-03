@@ -46,28 +46,21 @@ typedef struct _WindinkeditSpriteEditor WindinkeditSpriteEditor;
 #define _WINDINKEDIT_TYPEDEF_TILE
 typedef struct _WindinkeditTile WindinkeditTile;
 #endif
+#ifndef _WINDINKEDIT_TYPEDEF_DMOD
+#define _WINDINKEDIT_TYPEDEF_DMOD
+typedef struct _WindinkeditDmod WindinkeditDmod;
+#endif
 
 // defined by the dink engine and can't be changed
 
 #define SCREEN_WIDTH		600		// width in pixels, not memory size
 #define SCREEN_HEIGHT		400
 
-#define MAX_SEQUENCES		1000
-#define MAX_FRAMES			50
-#define MAX_FRAME_INFOS		500
 #define NUM_HARD_TILES		800
 
 #define NUM_SCREENS			768
 #define MAP_COLUMNS			32
 #define MAP_ROWS			24
-
-#define SCREEN_TILE_WIDTH	12
-#define SCREEN_TILE_HEIGHT	8
-
-#define MAX_TILE_BMPS		41
-
-#define TILEWIDTH			50
-#define TILEHEIGHT			50
 
 /* This is the size of the game side-bar (the one who gets "Screen
    Locked" written on it). Game sprite coordinates take it into
@@ -146,11 +139,8 @@ extern SDL_Surface*		lpddshidden;    // dd hidden surface
 
 /* extern DDBLTFX hardFill;	// used for sequences */
 
+extern WindinkeditDmod* current_dmod;
 extern WindinkeditMap* current_map;
-
-extern WindinkeditTile* tileBmp[MAX_TILE_BMPS];
-
-extern WindinkeditSpriteEditor* spriteeditor;
 
 extern WindinkeditGraphicsManager* graphics_manager;
 
@@ -175,7 +165,6 @@ extern int tile_brush_size;
 
 extern int/*bool*/ update_minimap;
 
-extern gchar *main_dink_path;	// pathname to dink directory
-extern gchar *dink_path;	// pathname to dink dmod directory
+extern gchar *refdir; // pathname to dink directory
 
 #endif

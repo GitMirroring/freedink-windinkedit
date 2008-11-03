@@ -34,6 +34,7 @@
 #include "Engine.h"
 #include "Globals.h"
 #include "MainFrame.h"
+#include "windinkedit-dmod.h"
 #include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "windinkedit-screen.h"
@@ -47,7 +48,7 @@
 static GObjectClass *parent_class = NULL;
 
 enum {
-        WINDINKEDIT_MINIMAP_CONSTRUCT_MAP = 1,
+        WINDINKEDIT_MINIMAP_CONSTRUCT_DMOD = 1,
 };
 
 
@@ -58,6 +59,7 @@ enum {
 struct _WindinkeditMinimapPrivate {
   Uint32 grid_color;
   int rendering_in_progress;
+  WindinkeditDmod* dmod;
   WindinkeditMap* map;
   SDL_Surface* mapSquareImage[4];
   SDL_Surface* buf; // temporary surface to render a screen in
@@ -110,8 +112,8 @@ ___get_property(GObject      *object,
   WindinkeditMinimap *self = (WindinkeditMinimap *) object;
   
   switch (property_id) {
-  case WINDINKEDIT_MINIMAP_CONSTRUCT_MAP:
-    g_value_set_object(value, selfp->map);
+  case WINDINKEDIT_MINIMAP_CONSTRUCT_DMOD:
+    g_value_set_object(value, selfp->dmod);
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
@@ -128,11 +130,12 @@ ___set_property (GObject      *object,
   WindinkeditMinimap *self = (WindinkeditMinimap *) object;
   
   switch (property_id) {
-  case WINDINKEDIT_MINIMAP_CONSTRUCT_MAP:
-    if (selfp->map != NULL)
-      g_object_unref(selfp->map);
-    selfp->map = WINDINKEDIT_MAP(g_value_get_object(value));
-    /* map is passed by reference */
+  case WINDINKEDIT_MINIMAP_CONSTRUCT_DMOD:
+    if (selfp->dmod != NULL)
+      g_object_unref(selfp->dmod);
+    selfp->dmod = WINDINKEDIT_DMOD(g_value_get_object(value));
+    selfp->map = windinkedit_dmod_get_map(selfp->dmod);
+    /* dmod is passed by reference */
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
@@ -148,7 +151,7 @@ ___dispose (GObject *obj)
 {
   WindinkeditMinimap *self = (WindinkeditMinimap *)obj;
 
-  g_object_unref(selfp->map);
+  g_object_unref(selfp->dmod);
 
   /* Chain up to the parent class */
   G_OBJECT_CLASS(parent_class)->dispose(obj);
@@ -195,13 +198,13 @@ ___class_init(gpointer g_class,
   g_type_class_add_private(g_class, sizeof(WindinkeditMinimapPrivate));
   parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));
   
-  pspec = g_param_spec_object("map",
-			      "Minimap map nick",
-			      "Map to render in the minimap",
-			      WINDINKEDIT_TYPE_MAP /* type */,
+  pspec = g_param_spec_object("dmod",
+			      "Minimap dmod nick",
+			      "Dmod to render in the minimap",
+			      WINDINKEDIT_TYPE_DMOD /* type */,
 			      (GParamFlags)(G_PARAM_CONSTRUCT_ONLY | G_PARAM_READWRITE));
   g_object_class_install_property(gobject_class,
-				  WINDINKEDIT_MINIMAP_CONSTRUCT_MAP,
+				  WINDINKEDIT_MINIMAP_CONSTRUCT_DMOD,
 				  pspec);
 
   /* Minimap progress signal */
@@ -295,12 +298,12 @@ int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filenam
   SDL_Surface *tmp_surface = NULL;
   int error = 0;
   
-  sprintf(bmp_file, "%sTiles/%s", selfp->map->dmod_path, filename);
+  sprintf(bmp_file, "%sTiles/%s", windinkedit_dmod_get_dmoddir(selfp->dmod), filename);
   if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
     {
       fprintf(stderr, "Cannot load tile %s\n", bmp_file);
       // try loading from the dink dmod directory
-      sprintf(bmp_file, "%sTiles/%s", dink_path, filename);
+      sprintf(bmp_file, "%sTiles/%s", windinkedit_dmod_get_refdir(selfp->dmod), filename);
       if ((tmp_surface = IMG_Load(bmp_file)) == NULL)
 	{
 	  fprintf(stderr, "Cannot load tile %s\n", bmp_file);

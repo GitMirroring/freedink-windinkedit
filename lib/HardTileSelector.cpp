@@ -10,10 +10,11 @@
 #include "Globals.h"
 
 #include "Engine.h"
+#include "Colors.h"
+#include "windinkedit-dmod.h"
+#include "windinkedit-graphics-manager.h"
 #include "windinkedit-screen.h"
 #include "windinkedit-tile.h"
-#include "Colors.h"
-#include "windinkedit-graphics-manager.h"
 #include "Common.h"
 #include "Undo.h"
 #include "Modes.h"
@@ -64,7 +65,7 @@ void HardTileSelector::SetDefaultHardTile()
 	action->set_default_hard_tile.x = tile.x;
 	action->set_default_hard_tile.y = tile.y;
 	action->set_default_hard_tile.bmp = tile.bmp;
-	action->set_default_hard_tile.old_index = tileBmp[tile.bmp]->tile_hardness[tile.y][tile.x];
+	action->set_default_hard_tile.old_index = windinkedit_dmod_get_tile(current_dmod, tile.bmp)->tile_hardness[tile.y][tile.x];
 	action->set_default_hard_tile.new_index = hard_tile_set[0][0];
 
 	undo_buffer->addUndo(action);
@@ -90,7 +91,7 @@ void HardTileSelector::TransformHardTile(int hardness)
 		tile_num = current_map->screen[cur_screen]->tiles[y_tile][x_tile].alt_hardness;
 	} else {
 		TILEDATA tile = current_map->screen[cur_screen]->tiles[y_tile][x_tile];
-		tile_num = tileBmp[tile.bmp]->tile_hardness[tile.y][tile.x];
+		tile_num = windinkedit_dmod_get_tile(current_dmod, tile.bmp)->tile_hardness[tile.y][tile.x];
 	}
 
 	action->transform_hard_tile.tile_num = tile_num;
@@ -333,7 +334,7 @@ int HardTileSelector::LoadEditor()
 	if (current_map->screen[cur_screen]->tiles[y_tile][x_tile].alt_hardness == 0)
 	{
 		TILEDATA temp = current_map->screen[cur_screen]->tiles[y_tile][x_tile];
-		cur_hard_num = tileBmp[temp.bmp]->tile_hardness[temp.y][temp.x];
+		cur_hard_num = windinkedit_dmod_get_tile(current_dmod, temp.bmp)->tile_hardness[temp.y][temp.x];
 	}
 	else
 	{
@@ -357,7 +358,8 @@ int HardTileSelector::DrawEditor()
 
 	if (cur_tile.bmp >= 0 && cur_tile.bmp < 41)
 	{
-	  windinkedit_tile_render(tileBmp[cur_tile.bmp], dest_rect, cur_tile.x, cur_tile.y, lpddshidden);
+	  windinkedit_tile_render(windinkedit_dmod_get_tile(current_dmod, cur_tile.bmp),
+				  dest_rect, cur_tile.x, cur_tile.y, lpddshidden);
 	}
 
 	int color;
@@ -1281,8 +1283,8 @@ int HardTileSelector::placeTiles()
 				action->hard_tile_change.old_hard_tiles[x][y] = current_map->screen[cur_screen]->tiles[y_tile][x_tile].alt_hardness;
 			} else {
 				TILEDATA tempdata = current_map->screen[cur_screen]->tiles[y_tile][x_tile];
-
-				action->hard_tile_change.old_hard_tiles[x][y] = tileBmp[tempdata.bmp]->tile_hardness[tempdata.y][tempdata.x];
+				WindinkeditTile* tile = windinkedit_dmod_get_tile(current_dmod, tempdata.bmp);
+				action->hard_tile_change.old_hard_tiles[x][y] = tile->tile_hardness[tempdata.y][tempdata.x];
 			}
 		}
 	}
@@ -1327,8 +1329,8 @@ int HardTileSelector::storeScreenTiles()
 					//no alternate hardness, use default
 					//get the tile information (bmp and tile x,y for the TS#)
 					TILEDATA tempdata = current_map->screen[cur_screen]->tiles[y_tile][x_tile];
-
-					hard_tile_set[x_tiles_selected][y_tiles_selected] = tileBmp[tempdata.bmp]->tile_hardness[tempdata.y][tempdata.x];
+					WindinkeditTile* tile = windinkedit_dmod_get_tile(current_dmod, tempdata.bmp);
+					hard_tile_set[x_tiles_selected][y_tiles_selected] = tile->tile_hardness[tempdata.y][tempdata.x];
 				}
 			} 
 		} 

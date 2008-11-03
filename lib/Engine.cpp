@@ -185,8 +185,8 @@ int Game_Main(void)
 	{
 		// fills the back buffer with black
 		SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
-		windinkedit_sprite_selector_render(sprite_selector);
-		windinkedit_sprite_selector_drawGrid(sprite_selector, mouse_x_position, mouse_y_position);
+//		windinkedit_sprite_selector_render(sprite_selector);
+//		windinkedit_sprite_selector_drawGrid(sprite_selector, mouse_x_position, mouse_y_position);
 	}
 	// check if tile selector should be shown
 	else if (current_map->render_state == SHOW_TILE_SELECTOR)

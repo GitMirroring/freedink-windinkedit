@@ -6,6 +6,7 @@
 #include "Structs.h"
 #include "windinkedit-screen.h"
 #include "windinkedit-sprite.h"
+#include "windinkedit-tile.h"
 #include <deque>
 #include <vector>
 using namespace std;

@@ -5,7 +5,7 @@ pkgpyexec_LTLIBRARIES = _pywindinkedit.la
 # is the "pure Python" module, and we complete it with '_windinkedit'
 # (see __init__.py).
 _pywindinkedit_la_SOURCES = _pywindinkedit.c _pywindinkeditmodule.c	\
-	_pywindinkedit.override _pywindinkedit.defs
+	_pywindinkedit.override _pywindinkedit.defs.in
 _pywindinkedit_la_LIBADD = ../lib/libwindinkedit.la
 _pywindinkedit_la_CPPFLAGS = $(PYGOBJECT_CFLAGS) -I$(PYTHON_INCLUDES) -I../lib
 _pywindinkedit_la_LIBS = $(PYGOBJECT_LIBS)
@@ -14,11 +14,10 @@ _pywindinkedit_la_LIBS = $(PYGOBJECT_LIBS)
 _pywindinkedit_la_LDFLAGS = -module -avoid-version	\
 	-export-symbols-regex init_pywindinkedit
 
-# The .defs can be bootstrapped automatically, but h2def is very
-# basic, so it's better to continue the maintenance manually. We leave
-# the following as comment for reference.
-#pywindinkedit.defs: windinkedit-main.h
-#	python /usr/share/pygtk/2.0/codegen/h2def.py $^ > $@
+# Mix manual (windinkedit-main.h) and generated Python bindings
+MYGOBJECTS = ../lib/windinkedit-dmod.h ../lib/windinkedit-map.h ../lib/windinkedit-minimap.h ../lib/windinkedit-screen.h ../lib/windinkedit-sprite.h ../lib/windinkedit-tile.h
+_pywindinkedit.defs: Makefile.am _pywindinkedit.defs.in $(MYGOBJECTS)
+	(cat _pywindinkedit.defs.in; python /usr/share/pygtk/2.0/codegen/h2def.py $(MYGOBJECTS)) > $@
 
 # Misc: PyGTK uses this:
 #if PLATFORM_WIN32
@@ -27,7 +26,7 @@ _pywindinkedit_la_LDFLAGS = -module -avoid-version	\
 
 
 # Generated bindings
-BUILT_SOURCES = _pywindinkedit.c
+BUILT_SOURCES = _pywindinkedit.c _pywindinkedit.defs
 _pywindinkedit.c: _pywindinkedit.defs _pywindinkedit.override
 	pygtk-codegen-2.0 --prefix _pywindinkedit \
 	--override _pywindinkedit.override \

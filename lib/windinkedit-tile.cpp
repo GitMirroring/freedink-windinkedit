@@ -2,10 +2,11 @@
 #include <glib/gprintf.h>
 
 #include "Globals.h"
-
-#include "windinkedit-map.h"
 #include "Engine.h"
+
+#include "windinkedit-dmod.h"
 #include "windinkedit-graphics-manager.h"
+#include "windinkedit-map.h"
 #include "Colors.h"
 #include "Common.h"
 
@@ -158,16 +159,21 @@ GType windinkedit_tile_get_type (void)
 /**       **/
 /***********/
 
+WindinkeditTile* windinkedit_tile_new(int file_location)
+{
+  return WINDINKEDIT_TILE(g_object_new(WINDINKEDIT_TYPE_TILE, "file-location", file_location, NULL));
+}
+
 int windinkedit_tile_loadSurface(WindinkeditTile* self)
 {
 	char bmp_file[PATH_MAX];
 	sprintf(bmp_file, "%sTiles/Ts%.2d.bmp",
-		current_map->dmod_path, selfp->file_location);
+		windinkedit_dmod_get_dmoddir(current_dmod), selfp->file_location);
 	
 	if ((selfp->image = IMG_Load(bmp_file)) == NULL)
 	{
 		// try loading from the dink dmod directory
-		sprintf(bmp_file, "%sTiles/Ts%.2d.bmp", dink_path, selfp->file_location);
+		sprintf(bmp_file, "%sTiles/Ts%.2d.bmp", windinkedit_dmod_get_refdir(current_dmod), selfp->file_location);
 		if ((selfp->image = IMG_Load(bmp_file)) == NULL)
 			{
 				printf("Tile::loadSurface: error load %s: %s\n", bmp_file, IMG_GetError());

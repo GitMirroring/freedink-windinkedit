@@ -3,6 +3,7 @@
 
 #include <glib-object.h>
 #include "windinkedit-sprite.h"
+#include "windinkedit-tile.h"
 #include "Globals.h"
 #include "Structs.h"
 

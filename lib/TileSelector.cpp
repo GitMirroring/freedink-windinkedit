@@ -8,13 +8,13 @@
 #include "SDL.h"
 #include "rect.h"
 
-#include "TileSelector.h"
-#include "windinkedit-tile.h"
-#include "windinkedit-map.h"
 #include "Globals.h"
-
 #include "Engine.h"
+#include "TileSelector.h"
+#include "windinkedit-dmod.h"
+#include "windinkedit-map.h"
 #include "windinkedit-screen.h"
+#include "windinkedit-tile.h"
 #include "Colors.h"
 #include "Common.h"
 #include "Undo.h"
@@ -446,13 +446,18 @@ int TileSelector::render()
 	int width = current_map->window_width / 2 - TILE_SELECTOR_GAP / 2;
 	int height = current_map->window_height / 2 - TILE_SELECTOR_GAP / 2;
 
-	windinkedit_tile_renderAll(tileBmp[current_tile], 0, 0, width, height);
+	WindinkeditTile* tileobj = windinkedit_dmod_get_tile(current_dmod, current_tile);
+	windinkedit_tile_renderAll(tileobj, 0, 0, width, height);
 
 	if (current_tile != 40)
 	{
-	  windinkedit_tile_renderAll(tileBmp[current_tile + 1], width + TILE_SELECTOR_GAP, 0, width, height);
-	  windinkedit_tile_renderAll(tileBmp[current_tile + 2], 0, height + TILE_SELECTOR_GAP, width, height);
-	  windinkedit_tile_renderAll(tileBmp[current_tile + 3], width + TILE_SELECTOR_GAP, height + TILE_SELECTOR_GAP, width, height);
+	  WindinkeditTile* tileobj;
+	  tileobj = windinkedit_dmod_get_tile(current_dmod, current_tile + 1);
+	  windinkedit_tile_renderAll(tileobj, width + TILE_SELECTOR_GAP, 0, width, height);
+	  tileobj = windinkedit_dmod_get_tile(current_dmod, current_tile + 2);
+	  windinkedit_tile_renderAll(tileobj, 0, height + TILE_SELECTOR_GAP, width, height);
+	  tileobj = windinkedit_dmod_get_tile(current_dmod, current_tile + 3);
+	  windinkedit_tile_renderAll(tileobj, width + TILE_SELECTOR_GAP, height + TILE_SELECTOR_GAP, width, height);
 	}
 	// now draw the grid on the selected tiles
 	double tile_width = double(width) / SCREEN_TILE_WIDTH;

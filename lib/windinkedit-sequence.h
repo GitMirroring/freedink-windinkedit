@@ -54,6 +54,10 @@ typedef struct _WindinkeditSprite WindinkeditSprite;
 #endif
 
 
+#define MAX_SEQUENCES		1000
+#define MAX_FRAMES			50
+#define MAX_FRAME_INFOS		500
+
 struct FRAME_INFO
 {
   int frame_delay;
