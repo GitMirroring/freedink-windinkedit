@@ -229,10 +229,10 @@ int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int ti
 	source_rect.bottom  = source_rect.top + TILEHEIGHT;
 
 	// trim tile
-	struct rect clip_rect = {0, 0, current_map->window_width, current_map->window_height};
-
-	if (fixBounds(dest_rect, source_rect, &clip_rect) == false)
-		return false;
+	// Done by SDL (TODO: in principle, so test)
+	//struct rect clip_rect = {0, 0, current_map->window_width, current_map->window_height};
+	// if (fixBounds(dest_rect, source_rect, &clip_rect) == false)
+	// 	return false;
 
 	// blt to destination surface
 	Blt(surface, &dest_rect, selfp->image, &source_rect);

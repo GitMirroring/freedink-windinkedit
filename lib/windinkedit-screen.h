@@ -28,6 +28,9 @@ struct _WindinkeditScreen {
   struct TILEDATA tiles[SCREEN_TILE_HEIGHT][SCREEN_TILE_WIDTH];
   WindinkeditSprite* sprite[MAX_SPRITES];
   char script[BASE_SCRIPT_MAX_LENGTH];
+
+  /*< private >*/
+  WindinkeditScreenPrivate* _priv;
 };
 
 struct _WindinkeditScreenClass {
@@ -38,15 +41,16 @@ struct _WindinkeditScreenClass {
 /* used by WINDINKEDIT_TYPE_SCREEN */
 GType windinkedit_screen_get_type(void);
 
+WindinkeditScreen* windinkedit_screen_new(WindinkeditDmod *context);
 WindinkeditScreen* windinkedit_screen_copy(WindinkeditScreen* self);
-WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int* psprite_num);
+WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int cur_vision, int* psprite_num);
 int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, WindinkeditSprite *new_sprite);
 void windinkedit_screen_removeSprite(WindinkeditScreen* self, int sprite_num);
 int windinkedit_screen_findFirstAvailableSpriteSlot(WindinkeditScreen* self);
 int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* surface);
-int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, SDL_Surface* surface);
+int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision, SDL_Surface* surface);
 int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int y_offset);
-int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect);
+int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision);
 
 G_END_DECLS
 

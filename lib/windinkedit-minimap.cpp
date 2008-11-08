@@ -395,7 +395,7 @@ int windinkedit_minimap_updateScreen(WindinkeditMinimap *self, int screen_idx)
       
       // Draw screen
       windinkedit_screen_drawTiles(selfp->map->screen[screen_maths], 0, 0, selfp->buf);
-      windinkedit_screen_drawSprites(selfp->map->screen[screen_maths], 0, 0, &clip_box, selfp->buf);
+      windinkedit_screen_drawSprites(selfp->map->screen[screen_maths], 0, 0, &clip_box, selfp->map->cur_vision, selfp->buf);
 
       // Draw mini screen on minimap
       struct rect src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};

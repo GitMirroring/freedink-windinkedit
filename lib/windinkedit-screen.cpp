@@ -21,11 +21,27 @@
 
 static GObjectClass *parent_class = NULL;
 
+enum {
+  WINDINKEDIT_SCREEN_CONSTRUCT_DMOD = 1,
+};
+
+
+/** Private fields **/
+
+#define selfp (self->_priv)
+
+struct _WindinkeditScreenPrivate {
+  WindinkeditDmod* dmod;
+};
+
+
 static void
 ___instance_init(GTypeInstance   *instance,
 		 gpointer         g_class)
 {
   WindinkeditScreen* self = (WindinkeditScreen*)instance;
+
+  self->_priv = G_TYPE_INSTANCE_GET_PRIVATE(self, WINDINKEDIT_TYPE_SCREEN, WindinkeditScreenPrivate);
 
   // initialize the sprites
   memset(self->sprite, 0, MAX_SPRITES * sizeof(WindinkeditSprite*));
@@ -35,6 +51,44 @@ ___instance_init(GTypeInstance   *instance,
   
   // set base script to nothing.
   memset(self->script, 0, BASE_SCRIPT_MAX_LENGTH);
+}
+
+static void
+___get_property(GObject      *object,
+		guint         property_id,
+		GValue       *value,
+		GParamSpec   *pspec)
+{
+  WindinkeditScreen *self = (WindinkeditScreen *) object;
+  
+  switch (property_id) {
+  case WINDINKEDIT_SCREEN_CONSTRUCT_DMOD:
+    g_value_set_object(value, selfp->dmod);
+    break;
+  default:
+    G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
+    break;
+  }
+}
+
+static void
+___set_property (GObject      *object,
+		 guint         property_id,
+		 const GValue *value,
+		 GParamSpec   *pspec)
+{
+  WindinkeditScreen *self = (WindinkeditScreen *) object;
+  
+  switch (property_id) {
+  case WINDINKEDIT_SCREEN_CONSTRUCT_DMOD:
+    g_return_if_fail(selfp->dmod == NULL);
+    selfp->dmod = WINDINKEDIT_DMOD(g_value_get_object(value));
+    /* dmod is passed by reference */
+    break;
+  default:
+    G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
+    break;
+  }
 }
 
 /**
@@ -65,9 +119,23 @@ ___class_init (gpointer g_class,
 {
   GObjectClass *gobject_class = G_OBJECT_CLASS (g_class);
   WindinkeditScreenClass *klass = WINDINKEDIT_SCREEN_CLASS (g_class);
+  GParamSpec *pspec;
+
+  gobject_class->set_property = ___set_property;
+  gobject_class->get_property = ___get_property;
   gobject_class->finalize = ___finalize;
 
+  g_type_class_add_private(g_class, sizeof(WindinkeditScreenPrivate));
   parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));
+
+  pspec = g_param_spec_object("dmod",
+			      "D-Mod that contains this screen",
+			      "Allow to get D-Mod properties such as its path",
+			      WINDINKEDIT_TYPE_DMOD /* type */,
+			      (GParamFlags)(G_PARAM_CONSTRUCT_ONLY | G_PARAM_READWRITE));
+  g_object_class_install_property(gobject_class,
+				  WINDINKEDIT_SCREEN_CONSTRUCT_DMOD,
+				  pspec);
 }
 
 GType windinkedit_screen_get_type (void)
@@ -97,6 +165,11 @@ GType windinkedit_screen_get_type (void)
 /**  API  **/
 /**       **/
 /***********/
+
+WindinkeditScreen* windinkedit_screen_new(WindinkeditDmod *context)
+{
+  return WINDINKEDIT_SCREEN(g_object_new(WINDINKEDIT_TYPE_SCREEN, "dmod", context, NULL));
+}
 
 WindinkeditScreen* windinkedit_screen_copy(WindinkeditScreen* self)
 {
@@ -140,7 +213,7 @@ int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int 
 			else
 			{
 				// use the default hardness for this tile
-			  hard_tile_num = windinkedit_dmod_get_tile(current_dmod, self->tiles[y][x].bmp)->tile_hardness[self->tiles[y][x].y][self->tiles[y][x].x];
+			  hard_tile_num = windinkedit_dmod_get_tile(selfp->dmod, self->tiles[y][x].bmp)->tile_hardness[self->tiles[y][x].y][self->tiles[y][x].x];
 			}
 
 			// render the tile
@@ -152,7 +225,7 @@ int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int 
 }
 
 // draw all the sprite hardboxes for the screen
-int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect)
+int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision)
 {
 	WindinkeditSequence *cur_seq;
 	// read in the sprites to a sprite list so we can sort for depth que
@@ -161,16 +234,16 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 		// render the sprite
 		if (self->sprite[i] != NULL)
 		{
-			// if vision doesn't match, go on to the next possible sprite
+		  // if vision doesn't match, go on to the next possible sprite
 		  int sprite_vision = windinkedit_sprite_getVision(self->sprite[i]);
-			if ((sprite_vision != current_map->cur_vision) & (sprite_vision != 0))
-				continue;
-
-			cur_seq = windinkedit_dmod_get_sequence(current_dmod, self->sprite[i]->sequence);
-			if (cur_seq != NULL)
-			{
-			  windinkedit_sequence_clipRenderHardness(cur_seq, x_offset, y_offset, self->sprite[i], clip_rect);
-			}
+		  if (sprite_vision != cur_vision && sprite_vision != 0)
+		    continue;
+		  
+		  cur_seq = windinkedit_dmod_get_sequence(selfp->dmod, self->sprite[i]->sequence);
+		  if (cur_seq != NULL)
+		    {
+		      windinkedit_sequence_clipRenderHardness(cur_seq, x_offset, y_offset, self->sprite[i], clip_rect);
+		    }
 		}
 	}
 
@@ -193,7 +266,7 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
 			// render the tile
-		  WindinkeditTile* tile = windinkedit_dmod_get_tile(current_dmod, self->tiles[y][x].bmp);
+		  WindinkeditTile* tile = windinkedit_dmod_get_tile(selfp->dmod, self->tiles[y][x].bmp);
 		  windinkedit_tile_render(tile, dest_rect, 
 					  self->tiles[y][x].x, self->tiles[y][x].y, surface);
 
@@ -209,7 +282,7 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 ///////////////////////////////////////////////////////////
 
 // draw all the sprites to the screen
-int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, SDL_Surface* surface)
+int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision, SDL_Surface* surface)
 {
 	struct SPRITEQUE
 	{
@@ -247,8 +320,8 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 
 			// don't draw the sprite if it's vision doesn't match the current one
 			// unless the sprite's vision is 0 (appears on all screens)
-			if ((sprite_vision != current_map->cur_vision) & (sprite_vision != 0))
-				continue;
+			if (sprite_vision != cur_vision && sprite_vision != 0)
+			  continue;
 
 			// set sprite depth to it's y coordinate if it has a depth of 0
 			if (self->sprite[i]->depth == 0)
@@ -275,7 +348,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		}
 	}
 
-	WindinkeditSprite* mouseSprite = windinkedit_map_getMouseSprite(current_map);
+	WindinkeditSprite* mouseSprite = windinkedit_map_getMouseSprite(windinkedit_dmod_get_map(selfp->dmod));
 	if (mouseSprite != NULL)
 	{
 		mouseSprite_x_old = mouseSprite->x;
@@ -353,7 +426,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 	{
 		temp_sprite = background_sprite_list[i].sprite;
 		sprite_num = background_sprite_list[i].sprite_num;
-		cur_seq = windinkedit_dmod_get_sequence(current_dmod, temp_sprite->sequence);
+		cur_seq = windinkedit_dmod_get_sequence(selfp->dmod, temp_sprite->sequence);
 
 		if (cur_seq != NULL)
 		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, clip_rect, sprite_num, show_sprite_info, surface);
@@ -371,7 +444,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 }
 
 // returns the sprite located at the x and y locations and detaches it from the screen if erase=true
-WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int* psprite_num)
+WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int cur_vision, int* psprite_num)
 {
   struct rect bounds; 
   
@@ -382,7 +455,7 @@ WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, 
     { 
          // check if sprite exists 
          if (self->sprite[i] != NULL && (windinkedit_sprite_getVision(self->sprite[i]) == 0 ||  
-              windinkedit_sprite_getVision(self->sprite[i]) == current_map->cur_vision))
+					 windinkedit_sprite_getVision(self->sprite[i]) == cur_vision))
          { 
 	   if (windinkedit_sprite_getImageBounds(self->sprite[i], &bounds) == /*TRUE*/1) 
               { 

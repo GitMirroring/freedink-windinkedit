@@ -55,11 +55,17 @@ G_BEGIN_DECLS
 
 static GObjectClass *parent_class = NULL;
 
+enum {
+  WINDINKEDIT_SEQUENCE_CONSTRUCT_DMOD = 1,
+};
+
+
 /** Private fields **/
 
 #define selfp (self->_priv)
 
 struct _WindinkeditSequencePrivate {
+  WindinkeditDmod* dmod;
   int sequence_num;
   GRAPHICQUE* graphic_que_location[MAX_FRAMES];	// so we don't run out of memory
   Uint32 color_key; // used to set color key
@@ -98,6 +104,9 @@ ___get_property(GObject      *object,
   WindinkeditSequence *self = (WindinkeditSequence *) object;
   
   switch (property_id) {
+  case WINDINKEDIT_SEQUENCE_CONSTRUCT_DMOD:
+    g_value_set_object(value, selfp->dmod);
+    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
     break;
@@ -113,6 +122,11 @@ ___set_property (GObject      *object,
   WindinkeditSequence *self = (WindinkeditSequence *) object;
   
   switch (property_id) {
+  case WINDINKEDIT_SEQUENCE_CONSTRUCT_DMOD:
+    g_return_if_fail(selfp->dmod == NULL);
+    selfp->dmod = WINDINKEDIT_DMOD(g_value_get_object(value));
+    /* dmod is passed by reference */
+    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID(object,property_id,pspec);
     break;
@@ -163,6 +177,15 @@ ___class_init(gpointer g_class,
 
   g_type_class_add_private(g_class, sizeof(WindinkeditSequencePrivate));
   parent_class = G_OBJECT_CLASS(g_type_class_peek_parent(klass));
+
+  pspec = g_param_spec_object("dmod",
+			      "D-Mod that contains this sequence",
+			      "Allow to get D-Mod properties such as its path",
+			      WINDINKEDIT_TYPE_DMOD /* type */,
+			      (GParamFlags)(G_PARAM_CONSTRUCT_ONLY | G_PARAM_READWRITE));
+  g_object_class_install_property(gobject_class,
+				  WINDINKEDIT_SEQUENCE_CONSTRUCT_DMOD,
+				  pspec);
 }
 
 GType windinkedit_sequence_get_type()
@@ -194,10 +217,11 @@ GType windinkedit_sequence_get_type()
 /***********/
 
 WindinkeditSequence*
-windinkedit_sequence_new(int sequence_num, char* graphics_path, int frame_delay, int type, int center_x, int center_y, 
+windinkedit_sequence_new(WindinkeditDmod* context, int sequence_num, char* graphics_path,
+			 int frame_delay, int type, int center_x, int center_y, 
 			 int left_boundary, int top_boundary, int right_boundary, int bottom_boundary, int/*bool*/ now)
 {
-  WindinkeditSequence *self = WINDINKEDIT_SEQUENCE(g_object_new(WINDINKEDIT_TYPE_SEQUENCE, NULL));
+  WindinkeditSequence *self = WINDINKEDIT_SEQUENCE(g_object_new(WINDINKEDIT_TYPE_SEQUENCE, "dmod", context, NULL));
   
   strcpy(self->graphics_path, graphics_path);
   self->frame_delay = frame_delay;
@@ -484,7 +508,7 @@ int/*bool*/ windinkedit_sequence_loadFrame(WindinkeditSequence* self, int cur_fr
 	else if (selfp->graphic_location == UNKNOWN_GRAPHIC)
 	{
 		// try the dmod directory first
-		sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_dmoddir(current_dmod),
+		sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_dmoddir(selfp->dmod),
 			self->graphics_path, 1);
 		if (windinkedit_sequence_loadFrameFromFile(self, 0, bmp_file) == 1/*true*/)
 		{
@@ -492,7 +516,7 @@ int/*bool*/ windinkedit_sequence_loadFrame(WindinkeditSequence* self, int cur_fr
 		}
 		else
 		{
-		  g_sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_refdir(current_dmod),
+		  g_sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_refdir(selfp->dmod),
 			    self->graphics_path, 1);
 			if (windinkedit_sequence_loadFrameFromFile(self, 0, bmp_file) == 1/*true*/)
 			{
@@ -509,13 +533,13 @@ int/*bool*/ windinkedit_sequence_loadFrame(WindinkeditSequence* self, int cur_fr
 	if (selfp->graphic_location == DMOD_GRAPHIC)
 	{
 		sprintf(bmp_file, "%s%s%.2d.bmp",
-			windinkedit_dmod_get_dmoddir(current_dmod),
+			windinkedit_dmod_get_dmoddir(selfp->dmod),
 			self->graphics_path, cur_frame + 1);
 		return windinkedit_sequence_loadFrameFromFile(self, cur_frame, bmp_file);
 	}
 	else if (selfp->graphic_location == DINK_GRAPHIC)
 	{
-	  sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_refdir(current_dmod), self->graphics_path, cur_frame + 1);
+	  sprintf(bmp_file, "%s%s%.2d.bmp", windinkedit_dmod_get_refdir(selfp->dmod), self->graphics_path, cur_frame + 1);
 		return windinkedit_sequence_loadFrameFromFile(self, cur_frame, bmp_file);
 	}
 
@@ -738,8 +762,8 @@ int windinkedit_sequence_drawSpriteInfo(WindinkeditSequence* self, int x_offset,
 
 	//WC's fix second part of making draw info alittle less sloppy
 	//if the text box is out of bounds, kill it.
-	if (fill_box.bottom > current_map->window_height ||
-		fill_box.right > current_map->window_width ||
+	if (fill_box.bottom > windinkedit_dmod_get_map(selfp->dmod)->window_height ||
+		fill_box.right > windinkedit_dmod_get_map(selfp->dmod)->window_width ||
 		fill_box.top < 0 ||
 		fill_box.left < 0)
 		return 0/*false*/;

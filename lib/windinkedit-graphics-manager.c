@@ -302,6 +302,9 @@ static int removeGraphic(WindinkeditGraphicsManager* self)
       selfp->videoMemoryUsed -= colorformat * (*surface)->w * (*surface)->h;
       
       SDL_FreeSurface(*surface);
+      /* Set the _destination_ pointer to NULL, so the matching
+	 Sequence or HardTile object detects it and reloads the
+	 picture when it's needed again */
       *surface = NULL;
     }
   

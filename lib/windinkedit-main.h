@@ -39,11 +39,11 @@ void windinkedit_main_rebuild_screen (WindinkeditMain *self);
 void windinkedit_main_mouse_move (WindinkeditMain *self, int x, int y);
 void windinkedit_main_resize (WindinkeditMain *self, int w, int h);
 void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y);
-WindinkeditMap* windinkedit_main_get_map(WindinkeditMain *self);
-WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self);
+/* WindinkeditMap* windinkedit_main_get_map(WindinkeditMain *self); */
+/* WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self); */
 void windinkedit_main_mouse_test_fill(WindinkeditMain *self);
-void windinkedit_main_map_drawScreens(WindinkeditMain *self);
-void windinkedit_main_map_centerOnScreen(WindinkeditMain *self, int screen_maths);
+/* void windinkedit_main_map_drawScreens(WindinkeditMain *self); */
+void windinkedit_main_map_centerOnScreen(WindinkeditMain *self, WindinkeditMap *current_map, int screen_maths);
 
 G_END_DECLS
 

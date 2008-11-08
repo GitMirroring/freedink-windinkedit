@@ -28,6 +28,9 @@ using namespace std;
 #include "windinkedit-minimap.h"
 #include "windinkedit-sequence.h"
 #include "windinkedit-tile.h"
+#include "Modes.h"
+#include "Undo.h"
+#include "HardTileSelector.h"
 
 static int windinkedit_dmod_free_sequences(WindinkeditDmod *self);
 static void windinkedit_dmod_free_tiles(WindinkeditDmod *self);
@@ -288,9 +291,12 @@ int windinkedit_dmod_open(WindinkeditDmod* self, gchar* refdir, gchar* dmoddir)
   //selfp->dmoddir = g_strdup(dmoddir);
   selfp->dmoddir = g_strconcat(dmoddir, "/", NULL);
 
-  current_map = selfp->map = WINDINKEDIT_MAP(g_object_new(WINDINKEDIT_TYPE_MAP, "dmod", self, NULL));
+  selfp->map = WINDINKEDIT_MAP(g_object_new(WINDINKEDIT_TYPE_MAP, "dmod", self, NULL));
   selfp->minimap = WINDINKEDIT_MINIMAP(g_object_new(WINDINKEDIT_TYPE_MINIMAP, "dmod", self, NULL));
-  current_map->minimap = selfp->minimap;
+  selfp->map->minimap = selfp->minimap;
+
+  current_dmod = self;
+  current_map = selfp->map;
 
   if (!windinkedit_map_parse_dink_dat(selfp->map))
     {
@@ -310,6 +316,16 @@ int windinkedit_dmod_open(WindinkeditDmod* self, gchar* refdir, gchar* dmoddir)
     }
 
   windinkedit_minimap_drawSquares(selfp->minimap);
+
+  undo_buffer = new Undo();
+  hard_tile_selector = new HardTileSelector();
+//  tile_selector = new TileSelector();
+//  sprite_selector = windinkedit_sprite_selector_new();
+
+// 	sprite_library.readList();
+// 	sprite_selector.createList();
+//	mainWnd->GetLeftPane()->PopulateTree();
+
   return 1/*true*/;
 }
 
@@ -575,7 +591,7 @@ int windinkedit_dmod_parse_dink_ini(WindinkeditDmod *self)
 				if (selfp->sequences[sequence_num] != NULL)
 					continue;
 
-				selfp->sequences[sequence_num] = windinkedit_sequence_new(sequence_num + 1, parse_inputs[1], frame_delay, type,
+				selfp->sequences[sequence_num] = windinkedit_sequence_new(self, sequence_num + 1, parse_inputs[1], frame_delay, type,
 						center_x, center_y, left_boundary, top_boundary, right_boundary, bottom_boundary, now);
 			}
 			else if (strcasecmp("set_sprite_info", parse_inputs[0]) == 0)

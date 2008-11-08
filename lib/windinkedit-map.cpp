@@ -558,7 +558,7 @@ int windinkedit_map_pickupSprite(WindinkeditMap *self)
 	
 	int sprite_num;
 	WindinkeditSprite* temp_sprite;
-	if ((temp_sprite = windinkedit_screen_getSprite(self->screen[selfp->screen_hover], selfp->x_hover, selfp->y_hover, &sprite_num)) == NULL)
+	if ((temp_sprite = windinkedit_screen_getSprite(self->screen[selfp->screen_hover], selfp->x_hover, selfp->y_hover, self->cur_vision, &sprite_num)) == NULL)
 	  return false;
 	
 	UNDO_ACTION* action = new UNDO_ACTION;
@@ -602,7 +602,7 @@ WindinkeditSprite* windinkedit_map_getSpriteClick(WindinkeditMap* self, int* psp
     return NULL;
   
   return windinkedit_screen_getSprite(self->screen[selfp->screen_hover],
-				      selfp->x_hover, selfp->y_hover,
+				      selfp->x_hover, selfp->y_hover, self->cur_vision,
 				      psprite_num);
 }
 
@@ -684,13 +684,13 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			  windinkedit_screen_drawTiles(self->screen[cur_screen], x_total_offset, y_total_offset, lpddsback);
 
 				// render sprites
-			  windinkedit_screen_drawSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect, lpddsback);
+			  windinkedit_screen_drawSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect, self->cur_vision, lpddsback);
 
 				// draw hardness
 				if (displayhardness)
 				{
 				  windinkedit_screen_drawHardTiles(self->screen[cur_screen], x_total_offset, y_total_offset);
-				  windinkedit_screen_drawHardSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect);
+				  windinkedit_screen_drawHardSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect, self->cur_vision);
 				}
 
 				// add screen to minimap
@@ -1004,7 +1004,7 @@ void windinkedit_map_drawScreen(WindinkeditMap *self, int cur_screen)
 	{
 		
 		windinkedit_screen_drawTiles(self->screen[cur_screen], 0, 0, lpddshidden);
-		windinkedit_screen_drawSprites(self->screen[cur_screen], 0, 0, &src_rect, lpddshidden);
+		windinkedit_screen_drawSprites(self->screen[cur_screen], 0, 0, &src_rect, self->cur_vision, lpddshidden);
 	}
 	self->miniupdated[cur_screen] = true;
 
@@ -1279,7 +1279,7 @@ int windinkedit_map_parse_map_dat(WindinkeditMap *self, int screen_order[NUM_SCR
 		fseek(stream, 20, SEEK_CUR);
 
 		// read in the tiles
-		self->screen[i] = WINDINKEDIT_SCREEN(g_object_new(WINDINKEDIT_TYPE_SCREEN, NULL));
+		self->screen[i] = windinkedit_screen_new(selfp->dmod);
 
 		// read in the tile data
 		if (!fread(tile_data, sizeof(DUMMY_TILE) * SCREEN_TILE_HEIGHT * SCREEN_TILE_WIDTH, 1, stream))
@@ -1501,5 +1501,5 @@ void windinkedit_map_set_graphics_size(WindinkeditMap* self, int new_width, int 
 {
   self->window_width = new_width;
   self->window_height = new_height;
-  windinkedit_map_updateMapPosition(self, current_map->window.left, current_map->window.top);
+  windinkedit_map_updateMapPosition(self, self->window.left, self->window.top);
 }

@@ -112,7 +112,8 @@ GType windinkedit_sequence_get_type (void);
 
 /* API. */
 WindinkeditSequence*
-windinkedit_sequence_new(int sequence_num, char* graphics_path, int frame_delay, int type, int center_x, int center_y, 
+windinkedit_sequence_new(WindinkeditDmod* context,
+			 int sequence_num, char* graphics_path, int frame_delay, int type, int center_x, int center_y, 
 			 int left_boundary, int top_boundary, int right_boundary, int bottom_boundary, int/*bool*/ now);
 
 int/*bool*/ windinkedit_sequence_addFrameInfo(WindinkeditSequence* self, int frame_num, int center_x, int center_y, int left, int top, int right, int bottom);

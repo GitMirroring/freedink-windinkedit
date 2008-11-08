@@ -63,9 +63,15 @@ class Multiplexer(GtkPygame):
         # Init engine
         if self.game_initialized == False:
             windinkedit.init()
+            self.dmod = windinkedit.Dmod()
+            retval = self.dmod.open("/downloads/dink/dink", "/downloads/dink/dink")
+            if retval != 1:
+                print "Cannot open DMod"
+                sys.exit
             self.game_initialized = True
-            self.map = self.engine.get_map()
-            self.minimap = self.engine.get_minimap()
+            self.map = self.dmod.get_map()
+            self.minimap = self.dmod.get_minimap()
+            self.map.set_graphics_size(640, 480);
             def callback_progress(minimap, cur_screen):
                 self.status.set_progress_percentage(1.0 * cur_screen / 768)
                 # Force GUI update
@@ -167,7 +173,7 @@ class MinimapMode(Mode):
 
         # windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
         screen_maths = self.minimap.getScreenAt(int(event.x), int(event.y)) - 1
-        self.widget.engine.map_centerOnScreen(screen_maths)
+        self.widget.engine.map_centerOnScreen(self.widget.map, screen_maths)
         self.widget.switch_mode(self.widget.screen_mode)
         return False
 
@@ -224,6 +230,6 @@ class ScreenMode(Mode):
         pass
 
     def redraw(self):
-        self.widget.engine.map_drawScreens()
+        self.widget.map.drawScreens()
         pygame.display.flip()
         pass

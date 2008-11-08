@@ -51,33 +51,25 @@ void windinkedit_main_init()
   graphics_manager = WINDINKEDIT_GRAPHICS_MANAGER(g_object_new(WINDINKEDIT_TYPE_GRAPHICS_MANAGER, NULL));
 
   colorformat = lpddsback->format->BytesPerPixel;
-// gchar* main_dink_path = g_strdup("/downloads/dink");
-  gchar* dink_path      = g_strdup("/downloads/dink/dink");
+//   gchar* main_dink_path = g_strdup("/downloads/dink");
+//   gchar* dink_path      = g_strdup("/downloads/dink/dink");
 
   Game_Init();	// load config, init colors and auto-save
 
-  gchar *my_dmod_path = g_strdup("/downloads/dink/dink");
-  WindinkeditDmod* dmod = windinkedit_dmod_new();
-  int retval = windinkedit_dmod_open(dmod, dink_path, my_dmod_path);
-  g_return_if_fail(retval == 1/*true*/);
-  current_dmod = dmod;
+//   gchar *my_dmod_path = g_strdup("/downloads/dink/dink");
+//   WindinkeditDmod* dmod = windinkedit_dmod_new();
+//   int retval = windinkedit_dmod_open(dmod, dink_path, my_dmod_path);
+//   g_return_if_fail(retval == 1/*true*/);
+//   current_dmod = dmod;
 
-  current_map = windinkedit_dmod_get_map(dmod);
-  windinkedit_map_set_graphics_size(current_map, 640, 480);
+//   current_map = windinkedit_dmod_get_map(dmod);
+//   windinkedit_map_set_graphics_size(current_map, 640, 480);
 
-  undo_buffer = new Undo();
-  hard_tile_selector = new HardTileSelector();
-//  tile_selector = new TileSelector();
-//  sprite_selector = windinkedit_sprite_selector_new();
+//  Game_Main();
 
-// 	sprite_library.readList();
-// 	sprite_selector.createList();
-//	mainWnd->GetLeftPane()->PopulateTree();
-  Game_Main();
-
-//  free(main_dink_path);
-  free(dink_path);
-  free(my_dmod_path);
+//   free(main_dink_path);
+//   free(dink_path);
+//   free(my_dmod_path);
 }
 
 void windinkedit_main_quit()
@@ -105,15 +97,15 @@ void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y)
   //    mouseLeftPressed(x, y);
 }
 
-WindinkeditMap* windinkedit_main_get_map(WindinkeditMain *self)
-{
-  return current_map;
-}
+// WindinkeditMap* windinkedit_main_get_map(WindinkeditMain *self)
+// {
+//   return current_map;
+// }
 
-WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self)
-{
-  return current_map->minimap;
-}
+// WindinkeditMinimap* windinkedit_main_get_minimap(WindinkeditMain *self)
+// {
+//   return current_map->minimap;
+// }
 
 void windinkedit_main_test_fill(WindinkeditMain *self)
 {
@@ -121,12 +113,7 @@ void windinkedit_main_test_fill(WindinkeditMain *self)
   SDL_FillRect(lpddsback, &dst, SDL_MapRGB(lpddsback->format, 0, 0, 255));
 }
 
-void windinkedit_main_map_drawScreens(WindinkeditMain *self)
-{
-  windinkedit_map_drawScreens(current_map);
-}
-
-void windinkedit_main_map_centerOnScreen(WindinkeditMain *self, int screen_maths)
+void windinkedit_main_map_centerOnScreen(WindinkeditMain *self, WindinkeditMap *current_map, int screen_maths)
 {
   int col = screen_maths % MAP_COLUMNS;
   int row = screen_maths / MAP_COLUMNS;

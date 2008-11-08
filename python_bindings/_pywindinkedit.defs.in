@@ -45,27 +45,9 @@
   )
 )
 
-(define-method get_map
-  (of-object "WindinkeditMain")
-  (c-name "windinkedit_main_get_map")
-  (return-type "WindinkeditMap*")
-)
-
-(define-method get_minimap
-  (of-object "WindinkeditMain")
-  (c-name "windinkedit_main_get_minimap")
-  (return-type "WindinkeditMinimap*")
-)
-
 (define-method test_fill
   (of-object "WindinkeditMain")
   (c-name "windinkedit_main_test_fill")
-  (return-type "none")
-)
-
-(define-method map_drawScreens
-  (of-object "WindinkeditMain")
-  (c-name "windinkedit_main_map_drawScreens")
   (return-type "none")
 )
 
@@ -74,6 +56,7 @@
   (c-name "windinkedit_main_map_centerOnScreen")
   (return-type "none")
   (parameters
+    '("WindinkeditMap*" "current_map")
     '("int" "screen_maths")
   )
 )
