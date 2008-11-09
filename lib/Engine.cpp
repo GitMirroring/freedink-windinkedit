@@ -111,6 +111,7 @@ void Game_Shutdown()
 
 int Game_Main(void)
 {
+WindinkeditMap* current_map = NULL;
 	// if a dmod isn't open or the screen doesn't have focus don't do anything
 	if (!current_map)
 	  {

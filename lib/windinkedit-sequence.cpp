@@ -762,11 +762,11 @@ int windinkedit_sequence_drawSpriteInfo(WindinkeditSequence* self, int x_offset,
 
 	//WC's fix second part of making draw info alittle less sloppy
 	//if the text box is out of bounds, kill it.
-	if (fill_box.bottom > windinkedit_dmod_get_map(selfp->dmod)->window_height ||
-		fill_box.right > windinkedit_dmod_get_map(selfp->dmod)->window_width ||
-		fill_box.top < 0 ||
-		fill_box.left < 0)
-		return 0/*false*/;
+// 	if (fill_box.bottom > windinkedit_dmod_get_map(selfp->dmod)->window_height ||
+// 		fill_box.right > windinkedit_dmod_get_map(selfp->dmod)->window_width ||
+// 		fill_box.top < 0 ||
+// 		fill_box.left < 0)
+// 		return 0/*false*/;
 
 	//there
 	drawFilledBox(fill_box, 0, 0/*false*/, lpddsback);

@@ -205,20 +205,22 @@ int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int 
 	{
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
-			if (self->tiles[y][x].alt_hardness != 0)
-			{
-				// use the user specified hardness
-				hard_tile_num = self->tiles[y][x].alt_hardness;
-			}
-			else
-			{
-				// use the default hardness for this tile
-			  hard_tile_num = windinkedit_dmod_get_tile(selfp->dmod, self->tiles[y][x].bmp)->tile_hardness[self->tiles[y][x].y][self->tiles[y][x].x];
-			}
-
-			// render the tile
-// 			current_map->hard_tile_selector.renderHardness(x * TILEWIDTH + x_offset, y * TILEHEIGHT + y_offset, 
-// 				hard_tile_num, true);
+		  TILEDATA* cur_tile_use = &self->tiles[y][x];
+		  if (cur_tile_use->alt_hardness != 0)
+		    {
+		      // use the user specified hardness
+		      hard_tile_num = cur_tile_use->alt_hardness;
+		    }
+		  else
+		    {
+		      // use the default hardness for this tile
+		      WindinkeditTile* cur_tile = windinkedit_dmod_get_tile(selfp->dmod, cur_tile_use->bmp);
+		      hard_tile_num = cur_tile->tile_hardness[cur_tile_use->y][cur_tile_use->x];
+		    }
+		  
+		  // render the tile
+		  // 			current_map->hard_tile_selector.renderHardness(x * TILEWIDTH + x_offset, y * TILEHEIGHT + y_offset, 
+		  // 				hard_tile_num, true);
 		}
 	}
 	return true;
@@ -266,9 +268,10 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
 			// render the tile
-		  WindinkeditTile* tile = windinkedit_dmod_get_tile(selfp->dmod, self->tiles[y][x].bmp);
-		  windinkedit_tile_render(tile, dest_rect, 
-					  self->tiles[y][x].x, self->tiles[y][x].y, surface);
+		  TILEDATA* cur_tile_use = &self->tiles[y][x];
+		  WindinkeditTile* cur_tile = windinkedit_dmod_get_tile(selfp->dmod, cur_tile_use->bmp);
+		  windinkedit_tile_render(cur_tile, dest_rect,
+					  cur_tile_use->x, cur_tile_use->y, surface);
 
 			dest_rect.left   += TILEWIDTH;
 			dest_rect.right  += TILEWIDTH;

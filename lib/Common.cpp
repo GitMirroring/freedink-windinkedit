@@ -706,9 +706,9 @@ int drawFilledBox(struct rect &box, int color, bool transparent, SDL_Surface* &s
 		box.bottom = temp;
 	}
 
-	struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
+// 	struct rect clip_box = {0, 0, current_map->window_width, current_map->window_height};
 
-	fixBounds(box, &clip_box);
+// 	fixBounds(box, &clip_box);
 	
 	if (transparent)
 	{
@@ -743,6 +743,6 @@ void ScreenText(const char output[PATH_MAX], int y_offset)
 {
 	if (help_text)
 	{
-		Draw_Text_GDI(output, 10, current_map->window_height - y_offset, help_text_color, lpddsback);
+//		Draw_Text_GDI(output, 10, current_map->window_height - y_offset, help_text_color, lpddsback);
 	}
 }
