@@ -90,6 +90,7 @@ class MainWin:
    
         self.status.set_status(_("Welcome to WinDinkedit!"))
         self.multiplexer.show()
+        self.w = None
         
     def on_about_activate(self, *args):
         # Help->About menu entry
@@ -113,3 +114,16 @@ class MainWin:
         #W.connect('destroy',lambda x:gtk.main_quit())
         V.updateNamespace({'mainwin': self})
         V.updateNamespace({'map': self.multiplexer.map})
+
+    def on_sdl2gtk_activate(self, *args):
+        mainwin = self
+        def on_expose_event(self, event):
+            mainwin.multiplexer.engine.test_RGB(self.window)
+            #gc = self.window.new_gc()
+            #self.window.draw_rectangle(gc, True, 10, 10, 200, 200)
+        if (self.w is None):
+            self.w = gtk.Window()
+            self.w.set_double_buffered(False)
+            self.w.set_app_paintable(True)
+        self.w.connect("expose-event", on_expose_event)
+        self.w.show()

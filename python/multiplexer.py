@@ -171,7 +171,6 @@ class MinimapMode(Mode):
         # int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
         # int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
 
-        # windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
         screen_maths = self.minimap.getScreenAt(int(event.x), int(event.y)) - 1
         self.widget.engine.map_centerOnScreen(self.widget.map, screen_maths)
         self.widget.switch_mode(self.widget.screen_mode)
@@ -224,6 +223,12 @@ class ScreenMode(Mode):
         if (event.keyval == gtk.gdk.keyval_from_name('Tab')
             or event.keyval == gtk.gdk.keyval_from_name('Escape')):
             self.widget.switch_mode(self.widget.minimap_mode)
+        elif (event.keyval == gtk.gdk.keyval_from_name('Left')):
+            # windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
+            #self.widget.map.updateMapPosition(.....)
+            pass
+        elif (event.keyval == gtk.gdk.keyval_from_name('Right')):
+            pass
 
     def on_size_allocate(self, allocation):
         self.map.set_graphics_size(allocation.width, allocation.height)

@@ -12,6 +12,7 @@ headers
 modulename windinkedit
 %%
 import gobject.GObject as PyGObject_Type
+import gtk.gdk.Window as PyGdkDrawable_Type
 %%
 ignore-glob
   *_get_type                            

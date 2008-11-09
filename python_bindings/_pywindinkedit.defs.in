@@ -51,6 +51,16 @@
   (return-type "none")
 )
 
+(define-method test_RGB
+  (of-object "WindinkeditMain")
+  (c-name "windinkedit_main_test_RGB")
+  (return-type "none")
+  (parameters
+    '("GdkDrawable*" "drawable")
+    '("GdkGC*" "gc")
+  )
+)
+
 (define-method map_centerOnScreen
   (of-object "WindinkeditMain")
   (c-name "windinkedit_main_map_centerOnScreen")

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE glade-interface SYSTEM "glade-2.0.dtd">
-<!--Generated with glade3 3.4.5 on Sat Nov  1 22:24:27 2008 -->
+<!--Generated with glade3 3.4.5 on Sun Nov  9 15:20:22 2008 -->
 <glade-interface>
   <requires lib="bonobo"/>
   <requires lib="gnome"/>
@@ -194,6 +194,14 @@
                             <property name="label" translatable="yes">IPython Shell</property>
                             <property name="use_underline">True</property>
                             <signal name="activate" handler="on_ipython_activate"/>
+                          </widget>
+                        </child>
+                        <child>
+                          <widget class="GtkMenuItem" id="menuitem7">
+                            <property name="visible">True</property>
+                            <property name="label" translatable="yes">SDL2Gtk+</property>
+                            <property name="use_underline">True</property>
+                            <signal name="activate" handler="on_sdl2gtk_activate"/>
                           </widget>
                         </child>
                       </widget>

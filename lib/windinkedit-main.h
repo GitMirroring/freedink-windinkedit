@@ -2,6 +2,7 @@
 #define WINDINKEDIT_MAIN_H
 
 #include <glib-object.h>
+#include <gdk/gdk.h>
 #ifndef _WINDINKEDIT_TYPEDEF_MAP
 #define _WINDINKEDIT_TYPEDEF_MAP
 typedef struct _WindinkeditMap WindinkeditMap;

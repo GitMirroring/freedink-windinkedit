@@ -7,8 +7,8 @@ pkgpyexec_LTLIBRARIES = _pywindinkedit.la
 _pywindinkedit_la_SOURCES = _pywindinkedit.c _pywindinkeditmodule.c	\
 	_pywindinkedit.override _pywindinkedit.defs.in
 _pywindinkedit_la_LIBADD = ../lib/libwindinkedit.la
-_pywindinkedit_la_CPPFLAGS = $(PYGOBJECT_CFLAGS) -I$(PYTHON_INCLUDES) -I../lib
-_pywindinkedit_la_LIBS = $(PYGOBJECT_LIBS)
+_pywindinkedit_la_CPPFLAGS = -I$(PYTHON_INCLUDES) $(PYGOBJECT_CFLAGS) $(PYGTK_CFLAGS)  $(GDK_CFLAGS) -I../lib
+_pywindinkedit_la_LIBS = $(PYGOBJECT_LIBS) $(PYGTK_LIBS) $(GDK_LIBS)
 # Not a classic shared library - see
 # http://sources.redhat.com/ml/automake/2003-07/msg00048.html
 _pywindinkedit_la_LDFLAGS = -module -avoid-version	\
@@ -26,9 +26,11 @@ _pywindinkedit.defs: Makefile.am _pywindinkedit.defs.in $(MYGOBJECTS)
 
 
 # Generated bindings
+PYGTK_DEFSDIR=`$(PKG_CONFIG) --variable=defsdir pygtk-2.0`
 BUILT_SOURCES = _pywindinkedit.c _pywindinkedit.defs
 _pywindinkedit.c: _pywindinkedit.defs _pywindinkedit.override
 	pygtk-codegen-2.0 --prefix _pywindinkedit \
+        --register $(PYGTK_DEFSDIR)/gdk-types.defs \
 	--override _pywindinkedit.override \
 	_pywindinkedit.defs > $@
 

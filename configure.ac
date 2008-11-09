@@ -111,6 +111,7 @@ CFLAGS="$CFLAGS $WX_CFLAGS_ONLY"
 LIBS="$LIBS $WX_LIBS"
 
 
+# Python bindings based on gobject abstraction
 AC_CHECK_PROG(PYGTK_CODEGEN, pygtk-codegen-2.0, pygtk-codegen-2.0)
 if test x"$PYGTK_CODEGEN" = x""; then
   AC_MSG_WARN([You need to install pygtk-codegen-2.0 (comes with PyGTK development files)])
@@ -126,8 +127,18 @@ PKG_CHECK_MODULES([GOBJECT], [gobject-2.0],
   AC_MSG_WARN($GOBJECT_PKG_ERRORS); LACK_GOBJECT=1)
 
 PKG_CHECK_MODULES([PYGOBJECT], [pygobject-2.0],
-  AC_DEFINE([HAVE_PYGOBJECT], [], [pygobject library ()]),
+  AC_DEFINE([HAVE_PYGOBJECT], [], [pygobject development files]),
   AC_MSG_WARN($PYGOBJECT_PKG_ERRORS); LACK_PYGOBJECT=1)
+
+
+# Python bindings for GdkDrawable (for the WDE graphics context)
+PKG_CHECK_MODULES([GDK], [gdk-2.0],
+  AC_DEFINE([HAVE_GDK], [], [gdk library (-lgdk-x11-2.0)]),
+  AC_MSG_WARN($GDK_PKG_ERRORS); LACK_GDK=1)
+
+PKG_CHECK_MODULES([PYGTK], [pygtk-2.0],
+  AC_DEFINE([HAVE_PYGTK], [], [pygtk development files]),
+  AC_MSG_WARN($PYGTK_PKG_ERRORS); LACK_PYGTK=1)
 
 
 # Efficient I/O block size (not available under woe) (BZip.cpp)
@@ -185,6 +196,14 @@ if test "$LACK_PYGOBJECT" = 1; then
 fi
 if test "$LACK_PYGTK_CODEGEN" = 1; then
    echo "* You need to install pygtk-codegen-2.0 (comes with PyGTK development files)";
+   error=1
+fi
+if test "$LACK_GDK" = 1; then
+   echo "* You need to install the gdk development files";
+   error=1
+fi
+if test "$LACK_PYGTK" = 1; then
+   echo "* You need to install the pygtk development files";
    error=1
 fi
 

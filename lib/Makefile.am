@@ -18,9 +18,9 @@ libwindinkedit_la_SOURCES = windinkedit-dmod.cpp windinkedit-dmod.h	\
 	rect.h resource.h SDL_port.cpp SDL_port.h Structs.h		\
 	TileSelector.cpp TileSelector.h Tools.cpp Tools.h Undo.cpp	\
 	Undo.h vgasys_fon.c vgasys_fon.h
-libwindinkedit_la_CFLAGS = $(GLIB_CFLAGS) $(GOBJECT_CFLAGS)
+libwindinkedit_la_CFLAGS = $(GLIB_CFLAGS) $(GOBJECT_CFLAGS) $(GDK_CFLAGS)
 libwindinkedit_la_CXXFLAGS = $(libwindinkedit_la_CFLAGS)
-libwindinkedit_la_LIBS = $(GLIB_LIBS) $(GOBJECT_LIBS)
+libwindinkedit_la_LIBS = $(GLIB_LIBS) $(GOBJECT_LIBS) $(GDK_LIBS)
 
 
 CLEANFILES = $(BUILT_SOURCES)

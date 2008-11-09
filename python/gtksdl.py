@@ -91,8 +91,9 @@ class GtkPygame(gtk.Widget):
         # The following line prevents drawing an unnecessary
         # background; however when the program is slow on startup, or
         # crashes/freezes, this results in some kind of transparent
-        # window, and this is very confusing, so let's avoid it.
-        #self.window.set_back_pixmap(None, False)
+        # window, and this is very confusing, so let's avoid it. This
+        # background is only drawn when the widget is mapped.
+        # self.window.set_back_pixmap(None, False)
 
         # Place the window where the widget was created
         self.window.move_resize(*self.allocation) # *v => expand 'v' as parameters
@@ -148,11 +149,12 @@ class GtkPygame(gtk.Widget):
             display = self.get_display()
             display.flush()
         
-        # Don't allow Gtk+ to believe we didn't touch the graphics
+        # Not so sure about this anymore, since we _are_ in an expose-event:
+        # Don't let Gtk+ believe we didn't touch the graphics
         # (expose-event signal is optimized out in some situation if
         # we don't use the GC, and then parts of the window are left
         # un-refreshed)
-        gc = self.window.new_gc()
+        #gc = self.window.new_gc()
 
         # Redraw the exposed portion of the window
         pygame.display.update(pygame.Rect(event.area.x, event.area.y,
@@ -176,7 +178,7 @@ class GtkPygame(gtk.Widget):
     # TODO: there's still a bug sometimes when widening the window
     # (resize), where the SDL screen is reconstructed and
     # refreshed with the right size, but only a smaller part is
-    # actually displayed. This doesn't really 
+    # actually displayed.
 
     # TODO: properly quit SDL on destroy?
 
@@ -211,12 +213,17 @@ if __name__ == '__main__':
         win = gtk.Window()
         win.set_border_width(5)
         win.set_title('GtkPygame test')
+        win.set_app_paintable(True)
         win.connect('delete-event', gtk.main_quit)
 
         def regen_screen():
             global color
             screen = pygame.display.get_surface()
             screen.fill(color)
+            # Check that colors aren't swapped or anything
+            pygame.draw.rect(screen, (255, 0, 0), (10, 10, 20, 20)) # R
+            pygame.draw.rect(screen, (0, 255, 0), (30, 10, 20, 20)) # G
+            pygame.draw.rect(screen, (0, 0, 255), (50, 10, 20, 20)) # B
 
         w = GtkPygame(640, 480)
 
