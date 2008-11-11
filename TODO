@@ -3,27 +3,7 @@ that was commented out for the purpose of this port. Either
 temporarily (to make the application compile) or permanently (replaced
 by the code below it).
 
-Things that need to be done:
+Encapsulation:
 
-- Implement the toolbar with icons (new / open /save / cut / copy /
-  paste/ help).
-
-  The naive way (typing a relative 'rc/fileopen.gif' path in wxGlade)
-  results in runtime errors "XRC resource: Cannot create bitmap from
-  'bitmap'.", with Details:
-
-  /!\ 20:51:09: No handler found for image type.
-  (-) 20:51:09: XRC resource: Cannot create bitmap from 'bitmap'.
-
-  This doesn't work with either gifs or xpms. Maybe add something like
-  wxImage::AddHandler( new wxPNGHandler );
-
-  The xrc example also refers to wxArtProvider and to the artprov
-  example.
-
-- The left part of the status bar, which displays status texts, is
-  supposed to morph into a progress bar when the minimap is being
-  rendered.
-
-- In ImportScreen.cpp, the current D-Mod is pre-selected in the list,
-  which ::wxGetSingleChoice doesn't allow to do.
+[ ] Remove references to WindinkeditDmod in WindinkeditSequence,
+    replace it by get_dmodfile() and get_refdirfile() (or something)
