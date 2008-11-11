@@ -110,7 +110,7 @@ void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y)
 void windinkedit_main_test_fill(WindinkeditMain *self)
 {
   SDL_Rect dst = {100, 100, 200, 200};
-  SDL_FillRect(lpddsback, &dst, SDL_MapRGB(lpddsback->format, 0, 0, 255));
+  SDL_FillRect(lpddsback, NULL, SDL_MapRGB(lpddsback->format, 0, 0, 255));
 }
 
 /**

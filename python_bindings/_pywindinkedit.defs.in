@@ -57,7 +57,6 @@
   (return-type "none")
   (parameters
     '("GdkDrawable*" "drawable")
-    '("GdkGC*" "gc")
   )
 )
 

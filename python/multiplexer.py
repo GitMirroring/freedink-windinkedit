@@ -31,6 +31,11 @@ import pygame
 from gtksdl import GtkPygame
 import windinkedit
 
+SCREEN_WIDTH = 600
+SCREEN_HEIGHT = 400
+MAP_COLS=32
+MAP_ROWS=24
+
 class Multiplexer(GtkPygame):
     def __init__(self, status_bar):
         GtkPygame.__init__(self, 640, 480, 0, pygame.VIDEORESIZE)
@@ -90,14 +95,13 @@ class Multiplexer(GtkPygame):
     def on_motion_notify_event(self, motion_event):
         self.grab_focus() # grab keyboard focus on mouseover
         self.mode.on_motion_notify_event(motion_event)
-        self.redraw()
+        #self.redraw()
     def on_button_press_event(self, event):
         self.grab_focus() # grab keyboard focus on click
         self.mode.on_button_press_event(event)
-        self.redraw()
+        #self.redraw()
     def on_key_press_event(self, event):
-        self.mode.on_key_press_event(event)
-        self.redraw()
+        return self.mode.on_key_press_event(event)
     def on_size_allocate(self, allocation):
         # Replicate resize on all modes even if not currently active
         self.minimap_mode.on_size_allocate(allocation)
@@ -170,6 +174,7 @@ class MinimapMode(Mode):
 
         screen_maths = self.minimap.getScreenAt(int(event.x), int(event.y)) - 1
         self.widget.engine.map_centerOnScreen(self.widget.map, screen_maths)
+        self.widget.screen_mode.center_on_screen(screen_maths)
         self.widget.switch_mode(self.widget.screen_mode)
         return False
 
@@ -198,6 +203,7 @@ class MinimapMode(Mode):
         # Specific
         # draw a box around the selected tile
         self.minimap.render()
+        pygame.display.flip()
 
         #ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
         #ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
@@ -208,30 +214,109 @@ class ScreenMode(Mode):
     def __init__(self, map, widget):
         self.map = map
         self.widget = widget
+ 
+        self.cur_vision = 0
+        self.view_x = 0
+        self.view_y = 0
+        self.gap = 1
 
     def on_motion_notify_event(self, motion_event):
-        pass
+        self.widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d"
+                                      % self.get_screen_pos(motion_event.x, motion_event.y))
 
     def on_button_press_event(self, event):
         pass
 
     def on_key_press_event(self, event):
         # Tab - back to minimap
+        move_step = 40
         if (event.keyval == gtk.gdk.keyval_from_name('Tab')
             or event.keyval == gtk.gdk.keyval_from_name('Escape')):
             self.widget.switch_mode(self.widget.minimap_mode)
+            return True # don't shift focus
+        # Arrow keys - move around the map
         elif (event.keyval == gtk.gdk.keyval_from_name('Left')):
-            # windinkedit_map_updateMapPosition(selfp->map, x_location, y_location);
-            #self.widget.map.updateMapPosition(.....)
-            pass
+            self.set_view_x(self.get_view_x() - move_step)
+            self.redraw()
+            return True
         elif (event.keyval == gtk.gdk.keyval_from_name('Right')):
-            pass
+            self.set_view_x(self.get_view_x() + move_step)
+            self.redraw()
+            return True
+        elif (event.keyval == gtk.gdk.keyval_from_name('Up')):
+            self.set_view_y(self.get_view_y() - move_step)
+            self.redraw()
+            return True
+        elif (event.keyval == gtk.gdk.keyval_from_name('Down')):
+            self.set_view_y(self.get_view_y() + move_step)
+            self.redraw()
+            return True
 
     def on_size_allocate(self, allocation):
         self.map.set_graphics_size(allocation.width, allocation.height)
-        pass
+        # Enforce view_x/view_y consistency rules
+        self.set_view_x(self.view_x)
+        self.set_view_y(self.view_y)
 
     def redraw(self):
-        self.widget.map.drawScreens()
+        """Draw an array of screens from the current view position"""
+        #self.map.drawScreens()
+        full_width  = SCREEN_WIDTH  + self.gap
+        full_height = SCREEN_HEIGHT + self.gap
+        screen_left = int(1.0 * self.view_x / full_width)
+        screen_top  = int(1.0 * self.view_y / full_height)
+        screen_right  = min(int(1.0 * (self.view_x + self.widget.allocation.width  - 1) / full_width),  MAP_COLS)
+        screen_bottom = min(int(1.0 * (self.view_y + self.widget.allocation.height - 1) / full_height), MAP_ROWS)
+        self.widget.engine.test_fill()
+        offset_y = 0 - (self.view_y % full_height)
+        for screen_y in range(screen_top, screen_bottom + 1):
+            offset_x = -(self.view_x % full_width)
+            for screen_x in range(screen_left, screen_right + 1):
+                cur_screen_number = screen_y * MAP_COLS + screen_x
+                cur_screen = self.map.get_screen(cur_screen_number)
+                if (cur_screen is not None):
+                    cur_screen.drawTilesTest(offset_x, offset_y)
+                offset_x += full_width
+            offset_y += full_height
         pygame.display.flip()
-        pass
+
+    def center_on_screen(self, screen_maths):
+        screen_x = screen_maths % MAP_COLS
+        screen_y = screen_maths / MAP_COLS
+        self.set_view_x(screen_x * (SCREEN_WIDTH  + self.gap) - ((self.widget.allocation.width  - SCREEN_WIDTH)  / 2))
+        self.set_view_y(screen_y * (SCREEN_HEIGHT + self.gap) - ((self.widget.allocation.height - SCREEN_HEIGHT) / 2))
+
+    def get_view_x(self):
+        return self.view_x
+    def set_view_x(self, view_x):
+        self.view_x = max(0, min(view_x, MAP_COLS * (SCREEN_WIDTH + self.gap) - self.gap - self.widget.allocation.width))
+
+    def get_view_y(self):
+        return self.view_y
+    def set_view_y(self, view_y):
+        self.view_y = max(0, min(view_y, MAP_ROWS * (SCREEN_HEIGHT + self.gap) - self.gap - self.widget.allocation.height))
+
+    def get_screen_pos(self, x, y):
+        full_width  = SCREEN_WIDTH  + self.gap
+        full_height = SCREEN_HEIGHT + self.gap
+        offset_x = 0 - (self.view_x % full_width)
+        offset_y = 0 - (self.view_y % full_height)
+        screen_left = int(1.0 * self.view_x / full_width)
+        screen_top  = int(1.0 * self.view_y / full_height)
+
+        # First, which screen are we on?
+        delta_x = int(x) - offset_x
+        delta_y = int(y) - offset_y
+        delta_screen_x = (delta_x / full_width)
+        delta_screen_y = (delta_y / full_height)
+        screen_x = screen_left + delta_screen_x
+        screen_y = screen_top  + delta_screen_y
+        screen_maths = (screen_y * MAP_COLS + screen_x)
+
+        # Then, the screen coordinates
+        resx = int(x) - delta_screen_x * full_width  - offset_x
+        resy = int(y) - delta_screen_y * full_height - offset_y
+        if (resx >= SCREEN_WIDTH or resy >= SCREEN_HEIGHT):
+            return (0, 0, 0)
+        else:
+            return (screen_maths + 1, resx, resy)

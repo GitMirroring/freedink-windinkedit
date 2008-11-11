@@ -61,7 +61,7 @@ void windinkedit_map_redoAction(WindinkeditMap *self);
 
 void windinkedit_map_trimSprite(WindinkeditMap *self, struct rect trim);
 void windinkedit_map_screenshot(WindinkeditMap *self, char* filename);
-void windinkedit_map_drawScreen(WindinkeditMap *self, int my_screen);
+static void windinkedit_map_drawScreenOnMinimap(WindinkeditMap *self, int my_screen);
 void windinkedit_map_toggleAutoUpdateMinimap(WindinkeditMap *self);
 
 // io functions
@@ -696,7 +696,7 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 				// add screen to minimap
 				if (update_minimap)
 				{   
-					windinkedit_map_drawScreen(self, cur_screen);
+					windinkedit_map_drawScreenOnMinimap(self, cur_screen);
 					//minimap->image->Blt(&minimap_dest_rect, lpddsback, &minimap_src_rect, DDBLT_WAIT, NULL);
 				}
 
@@ -802,7 +802,9 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 	return true;
 }
 
-
+/**
+ * Trim the mouse sprite
+ */
 void windinkedit_map_trimSprite(WindinkeditMap *self, struct rect trim)
 {
   // Make a copy for Undo
@@ -977,7 +979,7 @@ void windinkedit_map_toggleAutoUpdateMinimap(WindinkeditMap *self)
 }
 
 //function used to draw one screen on the minimap
-void windinkedit_map_drawScreen(WindinkeditMap *self, int cur_screen)
+static void windinkedit_map_drawScreenOnMinimap(WindinkeditMap *self, int cur_screen)
 {
 	if (self->miniupdated[cur_screen] && fast_minimap_update)
 		return;

@@ -47,6 +47,7 @@ WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, 
 int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, WindinkeditSprite *new_sprite);
 void windinkedit_screen_removeSprite(WindinkeditScreen* self, int sprite_num);
 int windinkedit_screen_findFirstAvailableSpriteSlot(WindinkeditScreen* self);
+int windinkedit_screen_drawTilesTest(WindinkeditScreen* self, int x_offset, int y_offset);
 int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* surface);
 int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision, SDL_Surface* surface);
 int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int y_offset);

@@ -252,6 +252,13 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 	return true;
 }
 
+int windinkedit_screen_drawTilesTest(WindinkeditScreen* self, int x_offset, int y_offset)
+{
+  windinkedit_screen_drawTiles(self, x_offset, y_offset, lpddsback);
+  struct rect clip = {x_offset, y_offset, x_offset+SCREEN_WIDTH, y_offset+SCREEN_HEIGHT};
+  windinkedit_screen_drawSprites(self, x_offset, y_offset, &clip, 0, lpddsback);
+}
+
 // draw all the tiles for the screen
 int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* surface)
 {
