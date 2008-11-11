@@ -33,13 +33,13 @@ import windinkedit
 
 class Multiplexer(GtkPygame):
     def __init__(self, status_bar):
-        GtkPygame.__init__(self, 640, 480)
+        GtkPygame.__init__(self, 640, 480, 0, pygame.VIDEORESIZE)
         self.game_initialized = False
         self.status = status_bar
         self.engine = windinkedit.Main()
         self.busy = False
         # SDL init
-        self.connect_after('map-event', Multiplexer.on_map_event)
+        self.connect_after('sdl-ready', Multiplexer.on_sdl_ready)
         # Proxy events
         self.connect('motion-notify-event', Multiplexer.on_motion_notify_event)
         self.connect('button-press-event',  Multiplexer.on_button_press_event)
@@ -59,35 +59,32 @@ class Multiplexer(GtkPygame):
         
 
     # Start SDL when we're ready to draw
-    def on_map_event(self, *args):
-        # Init engine
-        if self.game_initialized == False:
-            windinkedit.init()
-            self.dmod = windinkedit.Dmod()
-            retval = self.dmod.open("/downloads/dink/dink", "/downloads/dink/dink")
-            if retval != 1:
-                print "Cannot open DMod"
-                sys.exit
-            self.game_initialized = True
-            self.map = self.dmod.get_map()
-            self.minimap = self.dmod.get_minimap()
-            self.map.set_graphics_size(640, 480);
-            def callback_progress(minimap, cur_screen):
-                self.status.set_progress_percentage(1.0 * cur_screen / 768)
-                # Force GUI update
-                while gtk.events_pending():
-                    gtk.main_iteration()
-            self.minimap.connect('progress', callback_progress)
-            self.engine.rebuild_screen()
+    def on_sdl_ready(self):
+        windinkedit.init()
+        self.dmod = windinkedit.Dmod()
+        retval = self.dmod.open("/downloads/dink/dink", "/downloads/dink/dink")
+        if retval != 1:
+            print "Cannot open DMod"
+            sys.exit
+        self.game_initialized = True
+        self.map = self.dmod.get_map()
+        self.minimap = self.dmod.get_minimap()
+        self.map.set_graphics_size(640, 480);
+        def callback_progress(minimap, cur_screen):
+            self.status.set_progress_percentage(1.0 * cur_screen / 768)
+            # Force GUI update
+            while gtk.events_pending():
+                gtk.main_iteration()
+        self.minimap.connect('progress', callback_progress)
         self.connect('size-allocate', Multiplexer.on_size_allocate)
-        # Get keyboard focus (instead of confusingly setting it to the
-        # menu bar by default)
-        self.grab_focus()
 
         self.screen_mode = ScreenMode(self.map, self)
         self.minimap_mode = MinimapMode(self.minimap, self)
-
         self.switch_mode(self.minimap_mode)
+        self.engine.rebuild_screen()
+        # Get keyboard focus (instead of confusingly setting it to the
+        # menu bar by default)
+        self.grab_focus()
 
     # Proxy event handlers
     def on_motion_notify_event(self, motion_event):

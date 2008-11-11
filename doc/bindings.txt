@@ -15,6 +15,12 @@ Wrap GObjects in Python (uses 'codegen' Python tool)
 http://www.ibm.com/developerworks/linux/library/l-wrap/
 http://wiki.laptop.org/go/PyGTK-Codegen # in progress
 
+Sub-classing GObject in Python
+  Or how to create custom properties and signals with PyGTK
+http://www.sicem.biz/personal/lgs/docs/gobject-python/gobject-tutorial.html
+
+Search: __gsignals__ to find projects that use PyGObject
+
 GObject - object-oriented C framework with emphasis on access from
   interpreted languages
 http://library.gnome.org/devel/gobject/unstable/
@@ -33,6 +39,9 @@ http://www.philhassey.com/blog/2007/12/05/pyrex-from-confusion-to-enlightenment/
 Passing pygame pixel data to C functions (pygame surarray -> SWIG typemap):
 http://wiki.laptop.org/go/Extending_PyGame_with_C%2B%2B
 http://www.pygame.org/docs/tut/surfarray/SurfarrayIntro.html
+
+Pygame Surface.get_buffer()
+http://www.pygame.org/docs/ref/surface.html#Surface.get_buffer
 
 
 GObject sample bindings

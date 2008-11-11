@@ -2,3 +2,22 @@ The goal is to embed the SDL window in an existing application.
 
 I moved this doc at the SDL Wiki:
 http://www.libsdl.org/cgi/docwiki.cgi/FAQ_GUI
+
+To fix flicker when resizing the SDL window:
+(Staged for 1.2.14)
+http://www.libsdl.org/cgi/viewvc.cgi?view=rev&revision=3559
+http://www.libsdl.org/cgi/viewvc.cgi?view=rev&revision=3560
+http://www.libsdl.org/cgi/viewvc.cgi?view=rev&revision=3561
+--- branches/SDL-1.2/src/video/SDL_video.c	2007/07/03 09:39:09	3125
++++ branches/SDL-1.2/src/video/SDL_video.c	2008/02/29 14:01:45	3561
+@@ -503,7 +503,9 @@
+ 		SDL_Flip(surface);
+ 		SDL_FillRect(surface, NULL, black);
+ 	}
+-	SDL_Flip(surface);
++	if (surface->flags&SDL_FULLSCREEN) {
++		SDL_Flip(surface);
++	}
+ }
+ 
+ /*

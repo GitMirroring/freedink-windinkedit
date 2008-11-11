@@ -40,29 +40,38 @@ if gtk.pygtk_version < (2, 8):
 # the SDL display in your application.
 
 class GtkPygame(gtk.Widget):
-    def __init__(self, width, height):
-        # width, height: initial size of the SDL window
-        # regen_hook: a function to call when the regenerate the SDL
-        # screen surface after a resize event
+    __gsignals__ = {
+        'sdl-ready' : (gobject.SIGNAL_RUN_LAST, gobject.TYPE_NONE, ())
+        }
+    
+    def __init__(self, width, height, bitsperpixel, sdl_flags):
+        # width, height, bitsperpixel, sdl_flags: parameters for
+        # 'SDL_SetVideoMode'. width/height are also the default and
+        # minimum size for the widget
         gtk.Widget.__init__(self)
         
         # Set the widget size - unfortunately this becomes the minimal
         # size as well. Gtk+ apparently doesn't have a "preferred" or
-        # "natural" size concept, only a "minimum size". I don't know
-        # if there's a work-around for this.
+        # "natural" size concept, only a "minimum size". Apparently
+        # the only work-around is to change the top-level window size
+        # with gtk_window_set_default_size () or gtk_window_resize()
         self.set_size_request(width, height)
         
         self.sdl_initialized = False
         self.invalidate = False
+        self.bitsperpixel = bitsperpixel
+        self.sdl_flags = sdl_flags
 
-        # TODO: accept SDL flags so as to support OpenGL
+    def setvideomode(self, width, height):
+        # Note: set_mode bpp and flags are swapped compared to SDL_SetVideoMode 
+        pygame.display.set_mode((width, height), self.sdl_flags, self.bitsperpixel)
 
     # GtkWidget
 
     def do_realize(self):
-        # The do_realize method is responsible for creating GDK (windowing system)
-        # resources. In this example we will create a new gdk.Window which we
-        # then draw on
+        # The do_realize method is responsible for creating GDK
+        # (windowing system) resources. Here we will create a new
+        # gdk.Window which we then draw on
 
         # First set an internal flag telling that we're realized
         self.set_flags(self.flags() | gtk.REALIZED)
@@ -93,17 +102,17 @@ class GtkPygame(gtk.Widget):
         # crashes/freezes, this results in some kind of transparent
         # window, and this is very confusing, so let's avoid it. This
         # background is only drawn when the widget is mapped.
-        # self.window.set_back_pixmap(None, False)
+        #self.window.set_back_pixmap(None, False)
 
         # Place the window where the widget was created
         self.window.move_resize(*self.allocation) # *v => expand 'v' as parameters
-        self.send_configure()
 
     def do_unrealize(self):
         # The do_unrealized method is responsible for freeing the GDK resources
 
         # De-associate the window we created in do_realize with ourselves
         self.window.set_user_data(None)
+        pygame.quit()
 
     def do_map_event(self, *args):
         # A 'map-event' signal is generated when the widget is first
@@ -115,72 +124,46 @@ class GtkPygame(gtk.Widget):
             # Perform the SDL_WINDOWID hack
             os.environ['SDL_WINDOWID'] = str(self.window.xid)
             pygame.init()
-            self.sdl_initialized = True
         
-        size = (self.allocation.width, self.allocation.height)
-        pygame.display.set_mode(size, pygame.VIDEORESIZE)
+        self.setvideomode(self.allocation.width, self.allocation.height)
+
+        if self.sdl_initialized == False:
+            self.sdl_initialized = True
+            self.emit('sdl-ready')
 
     def do_size_allocate(self, allocation):
         # The do_size_allocate is called by when the actual size is known
         # and the widget is told how much space could actually be allocated
 
-        # Save the allocated space
+        # Technically we're interested in X's ConfigureNotify event,
+        # but GTK+ only sends GDK_CONFIGURE to top-level windows
+
+        # Refresh the widget allocation
         self.allocation = allocation
+
         # If we're realized, move and resize the window to the
         # requested coordinates/positions
-        if self.flags() & gtk.REALIZED:
+        if (self.flags() & gtk.REALIZED == gtk.REALIZED
+            and self.sdl_flags & pygame.VIDEORESIZE == pygame.VIDEORESIZE):
+
             self.window.move_resize(*allocation) # *v => expand 'v' as parameters
-
-            size = (allocation.width, allocation.height)
-            pygame.display.set_mode(size, pygame.VIDEORESIZE)
-
-            # Don't display.flush() here (see do_expose_event), let's
-            # wait until all other gdk.Window from other widgets are
-            # also move_resize'd (otherwise we might draw under them)
-            self.invalidate = True
-            self.send_configure()
+            self.setvideomode(self.allocation.width, self.allocation.height)
 
     def do_expose_event(self, event):
-        if self.invalidate == True:
-            self.invalidate = False
-            # Flush to get the gdk.Window resize into account right
-            # now (so SDL won't be clipped in the previous gdk.Window
-            # rectangle):
-            display = self.get_display()
-            display.flush()
-        
-        # Not so sure about this anymore, since we _are_ in an expose-event:
-        # Don't let Gtk+ believe we didn't touch the graphics
-        # (expose-event signal is optimized out in some situation if
-        # we don't use the GC, and then parts of the window are left
-        # un-refreshed)
-        #gc = self.window.new_gc()
+        # Sync to take the gdk.Window size and offscreen status into
+        # account right now (so SDL won't be clipped in the previous
+        # gdk.Window rectangle, or fail to update a previously
+        # offscreen area). Apparently SDL xsyncs on its own and so the
+        # X state isn't consistent if we don't xsync as well.
+        display = self.get_display()
+        display.sync()
 
         # Redraw the exposed portion of the window
-        pygame.display.update(pygame.Rect(event.area.x, event.area.y,
-                                          event.area.width, event.area.height))
-        # TODO: do all updates at once if event.count > 0?
-
-    # Attempt to fix the resize bug by reproducing the C gtksdl
-    # behavior - but apparently it doesn't help, so it's disabled
-    def send_configure(self):
-        return
-        configure_event = gdk.Event(gdk.CONFIGURE)
-        configure_event.window = self.window
-        configure_event.send_event = True # sent explicitely
-        configure_event.x = self.allocation.x
-        configure_event.y = self.allocation.y
-        configure_event.width = self.allocation.width
-        configure_event.height = self.allocation.height
-        #self.event(configure_event)
-        gtk.main_do_event(configure_event)
-
-    # TODO: there's still a bug sometimes when widening the window
-    # (resize), where the SDL screen is reconstructed and
-    # refreshed with the right size, but only a smaller part is
-    # actually displayed.
-
-    # TODO: properly quit SDL on destroy?
+        if (self.sdl_flags & pygame.OPENGL == pygame.OPENGL):
+            pygame.display.flip()
+        else:
+            pygame.display.update(pygame.Rect(event.area.x, event.area.y,
+                                              event.area.width, event.area.height))
 
 gobject.type_register(GtkPygame)
 
@@ -211,7 +194,6 @@ if __name__ == '__main__':
         # account, and because SDL clears the backbuffer anyway.
 
         win = gtk.Window()
-        win.set_border_width(5)
         win.set_title('GtkPygame test')
         win.set_app_paintable(True)
         win.connect('delete-event', gtk.main_quit)
@@ -225,13 +207,9 @@ if __name__ == '__main__':
             pygame.draw.rect(screen, (0, 255, 0), (30, 10, 20, 20)) # G
             pygame.draw.rect(screen, (0, 0, 255), (50, 10, 20, 20)) # B
 
-        w = GtkPygame(640, 480)
+        w = GtkPygame(640, 480, 0, pygame.VIDEORESIZE)
 
-        def on_map_event(self, *args):
-            # Initialize game engine
-            if self.game_initialized == True:
-                return
-
+        def on_sdl_ready(self):
             # Rebuild the screen content on resize
             def on_size_allocate(self, allocation):
                 regen_screen()
@@ -255,14 +233,12 @@ if __name__ == '__main__':
                 return True     # do it again asap
             # Attach game loop to Gtk
             gobject.idle_add(game_loop)
-            game_initialized = True
         
         # Tell the engine to initialize after the SDL widget is mapped
         # on the screen (SDL screen initialized and visible). There
         # may be several map events during the widget lifetime, so we
         # need to tell if it's the first map event:
-        w.game_initialized = False
-        w.connect_after('map-event', on_map_event)
+        w.connect('sdl-ready', on_sdl_ready)
         
         win.add(w)
         win.show_all()
