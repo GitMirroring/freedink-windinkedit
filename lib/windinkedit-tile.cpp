@@ -5,6 +5,7 @@
 #include "Engine.h"
 
 #include "windinkedit-dmod.h"
+#include "windinkedit-gc.h"
 #include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "Colors.h"
@@ -213,7 +214,7 @@ int windinkedit_tile_renderAll(WindinkeditTile* self, int x, int y, int dest_wid
 	return true;
 } // end render
 
-int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, SDL_Surface* surface)
+int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, WindinkeditGC* wgc)
 {
 	// draw a bob at the x,y defined in the BOB
 	// on the destination surface defined in dest
@@ -223,10 +224,10 @@ int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int ti
 	struct rect source_rect;
 
 	// fill in the source rect
-	source_rect.left    = tileX * TILEWIDTH;
-	source_rect.top     = tileY * TILEHEIGHT;
-	source_rect.right   = source_rect.left + TILEWIDTH;
-	source_rect.bottom  = source_rect.top + TILEHEIGHT;
+	source_rect.left   = tileX * TILEWIDTH;
+	source_rect.top    = tileY * TILEHEIGHT;
+	source_rect.right  = source_rect.left + TILEWIDTH;
+	source_rect.bottom = source_rect.top + TILEHEIGHT;
 
 	// trim tile
 	// Done by SDL (TODO: in principle, so test)
@@ -235,7 +236,7 @@ int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int ti
 	// 	return false;
 
 	// blt to destination surface
-	Blt(surface, &dest_rect, selfp->image, &source_rect);
+	windinkedit_gc_blit_surface(wgc, selfp->image, &source_rect, &dest_rect);
 
 	windinkedit_graphics_manager_moveLocation(graphics_manager, selfp->graphic_que_location);
 

@@ -34,6 +34,7 @@
 #include "Common.h"
 #include "gfx_fonts.h"
 #include "windinkedit-dmod.h"
+#include "windinkedit-gc.h"
 #include "windinkedit-graphics-manager.h"
 #include "windinkedit-map.h"
 #include "windinkedit-sprite.h"
@@ -573,15 +574,18 @@ int windinkedit_sequence_render(WindinkeditSequence* self, int x, int y, int cur
 }
 
 // clips sprites to screens, offsets are screen locations
-int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* surface)
+int windinkedit_sequence_clipRender(WindinkeditSequence* self, WindinkeditSprite* cur_sprite, int sprite_num, int/*bool*/ draw_info, WindinkeditGC* wgc)
 {
+  struct rect clip_rect;
+  windinkedit_gc_get_relative_clip_rect(wgc, &clip_rect);
+
 	int cur_frame = cur_sprite->frame - 1;
 	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
 		return 0/*false*/;
 
 	self->size = cur_sprite->size;
-	int x = cur_sprite->x + x_offset;
-	int y = cur_sprite->y + y_offset; 
+	int x = cur_sprite->x;
+	int y = cur_sprite->y; 
 
 	if (self->frame_image[cur_frame] == NULL)
 	{
@@ -629,25 +633,25 @@ int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int
 	// now clip sprites according to what screen they are on
 
 	// clip left side
-	if (dest_rect.left < clip_rect->left)
+	if (dest_rect.left < clip_rect.left)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.left += clip_rect->left - dest_rect.left;
+			source_rect.left += clip_rect.left - dest_rect.left;
 		else
-			source_rect.left += int(double(clip_rect->left - dest_rect.left) / size_ratio);
+			source_rect.left += int(double(clip_rect.left - dest_rect.left) / size_ratio);
 
-		dest_rect.left = clip_rect->left;
+		dest_rect.left = clip_rect.left;
 	}
 
 	// clip right side
-	if (dest_rect.right > clip_rect->right)
+	if (dest_rect.right > clip_rect.right)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.right -= dest_rect.right - clip_rect->right;
+			source_rect.right -= dest_rect.right - clip_rect.right;
 		else
-			source_rect.right -= int(double(dest_rect.right - clip_rect->right) / size_ratio);
+			source_rect.right -= int(double(dest_rect.right - clip_rect.right) / size_ratio);
 
-		dest_rect.right = clip_rect->right;
+		dest_rect.right = clip_rect.right;
 	}
 
 	// return if sprite is not present on the screen
@@ -655,25 +659,25 @@ int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int
 		return 0/*false*/;
 
 	// clip top side
-	if (dest_rect.top < clip_rect->top)
+	if (dest_rect.top < clip_rect.top)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.top += clip_rect->top - dest_rect.top;
+			source_rect.top += clip_rect.top - dest_rect.top;
 		else
-			source_rect.top += int(double(clip_rect->top - dest_rect.top) / size_ratio);
+			source_rect.top += int(double(clip_rect.top - dest_rect.top) / size_ratio);
 
-		dest_rect.top = clip_rect->top;
+		dest_rect.top = clip_rect.top;
 	}
 
 	// clip top side
-	if (dest_rect.bottom > clip_rect->bottom)
+	if (dest_rect.bottom > clip_rect.bottom)
 	{
 		if (cur_sprite->size == 100)
-			source_rect.bottom -= dest_rect.bottom - clip_rect->bottom;
+			source_rect.bottom -= dest_rect.bottom - clip_rect.bottom;
 		else
-			source_rect.bottom -= int(double(dest_rect.bottom - clip_rect->bottom) / size_ratio);
+			source_rect.bottom -= int(double(dest_rect.bottom - clip_rect.bottom) / size_ratio);
 
-		dest_rect.bottom = clip_rect->bottom;
+		dest_rect.bottom = clip_rect.bottom;
 	}
 
 	// return if sprite is not present on the screen
@@ -703,14 +707,14 @@ int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int
 			source_rect2.top = int(src_row) + source_rect.top;
 			source_rect2.bottom = source_rect2.top + 1;
 			
-			Blt(surface, &dest_rect2, self->frame_image[cur_frame], &source_rect2);
+			windinkedit_gc_blit_surface(wgc, self->frame_image[cur_frame], &source_rect2, &dest_rect2);
 			src_row += ratio;
 		}
 	}
 	else
 	{
 		// draw solid sprite
-		Blt(surface, &dest_rect, self->frame_image[cur_frame], &source_rect);
+		windinkedit_gc_blit_surface(wgc, self->frame_image[cur_frame], &source_rect, &dest_rect);
 	}
 
 	// notify the graphics manager that the graphic was just used
@@ -718,7 +722,9 @@ int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int
 
 	//should I draw it now?
 	if (draw_info)
-	  windinkedit_sequence_drawSpriteInfo(self, x_offset, y_offset, cur_sprite, sprite_num+1);
+	  windinkedit_sequence_drawSpriteInfo(self, 0,// x_offset
+					      0, // y_offset
+					      cur_sprite, sprite_num+1);
 
 	return 1/*true*/;
 }

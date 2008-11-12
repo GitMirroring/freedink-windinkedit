@@ -107,7 +107,13 @@ struct _WindinkeditSequenceClass {
   GObjectClass parent;
 };
 
-  /* used by WINDINKEDIT_TYPE_SEQUENCE */
+
+#ifndef _WINDINKEDIT_TYPEDEF_GC
+#define _WINDINKEDIT_TYPEDEF_GC
+typedef struct _WindinkeditGC WindinkeditGC;
+#endif
+
+/* used by WINDINKEDIT_TYPE_SEQUENCE */
 GType windinkedit_sequence_get_type (void);
 
 /* API. */
@@ -125,7 +131,7 @@ int/*bool*/ windinkedit_sequence_getBounds(WindinkeditSequence* self, int frame,
 int/*bool*/ windinkedit_sequence_getCenter(WindinkeditSequence* self, int frame, int size, int& center_x, int& center_y);
 
 int windinkedit_sequence_render(WindinkeditSequence* self, int x, int y, int cur_frame);
-int windinkedit_sequence_clipRender(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect, int sprite_num, int/*bool*/ draw_info, SDL_Surface* surface);
+int windinkedit_sequence_clipRender(WindinkeditSequence* self, WindinkeditSprite* cur_sprite, int sprite_num, int/*bool*/ draw_info, WindinkeditGC* wgc);
 int windinkedit_sequence_drawSpriteInfo(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, int sprite_num);
 int windinkedit_sequence_clipRenderHardness(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, struct rect* clip_rect);
 

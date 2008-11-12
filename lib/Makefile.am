@@ -3,7 +3,8 @@ AM_CPPFLAGS = -DEXEEXT=\"$(EXEEXT)\"
 AM_LDFLAGS  = -no-undefined 
 ## Common objs
 noinst_LTLIBRARIES = libwindinkedit.la
-libwindinkedit_la_SOURCES = windinkedit-dmod.cpp windinkedit-dmod.h	\
+libwindinkedit_la_SOURCES = windinkedit-gc.c windinkedit-gc.h		\
+	windinkedit-dmod.cpp windinkedit-dmod.h				\
 	windinkedit-graphics-manager.c windinkedit-graphics_manager.h	\
 	windinkedit-main.cpp windinkedit-main.h windinkedit-map.cpp	\
 	windinkedit-map.h windinkedit-minimap.cpp			\

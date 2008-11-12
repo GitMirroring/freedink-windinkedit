@@ -606,7 +606,7 @@ WindinkeditSprite* windinkedit_map_getSpriteClick(WindinkeditMap* self, int* psp
 				      psprite_num);
 }
 
-int windinkedit_map_drawScreens(WindinkeditMap *self)
+int windinkedit_map_drawScreens(WindinkeditMap *self, WindinkeditGC* wgc)
 {
   // fills the back buffer with black
   SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
@@ -681,10 +681,10 @@ int windinkedit_map_drawScreens(WindinkeditMap *self)
 			if (self->screen[cur_screen] != NULL)
 			{
 				// render tiles
-			  windinkedit_screen_drawTiles(self->screen[cur_screen], x_total_offset, y_total_offset, lpddsback);
+//WGC			  windinkedit_screen_drawTiles(self->screen[cur_screen], x_total_offset, y_total_offset, wgc);
 
 				// render sprites
-			  windinkedit_screen_drawSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect, self->cur_vision, lpddsback);
+//WGC			  windinkedit_screen_drawSprites(self->screen[cur_screen], x_total_offset, y_total_offset, &minimap_src_rect, self->cur_vision, wgc);
 
 				// draw hardness
 				if (displayhardness)
@@ -1005,8 +1005,8 @@ static void windinkedit_map_drawScreenOnMinimap(WindinkeditMap *self, int cur_sc
 	if (self->screen[cur_screen] != NULL)
 	{
 		
-		windinkedit_screen_drawTiles(self->screen[cur_screen], 0, 0, lpddshidden);
-		windinkedit_screen_drawSprites(self->screen[cur_screen], 0, 0, &src_rect, self->cur_vision, lpddshidden);
+//WGC		windinkedit_screen_drawTiles(self->screen[cur_screen], 0, 0, lpddshidden);
+//WGC		windinkedit_screen_drawSprites(self->screen[cur_screen], 0, 0, &src_rect, self->cur_vision, lpddshidden);
 	}
 	self->miniupdated[cur_screen] = true;
 

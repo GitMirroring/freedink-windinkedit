@@ -358,8 +358,8 @@ int HardTileSelector::DrawEditor()
 
 	if (cur_tile.bmp >= 0 && cur_tile.bmp < 41)
 	{
-	  windinkedit_tile_render(windinkedit_dmod_get_tile(current_dmod, cur_tile.bmp),
-				  dest_rect, cur_tile.x, cur_tile.y, lpddshidden);
+//WGC	  windinkedit_tile_render(windinkedit_dmod_get_tile(current_dmod, cur_tile.bmp),
+//WGC				  dest_rect, cur_tile.x, cur_tile.y, lpddshidden);
 	}
 
 	int color;

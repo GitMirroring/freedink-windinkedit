@@ -123,7 +123,7 @@ WindinkeditMap* current_map = NULL;
 	if (current_map->render_state == SHOW_SCREEN)
 	{
 	  // draw the screen(s)
-		windinkedit_map_drawScreens(current_map);
+//WGC		windinkedit_map_drawScreens(current_map);
 
 		if (current_map->screenMode == TILE_MODE)
 		{

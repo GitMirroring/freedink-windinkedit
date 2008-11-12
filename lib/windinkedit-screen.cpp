@@ -254,23 +254,23 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 
 int windinkedit_screen_drawTilesTest(WindinkeditScreen* self, int x_offset, int y_offset)
 {
-  windinkedit_screen_drawTiles(self, x_offset, y_offset, lpddsback);
-  struct rect clip = {x_offset, y_offset, x_offset+SCREEN_WIDTH, y_offset+SCREEN_HEIGHT};
-  windinkedit_screen_drawSprites(self, x_offset, y_offset, &clip, 0, lpddsback);
+//WGC  windinkedit_screen_drawTiles(self, x_offset, y_offset, lpddsback);
+//WGC  struct rect clip = {x_offset, y_offset, x_offset+SCREEN_WIDTH, y_offset+SCREEN_HEIGHT};
+//WGC  windinkedit_screen_drawSprites(self, x_offset, y_offset, &clip, 0, lpddsback);
 }
 
 // draw all the tiles for the screen
-int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* surface)
+int windinkedit_screen_drawTiles(WindinkeditScreen* self, WindinkeditGC* wgc)
 {
 	struct rect dest_rect;
 
-	dest_rect.top    = y_offset;
-	dest_rect.bottom = y_offset + TILEHEIGHT;
+	dest_rect.top    = 0;
+	dest_rect.bottom = TILEHEIGHT;
 
 	for (int y = 0; y < SCREEN_TILE_HEIGHT; y++)
 	{
-		dest_rect.left   = x_offset;
-		dest_rect.right  = x_offset + TILEWIDTH;
+		dest_rect.left   = 0;
+		dest_rect.right  = TILEWIDTH;
 
 		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 		{
@@ -278,7 +278,7 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 		  TILEDATA* cur_tile_use = &self->tiles[y][x];
 		  WindinkeditTile* cur_tile = windinkedit_dmod_get_tile(selfp->dmod, cur_tile_use->bmp);
 		  windinkedit_tile_render(cur_tile, dest_rect,
-					  cur_tile_use->x, cur_tile_use->y, surface);
+					  cur_tile_use->x, cur_tile_use->y, wgc);
 
 			dest_rect.left   += TILEWIDTH;
 			dest_rect.right  += TILEWIDTH;
@@ -292,7 +292,7 @@ int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_of
 ///////////////////////////////////////////////////////////
 
 // draw all the sprites to the screen
-int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision, SDL_Surface* surface)
+int windinkedit_screen_drawSprites(WindinkeditScreen* self, WindinkeditGC* wgc, int cur_vision)
 {
 	struct SPRITEQUE
 	{
@@ -364,8 +364,8 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		mouseSprite_x_old = mouseSprite->x;
 		mouseSprite_y_old = mouseSprite->y;
 
-		mouseSprite->x -= x_offset;
-		mouseSprite->y -= y_offset;
+//		mouseSprite->x -= x_offset;
+//		mouseSprite->y -= y_offset;
 
 		// compensate for screen gap
 		compensateScreenGap(mouseSprite->x, mouseSprite->y);
@@ -439,7 +439,7 @@ int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_
 		cur_seq = windinkedit_dmod_get_sequence(selfp->dmod, temp_sprite->sequence);
 
 		if (cur_seq != NULL)
-		  windinkedit_sequence_clipRender(cur_seq, x_offset, y_offset, temp_sprite, clip_rect, sprite_num, show_sprite_info, surface);
+		  windinkedit_sequence_clipRender(cur_seq, temp_sprite, sprite_num, show_sprite_info, wgc);
 	}
 
 	// restore old mousesprite position

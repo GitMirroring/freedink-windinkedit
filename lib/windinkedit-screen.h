@@ -38,6 +38,11 @@ struct _WindinkeditScreenClass {
 };
 
 
+#ifndef _WINDINKEDIT_TYPEDEF_GC
+#define _WINDINKEDIT_TYPEDEF_GC
+typedef struct _WindinkeditGC WindinkeditGC;
+#endif
+
 /* used by WINDINKEDIT_TYPE_SCREEN */
 GType windinkedit_screen_get_type(void);
 
@@ -48,8 +53,8 @@ int windinkedit_screen_addSprite(WindinkeditScreen* self, int sprite_num, Windin
 void windinkedit_screen_removeSprite(WindinkeditScreen* self, int sprite_num);
 int windinkedit_screen_findFirstAvailableSpriteSlot(WindinkeditScreen* self);
 int windinkedit_screen_drawTilesTest(WindinkeditScreen* self, int x_offset, int y_offset);
-int windinkedit_screen_drawTiles(WindinkeditScreen* self, int x_offset, int y_offset, SDL_Surface* surface);
-int windinkedit_screen_drawSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision, SDL_Surface* surface);
+int windinkedit_screen_drawTiles(WindinkeditScreen* self, WindinkeditGC* wgc);
+int windinkedit_screen_drawSprites(WindinkeditScreen* self, WindinkeditGC* wgc, int cur_vision);
 int windinkedit_screen_drawHardTiles(WindinkeditScreen* self, int x_offset, int y_offset);
 int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, int y_offset, struct rect* clip_rect, int cur_vision);
 

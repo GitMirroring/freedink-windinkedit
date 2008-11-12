@@ -101,7 +101,7 @@ GType windinkedit_map_get_type (void);
 
 
 /* API. */
-int windinkedit_map_drawScreens(WindinkeditMap *self);
+int windinkedit_map_drawScreens(WindinkeditMap *self, WindinkeditGC* wgc);
 
 WindinkeditSprite* windinkedit_map_getMouseSprite(WindinkeditMap *self);
 void    windinkedit_map_loadMouseSprite(WindinkeditMap *self, WindinkeditSprite* sprite, int screen_num);

@@ -22,7 +22,6 @@ typedef struct _WindinkeditTile WindinkeditTile;
 #endif
 typedef struct _WindinkeditTileClass WindinkeditTileClass;
 typedef struct _WindinkeditTilePrivate WindinkeditTilePrivate;
-  
 
 struct GRAPHICQUE;
 
@@ -47,12 +46,17 @@ struct _WindinkeditTileClass {
 };
 
 
+#ifndef _WINDINKEDIT_TYPEDEF_GC
+#define _WINDINKEDIT_TYPEDEF_GC
+typedef struct _WindinkeditGC WindinkeditGC;
+#endif
+
 /* used by WINDINKEDIT_TYPE_TILE */
 GType windinkedit_tile_get_type(void);
 
 WindinkeditTile* windinkedit_tile_new(int file_location);
 int windinkedit_tile_loadSurface(WindinkeditTile* self);
-int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, SDL_Surface* surface);
+int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, WindinkeditGC* wgc);
 int windinkedit_tile_renderAll(WindinkeditTile* self, int x, int y, int width, int height);
 
 G_END_DECLS

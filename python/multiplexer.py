@@ -31,6 +31,8 @@ import pygame
 from gtksdl import GtkPygame
 import windinkedit
 
+import time
+
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 400
 MAP_COLS=32
@@ -83,6 +85,7 @@ class Multiplexer(GtkPygame):
         self.minimap.connect('progress', callback_progress)
         self.connect('size-allocate', Multiplexer.on_size_allocate)
 
+        self.gc = windinkedit.GC()
         self.screen_mode = ScreenMode(self.map, self)
         self.minimap_mode = MinimapMode(self.minimap, self)
         self.switch_mode(self.minimap_mode)
@@ -221,8 +224,10 @@ class ScreenMode(Mode):
         self.gap = 1
 
     def on_motion_notify_event(self, motion_event):
-        self.widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d"
-                                      % self.get_screen_pos(motion_event.x, motion_event.y))
+        coords = self.get_screen_pos(motion_event.x, motion_event.y)
+        if (coords[1] >= SCREEN_WIDTH or coords[2] >= SCREEN_HEIGHT):
+            coords = (0, 0, 0)
+        self.widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % coords)
 
     def on_button_press_event(self, event):
         pass
@@ -267,7 +272,6 @@ class ScreenMode(Mode):
         screen_top  = int(1.0 * self.view_y / full_height)
         screen_right  = min(int(1.0 * (self.view_x + self.widget.allocation.width  - 1) / full_width),  MAP_COLS)
         screen_bottom = min(int(1.0 * (self.view_y + self.widget.allocation.height - 1) / full_height), MAP_ROWS)
-        self.widget.engine.test_fill()
         offset_y = 0 - (self.view_y % full_height)
         for screen_y in range(screen_top, screen_bottom + 1):
             offset_x = -(self.view_x % full_width)
@@ -275,10 +279,29 @@ class ScreenMode(Mode):
                 cur_screen_number = screen_y * MAP_COLS + screen_x
                 cur_screen = self.map.get_screen(cur_screen_number)
                 if (cur_screen is not None):
-                    cur_screen.drawTilesTest(offset_x, offset_y)
+                    self.widget.gc.set_active_rect(offset_x, offset_y, SCREEN_WIDTH, SCREEN_HEIGHT)
+                    cur_screen.drawTiles(self.widget.gc)
+                    cur_screen.drawSprites(self.widget.gc, cur_vision=0)
+                    self.widget.gc.clear_active_rect()
+                else:
+                    self.widget.gc.fill_rect(offset_x, offset_y, SCREEN_WIDTH, SCREEN_HEIGHT, 0,0,255)
                 offset_x += full_width
             offset_y += full_height
-        pygame.display.flip()
+
+        # Draw grid
+        grid_x = 0 - (self.view_x % full_width)
+        for screen_x in range(screen_left, screen_right):
+            grid_x += SCREEN_WIDTH
+            self.widget.gc.fill_rect(grid_x, 0, self.gap, self.widget.allocation.height, 0,0,255)
+            grid_x += self.gap
+
+        grid_y = 0 - (self.view_y % full_height)
+        for screen_y in range(screen_top, screen_bottom):
+            grid_y += SCREEN_HEIGHT
+            self.widget.gc.fill_rect(0, grid_y, self.widget.allocation.width, self.gap, 0,0,255)
+            grid_y += self.gap
+
+        self.widget.gc.flip()
 
     def center_on_screen(self, screen_maths):
         screen_x = screen_maths % MAP_COLS
@@ -316,7 +339,4 @@ class ScreenMode(Mode):
         # Then, the screen coordinates
         resx = int(x) - delta_screen_x * full_width  - offset_x
         resy = int(y) - delta_screen_y * full_height - offset_y
-        if (resx >= SCREEN_WIDTH or resy >= SCREEN_HEIGHT):
-            return (0, 0, 0)
-        else:
-            return (screen_maths + 1, resx, resy)
+        return (screen_maths + 1, resx, resy)
