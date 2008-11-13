@@ -235,9 +235,7 @@ if __name__ == '__main__':
             gobject.idle_add(game_loop)
         
         # Tell the engine to initialize after the SDL widget is mapped
-        # on the screen (SDL screen initialized and visible). There
-        # may be several map events during the widget lifetime, so we
-        # need to tell if it's the first map event:
+        # on the screen (SDL screen initialized and visible).
         w.connect('sdl-ready', on_sdl_ready)
         
         win.add(w)

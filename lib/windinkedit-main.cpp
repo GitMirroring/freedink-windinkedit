@@ -166,14 +166,15 @@ void windinkedit_main_test_RGB(WindinkeditMain *self, GdkDrawable *drawable)
    * cf. http://library.gnome.org/devel/gdk/2.6/gdk-Drawing-Primitives.html#gdk-drawable-get-image). */
 
   /* SDL's depth (if auto) and XImage's depth are usually the same */
-  SDL_Surface* tmp2 = SDL_DisplayFormat(lpddsback);
-  GdkImage* image = gdk_image_new(GDK_IMAGE_FASTEST, gdk_drawable_get_visual(drawable), lpddsback->w, lpddsback->h);
-  printf("lpddsback is %d, tmp2 is %d, image is %d, visual is %d\n",
-	 lpddsback->format->BitsPerPixel, tmp2->format->BitsPerPixel,
-	 image->bits_per_pixel, gdk_drawable_get_visual(drawable)->depth);
-  /* Trick: */
-  void* bak = tmp2->pixels;
-  tmp2->pixels = image->mem;
+  int width = -1, height = -1;
+  gdk_drawable_get_size(drawable, &width, &height);
+  GdkVisual* visual = gdk_drawable_get_visual(drawable);
+  GdkImage* image = gdk_image_new(GDK_IMAGE_FASTEST, visual, width, height);
+  printf("lpddsback is %d, image is %d, visual is %d, (%dx%d)\n",
+	 lpddsback->format->BitsPerPixel, image->bits_per_pixel, gdk_drawable_get_visual(drawable)->depth,
+	 width, height);
+  SDL_Surface* tmp2 = SDL_CreateRGBSurfaceFrom(image->mem, width, height, image->bits_per_pixel, image->bpl,
+					       visual->red_mask, visual->green_mask, visual->blue_mask, 0);
 
   SDL_BlitSurface(lpddsback, NULL, tmp2, NULL);
 
@@ -181,12 +182,10 @@ void windinkedit_main_test_RGB(WindinkeditMain *self, GdkDrawable *drawable)
   gdk_draw_image(drawable, ignored_gc, image, 0, 0,
 		 0, 0, -1, -1);
 
-  g_object_unref(image);
-  /* Revert trick to avoid double-free() */
-  tmp2->pixels = bak;
   /* tmp2 could be directly used as the destination surface to avoid
      blitting each time */
   SDL_FreeSurface(tmp2);
+  g_object_unref(image);
 
   g_object_unref(ignored_gc);
 }
