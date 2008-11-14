@@ -13,6 +13,8 @@ http://safari.oreilly.com/0596009259/python3-CHP-22-SECT-11
 
 Wrap GObjects in Python (uses 'codegen' Python tool)
 http://www.ibm.com/developerworks/linux/library/l-wrap/
+http://svn.gnome.org/svn/pygobject/trunk/codegen/README.defs
+http://faq.pygtk.org/index.py?req=show&file=faq01.011.htp
 http://wiki.laptop.org/go/PyGTK-Codegen # in progress
 
 Sub-classing GObject in Python
@@ -29,6 +31,11 @@ http://le-hacker.org/papers/gobject/gobject-0.10.0-html.tar.gz
 
 Bits of C in a Python project
 =============================
+
+Pygame C API:
+http://www.mail-archive.com/pygame-users@seul.org/msg04855.html
+
+Search: import_pygame_surface to find other references to Pygame C API
 
 Using/mixing C within Python (Pyrex, Shed-skin, PyPy):
 http://www.philhassey.com/blog/2007/11/29/taking-on-shed-skin/
