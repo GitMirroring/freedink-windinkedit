@@ -264,10 +264,10 @@ GType windinkedit_minimap_get_type()
 #define SQUARE_INDOOR		3
 
 
-int windinkedit_minimap_getScreenAt(WindinkeditMinimap *self, int x, int y)
+int windinkedit_minimap_getScreenAt(WindinkeditMinimap *self, SDL_Surface* surface, int x, int y)
 {
-  double scale_x = 1.0 * lpddsback->w / self->image->w;
-  double scale_y = 1.0 * lpddsback->h / self->image->h;
+  double scale_x = 1.0 * surface->w / self->image->w;
+  double scale_y = 1.0 * surface->h / self->image->h;
   int screen_x = (1.0 * x / scale_x) / SQUARE_WIDTH;
   int screen_y = (1.0 * y / scale_y) / SQUARE_WIDTH;
   int hover_screen = screen_y * MAP_COLUMNS + screen_x;
@@ -344,7 +344,7 @@ int windinkedit_minimap_loadSurface(WindinkeditMinimap *self)
 }
 
 // draws the entire minimap
-int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
+int windinkedit_minimap_drawMap(WindinkeditMinimap *self, SDL_Surface* surface)
 {
   if (selfp->rendering_in_progress == 1)
     return -1;
@@ -368,7 +368,7 @@ int windinkedit_minimap_drawMap(WindinkeditMinimap *self)
 
 	      // Show progress is active
 	      if (show_minimap_progress)
-		windinkedit_minimap_refreshScreen(self, cur_screen);
+		windinkedit_minimap_refreshScreen(self, cur_screen, surface);
 	    }
 	}
       /* Emit the signal at each line rather than each square because
@@ -394,8 +394,8 @@ int windinkedit_minimap_updateScreen(WindinkeditMinimap *self, int screen_idx)
       fill_rect(selfp->buf, NULL, selfp->grid_color);
       
       // Draw screen
-//WGC      windinkedit_screen_drawTiles(selfp->map->screen[screen_maths], 0, 0, selfp->buf);
-//WGC      windinkedit_screen_drawSprites(selfp->map->screen[screen_maths], 0, 0, &clip_box, selfp->map->cur_vision, selfp->buf);
+      windinkedit_screen_drawTiles(selfp->map->screen[screen_maths], selfp->buf, 0, 0);
+      windinkedit_screen_drawSprites(selfp->map->screen[screen_maths], selfp->map->cur_vision, selfp->buf, 0, 0);
 
       // Draw mini screen on minimap
       struct rect src_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
@@ -415,7 +415,7 @@ int windinkedit_minimap_updateScreen(WindinkeditMinimap *self, int screen_idx)
 }
 
 // refresh screen on graphic display, with scaling
-int windinkedit_minimap_refreshScreen(WindinkeditMinimap *self, int screen_idx)
+int windinkedit_minimap_refreshScreen(WindinkeditMinimap *self, int screen_idx, SDL_Surface* surface)
 {
       struct rect dst_rect;
       int screen_maths = screen_idx - 1; // start from 0 instead of 1 for maths
@@ -426,16 +426,16 @@ int windinkedit_minimap_refreshScreen(WindinkeditMinimap *self, int screen_idx)
       dst_rect.right  = dst_rect.left + SQUARE_WIDTH;
       dst_rect.bottom = dst_rect.top  + SQUARE_HEIGHT;
 
-  double scale_x = 1.0 * lpddsback->w / self->image->w;
-  double scale_y = 1.0 * lpddsback->h / self->image->h;
+  double scale_x = 1.0 * surface->w / self->image->w;
+  double scale_y = 1.0 * surface->h / self->image->h;
   struct rect dst_rect_scaled;
   dst_rect_scaled.left   = dst_rect.left   * scale_x;
   dst_rect_scaled.top    = dst_rect.top    * scale_y;
   dst_rect_scaled.right  = dst_rect.right  * scale_x;
   dst_rect_scaled.bottom = dst_rect.bottom * scale_y;
 
-  BltStretch(lpddsback, &dst_rect_scaled, self->image, &dst_rect);
-  SDL_UpdateRect(lpddsback,
+  BltStretch(surface, &dst_rect_scaled, self->image, &dst_rect);
+  SDL_UpdateRect(surface,
 		 dst_rect_scaled.left, dst_rect_scaled.top,
 		 dst_rect_scaled.right-dst_rect_scaled.left, dst_rect_scaled.bottom-dst_rect_scaled.top);
 }
@@ -548,18 +548,18 @@ int windinkedit_minimap_renderImportMap(WindinkeditMinimap *self, int screen_ord
 }
 
 // draws the minimap onto the screen
-void windinkedit_minimap_render(WindinkeditMinimap *self)
+void windinkedit_minimap_render(WindinkeditMinimap *self, SDL_Surface* surface)
 {
-  BltStretch(lpddsback, NULL, self->image, NULL);
+  BltStretch(surface, NULL, self->image, NULL);
 //  windinkedit_minimap_drawGrid(self);
 }
 
 // draws a box around the currently highlighted screen
-void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_idx)
+void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_idx, SDL_Surface* surface)
 {
   int screen_maths = screen_idx - 1; // start from 0 instead of 1 for maths
-  double scale_x = 1.0 * lpddsback->w / self->image->w;
-  double scale_y = 1.0 * lpddsback->h / self->image->h;
+  double scale_x = 1.0 * surface->w / self->image->w;
+  double scale_y = 1.0 * surface->h / self->image->h;
   struct rect dst_rect;
   dst_rect.left = (screen_maths % MAP_COLUMNS) * SQUARE_WIDTH  * scale_x;
   dst_rect.top  = (screen_maths / MAP_COLUMNS) * SQUARE_HEIGHT * scale_y;
@@ -567,7 +567,7 @@ void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_idx)
   dst_rect.bottom = dst_rect.top + SQUARE_HEIGHT * scale_y;
 
   drawBox(&dst_rect, color_minimap_screen_selected, 1);
-  SDL_UpdateRect(lpddsback,
+  SDL_UpdateRect(surface,
 		 dst_rect.left, dst_rect.top,
 		 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
 }

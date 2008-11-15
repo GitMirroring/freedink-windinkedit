@@ -175,7 +175,7 @@ WindinkeditMap* current_map = NULL;
 	else if (current_map->render_state == SHOW_MINIMAP)
 	{
 		// draw a box around the selected tile
-		windinkedit_minimap_render(current_map->minimap);
+	  windinkedit_minimap_render(current_map->minimap, lpddsback);
 
 		//ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
 		//ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);

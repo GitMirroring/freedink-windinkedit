@@ -87,6 +87,7 @@ class Multiplexer(GtkPygame):
         self.connect('size-allocate', Multiplexer.on_size_allocate)
 
         self.surface = pygame.display.get_surface()
+        self.sdl_surface = windinkedit.pygame2sdl(self.surface)
         self.screen_mode = ScreenMode(self.map, self)
         self.minimap_mode = MinimapMode(self.minimap, self)
         self.switch_mode(self.minimap_mode)
@@ -168,9 +169,9 @@ class MinimapMode(Mode):
         # is not recommended by the documentation.
 
         #widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (hover_screen, 0, 0))
-        cur_screen = self.minimap.getScreenAt(int(x), int(y))
+        cur_screen = self.minimap.getScreenAt(self.widget.sdl_surface, int(x), int(y))
         self.widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (cur_screen, 0, 0))
-        self.minimap.highlight(cur_screen)
+        self.minimap.highlight(cur_screen, self.widget.sdl_surface)
 
         gtk.gdk.event_request_motions(motion_event)
 
@@ -179,7 +180,7 @@ class MinimapMode(Mode):
         # int x_location = selfp->hover_x_screen * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (selfp->map->window_width / 2);
         # int y_location = selfp->hover_y_screen * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (selfp->map->window_height / 2);
 
-        screen_maths = self.minimap.getScreenAt(int(event.x), int(event.y)) - 1
+        screen_maths = self.minimap.getScreenAt(self.widget.sdl_surface, int(event.x), int(event.y)) - 1
         self.widget.engine.map_centerOnScreen(self.widget.map, screen_maths)
         self.widget.screen_mode.center_on_screen(screen_maths)
         self.widget.switch_mode(self.widget.screen_mode)
@@ -191,7 +192,7 @@ class MinimapMode(Mode):
             self.widget.busy = True
             self.widget.status.set_status(_("Minimap detailing in progress (ESC to stop)"))
             # compute minimap
-            complete = self.minimap.drawMap()
+            complete = self.minimap.drawMap(self.widget.sdl_surface)
             self.widget.status.set_progress_percentage(0)
             if (complete < 0):
                 self.widget.status.set_status(_("Aborted minimap detailing"))
@@ -208,8 +209,7 @@ class MinimapMode(Mode):
 
     def redraw(self):
         # Specific
-        # draw a box around the selected tile
-        self.minimap.render()
+        self.minimap.render(self.widget.sdl_surface)
         pygame.display.flip()
 
         #ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
@@ -281,9 +281,8 @@ class ScreenMode(Mode):
 
     def redraw(self):
         """Draw an array of screens from the current view position"""
-        #self.map.drawScreens()
         surface = self.widget.surface
-        sdl_surface = windinkedit.pygame2sdl(surface)
+        sdl_surface = self.widget.sdl_surface
         full_width  = SCREEN_WIDTH  + self.gap
         full_height = SCREEN_HEIGHT + self.gap
         screen_left = int(1.0 * self.view_x / full_width)
@@ -304,7 +303,7 @@ class ScreenMode(Mode):
                     cur_screen.drawTiles(sdl_surface, offset_x, offset_y)
                     cur_screen.drawSprites(self.cur_vision, sdl_surface, offset_x, offset_y)
                 else:
-                    self.widget.surface.fill((0,0,255), pygame.Rect(offset_x, offset_y, SCREEN_WIDTH, SCREEN_HEIGHT))
+                    self.widget.surface.fill((50,50,255), pygame.Rect(offset_x, offset_y, SCREEN_WIDTH, SCREEN_HEIGHT))
                 surface.set_clip()
                 offset_x += full_width
             offset_y += full_height

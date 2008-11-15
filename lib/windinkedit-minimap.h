@@ -61,17 +61,17 @@ GType windinkedit_minimap_get_type(void);
 
 
 /* API. */
-int windinkedit_minimap_getScreenAt(WindinkeditMinimap *self, int x, int y);
+int windinkedit_minimap_getScreenAt(WindinkeditMinimap *self, SDL_Surface* surface, int x, int y);
 void windinkedit_minimap_stopRendering(WindinkeditMinimap *self);
 
 int  windinkedit_minimap_drawSquares(WindinkeditMinimap *self);
-int  windinkedit_minimap_drawMap(WindinkeditMinimap *self);
+int  windinkedit_minimap_drawMap(WindinkeditMinimap *self, SDL_Surface* surface);
 int  windinkedit_minimap_updateScreen(WindinkeditMinimap *self, int screen_idx);
-int  windinkedit_minimap_refreshScreen(WindinkeditMinimap *self, int screen_idx);
+int  windinkedit_minimap_refreshScreen(WindinkeditMinimap *self, int screen_idx, SDL_Surface* surface);
 int  windinkedit_minimap_renderMapSquare(WindinkeditMinimap *self, int cur_screen);
 int  windinkedit_minimap_renderImportMap(WindinkeditMinimap *self, int screen_order[], int midi_num[], int indoor[]);
-void windinkedit_minimap_render(WindinkeditMinimap *self);
-void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_idx);
+void windinkedit_minimap_render(WindinkeditMinimap *self, SDL_Surface* surface);
+void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_idx, SDL_Surface* surface);
   
 int windinkedit_minimap_loadSquare(WindinkeditMinimap *self, const char *filename, int square_num);
 int windinkedit_minimap_loadSurface(WindinkeditMinimap *self);

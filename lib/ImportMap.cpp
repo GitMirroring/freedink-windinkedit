@@ -110,7 +110,7 @@ void ImportMap::tileClicked()
 // draw the import map
 bool ImportMap::render()
 {
-	windinkedit_minimap_render(current_map->minimap);
+  windinkedit_minimap_render(current_map->minimap, lpddsback);
 
 	return true;
 }
