@@ -5,7 +5,8 @@ pkgpyexec_LTLIBRARIES = _pywindinkedit.la
 # is the "pure Python" module, and we complete it with '_windinkedit'
 # (see __init__.py).
 _pywindinkedit_la_SOURCES = _pywindinkedit.c _pywindinkeditmodule.c	\
-	_pywindinkedit.override _pywindinkedit.defs.in
+	_pywindinkedit.override _pywindinkedit.defs.in			\
+	sdl-surface-conv.c sdl-surface-conv.h
 _pywindinkedit_la_LIBADD = ../lib/libwindinkedit.la
 _pywindinkedit_la_CPPFLAGS = -I$(PYTHON_INCLUDES) $(PYGOBJECT_CFLAGS) $(PYGTK_CFLAGS)  $(GDK_CFLAGS) -I../lib
 _pywindinkedit_la_LIBS = $(PYGOBJECT_LIBS) $(PYGTK_LIBS) $(GDK_LIBS)

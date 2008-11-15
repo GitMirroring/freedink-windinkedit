@@ -43,6 +43,7 @@ enum {
 #define selfp (self->_priv)
 
 struct _WindinkeditGCPrivate {
+  int nothing_yet;
 };
 
 

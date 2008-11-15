@@ -2,6 +2,7 @@
 headers
 #include <Python.h>               
 #include "pygobject.h"
+#include <pygame/pygame.h>
 #include "windinkedit-dmod.h"
 #include "windinkedit-gc.h"
 #include "windinkedit-main.h"
@@ -9,38 +10,38 @@ headers
 #include "windinkedit-map.h"
 #include "windinkedit-screen.h"
 #include "windinkedit-sprite.h"
+#include "sdl-surface-conv.h"
 %%
 modulename windinkedit
 %%
 import gobject.GObject as PyGObject_Type
 import gtk.gdk.Drawable as PyGdkDrawable_Type
+//import gobject.GPointer as PyGPointer_Type
 %%
 ignore-glob
   *_get_type                            
 %%
-override windinkedit_init args
+init
+  import_pygame_surface();
+%%
+override windinkedit_sdl2pygame args
 static PyObject *
-_wrap_windinkedit_init(PyObject *self)
+_wrap_windinkedit_sdl2pygame(PyObject* self, PyObject *args, PyObject *kwargs)
 {
-    windinkedit_main_init();
-    
-    Py_INCREF(Py_None);
-    return Py_None;
-}
-override gtk_main_quit args
-static PyObject *
-_wrap_gtk_main_quit(PyObject *self, PyObject *args)
-{
-    /* args is just ignored, so obj.connect(signal, func) always works */
-
-    /* Sanity check to make sure we're in a mainloop */
-    if (gtk_main_level() == 0) {
-	PyErr_SetString(PyExc_RuntimeError,
-			"called outside of a mainloop");
-	return NULL;
+  static char *kwlist[] = { "sdlSurface", NULL };
+  PyGPointer *pygpointer;
+  
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O!:Windinkedit.SdlPSurface", kwlist,
+				   &PyGPointer_Type, &pygpointer))
+    return NULL;
+  
+  if (pygpointer->gtype != WINDINKEDIT_TYPE_SDL_SURFACE)
+    {
+      PyErr_SetString(PyExc_TypeError, "Got a PyGPointer, but not to SDL_Surface.");
+      return NULL;
     }
-	
-    gtk_main_quit();
-    Py_INCREF(Py_None);
-    return Py_None;
+
+  SDL_Surface* sdlSurface = pygpointer->pointer;
+  PyObject* pySurface = PySurface_New(sdlSurface);
+  return pySurface;
 }

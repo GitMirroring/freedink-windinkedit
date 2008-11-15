@@ -40,9 +40,9 @@ GType windinkedit_main_get_type (void)
 /**
  * Static bootstrap method
  */
-void windinkedit_main_init()
+void windinkedit_init()
 {
-  printf("windinkedit_main_init\n");
+  printf("windinkedit_init\n");
   /* Grab video buffer initialized with SDL_WINDOWID by the GUI */
   lpddsback = SDL_GetVideoSurface();
   // lpddsback = SDL_SetVideoMode(new_width, new_height, 0, SDL_SWSURFACE | SDL_RESIZABLE);
@@ -198,6 +198,11 @@ void windinkedit_main_map_centerOnScreen(WindinkeditMain *self, WindinkeditMap *
   int x_location = col * (SCREEN_WIDTH + screen_gap) + SCREEN_WIDTH / 2 - (current_map->window_width / 2);
   int y_location = row * (SCREEN_HEIGHT + screen_gap) + SCREEN_HEIGHT / 2 - (current_map->window_height / 2);
   windinkedit_map_updateMapPosition(current_map, x_location, y_location);
+}
+
+SDL_Surface* windinkedit_main_map_GetVideoSurface(WindinkeditMain* self)
+{
+  return SDL_GetVideoSurface();
 }
 
 G_END_DECLS

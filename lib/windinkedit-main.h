@@ -3,6 +3,7 @@
 
 #include <glib-object.h>
 #include <gdk/gdk.h>
+#include "SDL.h"
 #ifndef _WINDINKEDIT_TYPEDEF_MAP
 #define _WINDINKEDIT_TYPEDEF_MAP
 typedef struct _WindinkeditMap WindinkeditMap;
@@ -45,6 +46,7 @@ void windinkedit_main_mouse_left_pressed (WindinkeditMain *self, int x, int y);
 void windinkedit_main_mouse_test_fill(WindinkeditMain *self);
 /* void windinkedit_main_map_drawScreens(WindinkeditMain *self); */
 void windinkedit_main_map_centerOnScreen(WindinkeditMain *self, WindinkeditMap *current_map, int screen_maths);
+SDL_Surface* windinkedit_main_map_GetVideoSurface(WindinkeditMain* self);
 
 G_END_DECLS
 
