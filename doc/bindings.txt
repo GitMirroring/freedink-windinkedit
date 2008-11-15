@@ -33,7 +33,7 @@ Bits of C in a Python project
 =============================
 
 Pygame C API:
-http://www.mail-archive.com/pygame-users@seul.org/msg04855.html
+http://archives.seul.org/pygame/users/Oct-2007/msg00172.html
 
 Search: import_pygame_surface to find other references to Pygame C API
 

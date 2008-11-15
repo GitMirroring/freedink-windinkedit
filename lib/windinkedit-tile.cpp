@@ -214,31 +214,25 @@ int windinkedit_tile_renderAll(WindinkeditTile* self, int x, int y, int dest_wid
 	return true;
 } // end render
 
-int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, WindinkeditGC* wgc)
+int windinkedit_tile_render(WindinkeditTile* self, int tileX, int tileY, SDL_Surface* surface, SDL_Rect* dstrect)
 {
-	// draw a bob at the x,y defined in the BOB
-	// on the destination surface defined in dest
-	if (selfp->image == NULL)
-		windinkedit_tile_loadSurface(self);
-
-	struct rect source_rect;
-
-	// fill in the source rect
-	source_rect.left   = tileX * TILEWIDTH;
-	source_rect.top    = tileY * TILEHEIGHT;
-	source_rect.right  = source_rect.left + TILEWIDTH;
-	source_rect.bottom = source_rect.top + TILEHEIGHT;
-
-	// trim tile
-	// Done by SDL (TODO: in principle, so test)
-	//struct rect clip_rect = {0, 0, current_map->window_width, current_map->window_height};
-	// if (fixBounds(dest_rect, source_rect, &clip_rect) == false)
-	// 	return false;
-
-	// blt to destination surface
-	windinkedit_gc_blit_surface(wgc, selfp->image, &source_rect, &dest_rect);
-
-	windinkedit_graphics_manager_moveLocation(graphics_manager, selfp->graphic_que_location);
-
-	return true;
+  // draw a bob at the x,y defined in the BOB
+  // on the destination surface defined in dest
+  if (selfp->image == NULL)
+    windinkedit_tile_loadSurface(self);
+  
+  SDL_Rect srcrect;
+  
+  // fill in the source rect
+  srcrect.x = tileX * TILEWIDTH;
+  srcrect.y = tileY * TILEHEIGHT;
+  srcrect.w = TILEWIDTH;
+  srcrect.h = TILEHEIGHT;
+  
+  // blt to destination surface
+  SDL_BlitSurface(selfp->image, &srcrect, surface, dstrect);
+  
+  windinkedit_graphics_manager_moveLocation(graphics_manager, selfp->graphic_que_location);
+  
+  return 1/*true*/;
 }

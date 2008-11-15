@@ -2,6 +2,7 @@
 #define _WINDINKEDIT_SPRITE_H_
 
 #include <glib-object.h>
+struct SDL_Rect;
 
 G_BEGIN_DECLS
 
@@ -124,7 +125,7 @@ WindinkeditSprite* windinkedit_sprite_new();
 WindinkeditSprite* windinkedit_sprite_new_from(struct DUMMY_SPRITE* sprite_data);
 WindinkeditSprite* windinkedit_sprite_copy(WindinkeditSprite* self);
 void windinkedit_sprite_formatOutput(WindinkeditSprite* self, struct DUMMY_SPRITE* sprite_data);
-int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, struct rect* bounds);
+int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, SDL_Rect* bounds);
 void windinkedit_sprite_setVision(WindinkeditSprite* self, int new_vision);
 int windinkedit_sprite_getVision(WindinkeditSprite* self);
 

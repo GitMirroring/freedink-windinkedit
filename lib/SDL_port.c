@@ -157,3 +157,32 @@ void fill_rect(SDL_Surface* surface, struct rect* box, int color)
       SDL_FillRect (surface, NULL, color);
     }
 }
+
+/**
+ * Get a surface sharing the same pixels than 'surface', but with a
+ * different origin and dimensions. You can free it normally with
+ * SDL_FreeSurface() without affecting the parent surface.
+ */
+SDL_Surface* SubSurface(SDL_Surface* surface, SDL_Rect* subrect)
+{
+  SDL_PixelFormat *format = surface->format;
+  int offset = subrect->x * format->BytesPerPixel
+    + subrect->y * surface->pitch;
+  char* pixels = (char *)surface->pixels + offset;
+
+
+  if (SDL_MUSTLOCK(surface))
+    SDL_LockSurface(surface);
+
+  /* Trick: */
+  SDL_Surface* subsurface =
+    SDL_CreateRGBSurfaceFrom(pixels, subrect->w, subrect->h,
+			     format->BitsPerPixel, surface->pitch,
+			     format->Rmask, format->Gmask,
+			     format->Bmask, format->Amask);
+  /* SDL_CreateRGBSurfaceFrom sets the SDL_PREALLOC flag, so the
+     surface can be freed without affecting 'pixels'. */
+
+  if (SDL_MUSTLOCK(surface))
+    SDL_UnlockSurface(surface);
+}

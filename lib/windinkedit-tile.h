@@ -3,9 +3,9 @@
 
 #include <glib-object.h>
 
-#include "SDL.h"
-#include "rect.h"
 #include "Globals.h"
+struct SDL_Surface;
+struct rect;
 
 G_BEGIN_DECLS
 
@@ -46,17 +46,12 @@ struct _WindinkeditTileClass {
 };
 
 
-#ifndef _WINDINKEDIT_TYPEDEF_GC
-#define _WINDINKEDIT_TYPEDEF_GC
-typedef struct _WindinkeditGC WindinkeditGC;
-#endif
-
 /* used by WINDINKEDIT_TYPE_TILE */
 GType windinkedit_tile_get_type(void);
 
 WindinkeditTile* windinkedit_tile_new(int file_location);
 int windinkedit_tile_loadSurface(WindinkeditTile* self);
-int windinkedit_tile_render(WindinkeditTile* self, struct rect dest_rect, int tileX, int tileY, WindinkeditGC* wgc);
+int windinkedit_tile_render(WindinkeditTile* self, int tileX, int tileY, SDL_Surface *surface, SDL_Rect* dest_rect);
 int windinkedit_tile_renderAll(WindinkeditTile* self, int x, int y, int width, int height);
 
 G_END_DECLS

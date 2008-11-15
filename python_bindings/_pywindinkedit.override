@@ -45,3 +45,22 @@ _wrap_windinkedit_sdl2pygame(PyObject* self, PyObject *args, PyObject *kwargs)
   PyObject* pySurface = PySurface_New(sdlSurface);
   return pySurface;
 }
+%%
+override windinkedit_pygame2sdl args
+static PyObject *
+_wrap_windinkedit_pygame2sdl(PyObject* self, PyObject *args, PyObject *kwargs)
+{
+  static char *kwlist[] = { "pygameSurface", NULL };
+
+  PyObject *pyobject;
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs, "O!", kwlist,
+				    &PySurface_Type, &pyobject))
+    return NULL;
+  
+  SDL_Surface *surface = NULL;
+  if (PySurface_Check(pyobject))
+    surface = PySurface_AsSurface(pyobject);
+  if (!surface)
+    return RAISE (PyExc_SDLError, "display Surface quit");
+  return pyg_pointer_new(WINDINKEDIT_TYPE_SDL_SURFACE, surface);
+}

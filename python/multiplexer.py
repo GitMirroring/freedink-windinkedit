@@ -51,6 +51,7 @@ class Multiplexer(GtkPygame):
         self.connect('motion-notify-event', Multiplexer.on_motion_notify_event)
         self.connect('button-press-event',  Multiplexer.on_button_press_event)
         self.connect('key-press-event',     Multiplexer.on_key_press_event)
+        self.connect('key-release-event',   Multiplexer.on_key_release_event)
         # Enable mouse events
         self.set_events(self.get_events()
                         #| gtk.gdk.KEY_PRESS_MASK  # default
@@ -85,7 +86,7 @@ class Multiplexer(GtkPygame):
         self.minimap.connect('progress', callback_progress)
         self.connect('size-allocate', Multiplexer.on_size_allocate)
 
-        self.gc = windinkedit.GC()
+        self.surface = pygame.display.get_surface()
         self.screen_mode = ScreenMode(self.map, self)
         self.minimap_mode = MinimapMode(self.minimap, self)
         self.switch_mode(self.minimap_mode)
@@ -98,13 +99,13 @@ class Multiplexer(GtkPygame):
     def on_motion_notify_event(self, motion_event):
         self.grab_focus() # grab keyboard focus on mouseover
         self.mode.on_motion_notify_event(motion_event)
-        #self.redraw()
     def on_button_press_event(self, event):
         self.grab_focus() # grab keyboard focus on click
         self.mode.on_button_press_event(event)
-        #self.redraw()
     def on_key_press_event(self, event):
         return self.mode.on_key_press_event(event)
+    def on_key_release_event(self, event):
+        return self.mode.on_key_release_event(event)
     def on_size_allocate(self, allocation):
         # Replicate resize on all modes even if not currently active
         self.minimap_mode.on_size_allocate(allocation)
@@ -128,7 +129,10 @@ class Mode:
     def on_button_press_event(self, event):
         pass
     
-    def on_key_press_event(self, allocation):
+    def on_key_press_event(self, event):
+        pass
+
+    def on_key_release_event(self, event):
         pass
     
     def on_size_allocate(self, allocation):
@@ -222,6 +226,7 @@ class ScreenMode(Mode):
         self.view_x = 0
         self.view_y = 0
         self.gap = 1
+        self.move_step = 10
 
     def on_motion_notify_event(self, motion_event):
         coords = self.get_screen_pos(motion_event.x, motion_event.y)
@@ -234,27 +239,38 @@ class ScreenMode(Mode):
 
     def on_key_press_event(self, event):
         # Tab - back to minimap
-        move_step = 40
         if (event.keyval == gtk.gdk.keyval_from_name('Tab')
             or event.keyval == gtk.gdk.keyval_from_name('Escape')):
             self.widget.switch_mode(self.widget.minimap_mode)
             return True # don't shift focus
         # Arrow keys - move around the map
         elif (event.keyval == gtk.gdk.keyval_from_name('Left')):
-            self.set_view_x(self.get_view_x() - move_step)
+            self.set_view_x(self.get_view_x() - self.move_step)
             self.redraw()
             return True
         elif (event.keyval == gtk.gdk.keyval_from_name('Right')):
-            self.set_view_x(self.get_view_x() + move_step)
+            self.set_view_x(self.get_view_x() + self.move_step)
             self.redraw()
             return True
         elif (event.keyval == gtk.gdk.keyval_from_name('Up')):
-            self.set_view_y(self.get_view_y() - move_step)
+            self.set_view_y(self.get_view_y() - self.move_step)
             self.redraw()
             return True
         elif (event.keyval == gtk.gdk.keyval_from_name('Down')):
-            self.set_view_y(self.get_view_y() + move_step)
+            self.set_view_y(self.get_view_y() + self.move_step)
             self.redraw()
+            return True
+        # Shift, accelerate navigation
+        elif (event.keyval == gtk.gdk.keyval_from_name('Shift_L')
+              or event.keyval == gtk.gdk.keyval_from_name('Shift_R')):
+            self.move_step *= 2
+            return True
+
+    def on_key_release_event(self, event):
+        # Shift, stop accelerating navigation
+        if (event.keyval == gtk.gdk.keyval_from_name('Shift_L')
+            or event.keyval == gtk.gdk.keyval_from_name('Shift_R')):
+            self.move_step /= 2
             return True
 
     def on_size_allocate(self, allocation):
@@ -266,25 +282,30 @@ class ScreenMode(Mode):
     def redraw(self):
         """Draw an array of screens from the current view position"""
         #self.map.drawScreens()
+        surface = self.widget.surface
+        sdl_surface = windinkedit.pygame2sdl(surface)
         full_width  = SCREEN_WIDTH  + self.gap
         full_height = SCREEN_HEIGHT + self.gap
         screen_left = int(1.0 * self.view_x / full_width)
         screen_top  = int(1.0 * self.view_y / full_height)
         screen_right  = min(int(1.0 * (self.view_x + self.widget.allocation.width  - 1) / full_width),  MAP_COLS)
         screen_bottom = min(int(1.0 * (self.view_y + self.widget.allocation.height - 1) / full_height), MAP_ROWS)
+
+        rect = pygame.Rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
         offset_y = 0 - (self.view_y % full_height)
         for screen_y in range(screen_top, screen_bottom + 1):
             offset_x = -(self.view_x % full_width)
             for screen_x in range(screen_left, screen_right + 1):
                 cur_screen_number = screen_y * MAP_COLS + screen_x
                 cur_screen = self.map.get_screen(cur_screen_number)
+                rect.topleft = (offset_x, offset_y)
+                surface.set_clip(rect)
                 if (cur_screen is not None):
-                    self.widget.gc.set_active_rect(offset_x, offset_y, SCREEN_WIDTH, SCREEN_HEIGHT)
-                    cur_screen.drawTiles(self.widget.gc)
-                    cur_screen.drawSprites(self.widget.gc, cur_vision=0)
-                    self.widget.gc.clear_active_rect()
+                    cur_screen.drawTiles(sdl_surface, offset_x, offset_y)
+                    cur_screen.drawSprites(self.cur_vision, sdl_surface, offset_x, offset_y)
                 else:
-                    self.widget.gc.fill_rect(offset_x, offset_y, SCREEN_WIDTH, SCREEN_HEIGHT, 0,0,255)
+                    self.widget.surface.fill((0,0,255), pygame.Rect(offset_x, offset_y, SCREEN_WIDTH, SCREEN_HEIGHT))
+                surface.set_clip()
                 offset_x += full_width
             offset_y += full_height
 
@@ -292,16 +313,16 @@ class ScreenMode(Mode):
         grid_x = 0 - (self.view_x % full_width)
         for screen_x in range(screen_left, screen_right):
             grid_x += SCREEN_WIDTH
-            self.widget.gc.fill_rect(grid_x, 0, self.gap, self.widget.allocation.height, 0,0,255)
+            self.widget.surface.fill((0,0,255), pygame.Rect(grid_x, 0, self.gap, self.widget.allocation.height))
             grid_x += self.gap
 
         grid_y = 0 - (self.view_y % full_height)
         for screen_y in range(screen_top, screen_bottom):
             grid_y += SCREEN_HEIGHT
-            self.widget.gc.fill_rect(0, grid_y, self.widget.allocation.width, self.gap, 0,0,255)
+            self.widget.surface.fill((0,0,255), pygame.Rect(0, grid_y, self.widget.allocation.width, self.gap))
             grid_y += self.gap
 
-        self.widget.gc.flip()
+        pygame.display.flip()
 
     def center_on_screen(self, screen_maths):
         screen_x = screen_maths % MAP_COLS

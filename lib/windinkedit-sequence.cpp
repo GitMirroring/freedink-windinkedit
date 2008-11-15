@@ -357,39 +357,34 @@ FILE* windinkedit_sequence_extractBitmap(WindinkeditSequence* self, char* bitmap
 	return fastfile;
 }
 
-int/*bool*/ windinkedit_sequence_getBounds(WindinkeditSequence* self, int frame, int size, struct rect* rect)
+int/*bool*/ windinkedit_sequence_getBounds(WindinkeditSequence* self, int frame, int size, SDL_Rect* rect)
 {
-	if (frame < 0 || frame >= MAX_FRAMES)
-		return 0/*false*/;
+  if (frame < 0 || frame >= MAX_FRAMES)
+    return 0/*false*/;
+  
+  // make sure the frame is valid and has been loaded
+  if (self->frame_image[frame] == NULL)
+    {
+      if (windinkedit_sequence_loadFrame(self, frame) == 0/*false*/)
+	return 0/*false*/;	
+      return 0/*false*/;
+    }
+  
+  /* Sadly the placement of resized sprites doesn't make sense in the
+     original game engine. It's reproduced here for compatibility */
+  double size_ratio = size / 100.0;
+  int x_compat = self->frame_width [frame] * (size_ratio - 1) / 2;
+  int y_compat = self->frame_height[frame] * (size_ratio - 1) / 2;
 
-	// make sure the frame is valid and has been loaded
-	if (self->frame_image[frame] == NULL)
-	{
-	  if (windinkedit_sequence_loadFrame(self, frame) == 0/*false*/)
-			return 0/*false*/;	
-		return 0/*false*/;
-	}
+  int center_x = -1, center_y = -1;
+  windinkedit_sequence_getCenter(self, frame, size, &center_x, &center_y);
+  rect->x = - center_x - x_compat;
+  rect->y = - center_y - y_compat;
 
-	double mysize = (double(size) / 100.00);
-	int x_buff, y_buff;
+  rect->w = self->frame_width [frame] * size_ratio;
+  rect->h = self->frame_height[frame] * size_ratio;
 
-	x_buff = (self->frame_width[frame] / 2) - ((self->frame_width[frame] * mysize) / 2);
-	y_buff = (self->frame_height[frame] / 2) - ((self->frame_height[frame] * mysize) / 2);
-
-	//double width_diff = (size_ratio - 1.0) / 2.0 * double(self->frame_width[cur_frame]);
-	//double height_diff = (size_ratio - 1.0) / 2.0 * double(self->frame_height[cur_frame]);
-
-	int x, y;
-	windinkedit_sequence_getCenter(self, frame, size, x, y);
-
-	//lets try this
-
-	rect->left = long(double(-x) + x_buff);
-	rect->top = long(double(-y) + y_buff);
-	rect->right = long(double(self->frame_width[frame] - x) - x_buff);
-	rect->bottom = long(double(self->frame_height[frame] - y) - y_buff);
-
-	return 1/*true*/;
+  return 1/*true*/;
 }
 
 /**
@@ -399,49 +394,48 @@ int/*bool*/ windinkedit_sequence_getBounds(WindinkeditSequence* self, int frame,
  * coordinates of the center of the sprite in its original size or in
  * its resized size?
  */
-int/*bool*/ windinkedit_sequence_getCenter(WindinkeditSequence* self, int frame, int size, int& x, int& y) 
+int/*bool*/ windinkedit_sequence_getCenter(WindinkeditSequence* self, int frame, int size, int* x, int* y)
 {
-	if (frame < 0 || frame >= MAX_FRAMES)
-		return 0/*false*/;
-
-	// make sure the frame is valid and has been loaded  
-	if (self->frame_image[frame] == NULL)  
-		return 0/*false*/;  
-
-	if (self->frame_info[frame] == NULL)  
+  if (frame < 0 || frame >= MAX_FRAMES)
+    return 0/*false*/;
+  
+  // make sure the frame is valid and has been loaded
+  if (self->frame_image[frame] == NULL)
+    return 0/*false*/;
+  
+  if (self->frame_info[frame] == NULL)
+    {
+      if (self->center_x != 0 && self->center_y != 0)
 	{
-		if (self->center_x != 0 && self->center_y != 0) 
-		{ 
-			x = self->center_x;  
-			y = self->center_y;  
-		} 
-
-		// check if hardbox default should be used  
-		else if (self->type == NOTANIM)  
-		{ 
-			x = (self->frame_width[frame] - self->frame_width[frame] / 2) + self->frame_width[frame] / 6;  
-			y = (self->frame_height[frame] - self->frame_height[frame] / 4) - self->frame_height[frame] / 30;  
-		} 
-		else 
-		{ 
-			// use the first frame's information for computing the center  
-			if (self->frame_image[0] == NULL)  
-			{ 
-			  if (windinkedit_sequence_loadFrame(self, 0) == 0/*false*/) 
-					return 0/*false*/;  
-			} 
- 
-			// permanently change the centers for the sequence 
-			x = self->center_x = (self->frame_width[0] - self->frame_width[0] / 2) + self->frame_width[0] / 6; 
-			y = self->center_y = (self->frame_height[0] - self->frame_height[0] / 4) - self->frame_height[0] / 30;  
-		}
-	} 
-	else 
-	{ 
-		x = self->frame_info[frame]->center_x; 
-		y = self->frame_info[frame]->center_y;  
-	} 
-	return 1/*true*/; 
+	  *x = self->center_x;
+	  *y = self->center_y;
+	}
+      // check if hardbox default should be used
+      else if (self->type == NOTANIM)
+	{
+	  *x = (self->frame_width [frame] - self->frame_width [frame] / 2) + self->frame_width [frame] / 6;
+	  *y = (self->frame_height[frame] - self->frame_height[frame] / 4) - self->frame_height[frame] / 30;
+	}
+      else
+	{
+	  // use the first frame's information for computing the center
+	  if (self->frame_image[0] == NULL)
+	    {
+	      if (windinkedit_sequence_loadFrame(self, 0) == 0/*false*/)
+		return 0/*false*/;
+	    }
+	  
+	  // permanently change the centers for the sequence
+	  *x = self->center_x = (self->frame_width [0] - self->frame_width [0] / 2) + self->frame_width [0] / 6;
+	  *y = self->center_y = (self->frame_height[0] - self->frame_height[0] / 4) - self->frame_height[0] / 30;
+	}
+    }
+  else
+    {
+      *x = self->frame_info[frame]->center_x;
+      *y = self->frame_info[frame]->center_y;
+    }
+  return 1/*true*/;
 }
 
 int/*bool*/ windinkedit_sequence_loadFrameFromFile(WindinkeditSequence* self, int cur_frame, char* bmp_file)
@@ -574,159 +568,111 @@ int windinkedit_sequence_render(WindinkeditSequence* self, int x, int y, int cur
 }
 
 // clips sprites to screens, offsets are screen locations
-int windinkedit_sequence_clipRender(WindinkeditSequence* self, WindinkeditSprite* cur_sprite, int sprite_num, int/*bool*/ draw_info, WindinkeditGC* wgc)
+int windinkedit_sequence_clipRender(WindinkeditSequence* self, WindinkeditSprite* cur_sprite, int sprite_num, int/*bool*/ draw_info, SDL_Surface* surface, int offset_x, int offset_y)
 {
-  struct rect clip_rect;
-  windinkedit_gc_get_relative_clip_rect(wgc, &clip_rect);
+  SDL_Rect clip_rect;
+  SDL_GetClipRect(surface, &clip_rect);
 
-	int cur_frame = cur_sprite->frame - 1;
-	if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
-		return 0/*false*/;
+  int cur_frame = cur_sprite->frame - 1;
+  if (cur_frame < 0 || cur_frame >= MAX_FRAMES)
+    return 0/*false*/;
 
-	self->size = cur_sprite->size;
-	int x = cur_sprite->x;
-	int y = cur_sprite->y; 
+  self->size = cur_sprite->size;
+  int x = cur_sprite->x;
+  int y = cur_sprite->y;
+  
+  if (self->frame_image[cur_frame] == NULL)
+    {
+      if (windinkedit_sequence_loadFrame(self, cur_frame) == 0/*false*/)
+	return 0/*false*/;		
+    }
 
-	if (self->frame_image[cur_frame] == NULL)
+  SDL_Rect dstrect;
+
+  if (windinkedit_sequence_getBounds(self, cur_frame, cur_sprite->size, &dstrect) == 0/*false*/)
+    return 0/*false*/;
+
+  dstrect.x += x;
+  dstrect.y += y;
+
+  double size_ratio = double(cur_sprite->size) / 100.0;
+  SDL_Rect srcrect;
+
+  // to trim or not to trim
+  if (cur_sprite->trim_right == 0)
+    {
+      // fill in the source rect
+      srcrect.x = 0;
+      srcrect.y = 0;
+      srcrect.w = self->frame_width [cur_frame];
+      srcrect.h = self->frame_height[cur_frame];
+    }
+  else
+    {
+      // Trim the sprite.
+      srcrect.x = cur_sprite->trim_left;
+      srcrect.y = cur_sprite->trim_top;
+      srcrect.w = cur_sprite->trim_right  - cur_sprite->trim_left;
+      srcrect.h = cur_sprite->trim_bottom - cur_sprite->trim_top;
+
+      // This doesn't work so well for resized sprites, but that the
+      // way the original engine works. Ever heard of bug-for-bug
+      // reimplementation? ;)
+      dstrect.x += cur_sprite->trim_left;
+      dstrect.y += cur_sprite->trim_top;
+      dstrect.w -= self->frame_width [cur_frame] - cur_sprite->trim_right;
+      dstrect.h -= self->frame_height[cur_frame] - cur_sprite->trim_bottom;
+    }
+
+
+  /* Clipping is done by SDL */
+
+
+  dstrect.x += offset_x;
+  dstrect.y += offset_y;
+
+  // blt to destination surface
+  if (cur_sprite->type == SPRITE_TYPE_INVISIBLE)
+    {
+      // draw sprite interlaced
+      double ratio = 2.0 * double(srcrect.h) / double(dstrect.h);
+      double src_row = 0.0;
+      
+      SDL_Rect srcrect2, dstrect2;
+      srcrect2.x = srcrect.x;
+      srcrect2.w = srcrect.w;
+      for (int dest_row = 0; dest_row < dstrect.h; dest_row += 2, src_row += ratio)
 	{
-	  if (windinkedit_sequence_loadFrame(self, cur_frame) == 0/*false*/)
-			return 0/*false*/;		
+	  /* SDL_BlitSurface(3): "The final blit rectangle is saved in
+	     dstrect after all clipping is performed (srcrect is not
+	     modified)." => we need to rewrite it after each blit. */
+	  dstrect2.x = dstrect.x;
+	  dstrect2.w = dstrect.w;
+
+	  srcrect2.y = int(src_row) + srcrect.y;
+	  srcrect2.h = 1;
+	  dstrect2.y = dstrect.y + dest_row;
+	  dstrect2.h = 1;
+	  
+	  SDL_BlitSurface(self->frame_image[cur_frame], &srcrect2, surface, &dstrect2);
 	}
-
-	struct rect dest_rect;
-
-	if (windinkedit_sequence_getBounds(self, cur_frame, cur_sprite->size, &dest_rect) == 0/*false*/)
-		return 0/*false*/;
-
-	dest_rect.left		+= x;
-	dest_rect.top		+= y;
-	dest_rect.right		+= x;
-	dest_rect.bottom	+= y;
-
-	double size_ratio = double(cur_sprite->size) / 100.0;
-	
-	struct rect source_rect;
-
-	// to trim or not to trim
-	if (cur_sprite->trim_right == 0)
-	{
-		// fill in the source rect
-		source_rect.left	= 0;
-		source_rect.top		= 0;
-		source_rect.right	= self->frame_width[cur_frame];
-		source_rect.bottom	= self->frame_height[cur_frame];
-	}
-	else
-	{
-		// trim the sprite
-		dest_rect.left += cur_sprite->trim_left;
-		dest_rect.top += cur_sprite->trim_top;
-		dest_rect.right -= self->frame_width[cur_frame] - cur_sprite->trim_right;
-		dest_rect.bottom -= self->frame_height[cur_frame] - cur_sprite->trim_bottom;
-
-		source_rect.left = cur_sprite->trim_left;
-		source_rect.top = cur_sprite->trim_top;
-		source_rect.right = cur_sprite->trim_right;
-		source_rect.bottom = cur_sprite->trim_bottom;	
-	}
-
-	// now clip sprites according to what screen they are on
-
-	// clip left side
-	if (dest_rect.left < clip_rect.left)
-	{
-		if (cur_sprite->size == 100)
-			source_rect.left += clip_rect.left - dest_rect.left;
-		else
-			source_rect.left += int(double(clip_rect.left - dest_rect.left) / size_ratio);
-
-		dest_rect.left = clip_rect.left;
-	}
-
-	// clip right side
-	if (dest_rect.right > clip_rect.right)
-	{
-		if (cur_sprite->size == 100)
-			source_rect.right -= dest_rect.right - clip_rect.right;
-		else
-			source_rect.right -= int(double(dest_rect.right - clip_rect.right) / size_ratio);
-
-		dest_rect.right = clip_rect.right;
-	}
-
-	// return if sprite is not present on the screen
-	if (dest_rect.left >= dest_rect.right)
-		return 0/*false*/;
-
-	// clip top side
-	if (dest_rect.top < clip_rect.top)
-	{
-		if (cur_sprite->size == 100)
-			source_rect.top += clip_rect.top - dest_rect.top;
-		else
-			source_rect.top += int(double(clip_rect.top - dest_rect.top) / size_ratio);
-
-		dest_rect.top = clip_rect.top;
-	}
-
-	// clip top side
-	if (dest_rect.bottom > clip_rect.bottom)
-	{
-		if (cur_sprite->size == 100)
-			source_rect.bottom -= dest_rect.bottom - clip_rect.bottom;
-		else
-			source_rect.bottom -= int(double(dest_rect.bottom - clip_rect.bottom) / size_ratio);
-
-		dest_rect.bottom = clip_rect.bottom;
-	}
-
-	// return if sprite is not present on the screen
-	if (dest_rect.top >= dest_rect.bottom)
-		return 0/*false*/;
-
-
-	// blt to destination surface
-	if (cur_sprite->type == SPRITE_TYPE_INVISIBLE)
-	{
-		// draw sprite interlaced
-		int src_height = source_rect.bottom - source_rect.top;
-		int dest_height = dest_rect.bottom - dest_rect.top;
-		double ratio = 2.0 * double(src_height) / double(dest_height);
-		double src_row = 0.0;
-
-		struct rect source_rect2, dest_rect2;
-		dest_rect2.left = dest_rect.left;
-		dest_rect2.right = dest_rect.right;
-		source_rect2.left = source_rect.left;
-		source_rect2.right = source_rect.right;
-
-		for (int dest_row = 0; dest_row < dest_height; dest_row += 2)
-		{
-			dest_rect2.top = dest_rect.top + dest_row;
-			dest_rect2.bottom = dest_rect2.top + 1;
-			source_rect2.top = int(src_row) + source_rect.top;
-			source_rect2.bottom = source_rect2.top + 1;
-			
-			windinkedit_gc_blit_surface(wgc, self->frame_image[cur_frame], &source_rect2, &dest_rect2);
-			src_row += ratio;
-		}
-	}
-	else
-	{
-		// draw solid sprite
-		windinkedit_gc_blit_surface(wgc, self->frame_image[cur_frame], &source_rect, &dest_rect);
-	}
-
-	// notify the graphics manager that the graphic was just used
-	windinkedit_graphics_manager_moveLocation(graphics_manager, selfp->graphic_que_location[cur_frame]);
-
-	//should I draw it now?
-	if (draw_info)
-	  windinkedit_sequence_drawSpriteInfo(self, 0,// x_offset
-					      0, // y_offset
-					      cur_sprite, sprite_num+1);
-
-	return 1/*true*/;
+    }
+  else
+    {
+      // draw solid sprite
+      SDL_BlitSurface(self->frame_image[cur_frame], &srcrect, surface, &dstrect);
+    }
+  
+  // notify the graphics manager that the graphic was just used
+  windinkedit_graphics_manager_moveLocation(graphics_manager, selfp->graphic_que_location[cur_frame]);
+  
+  //should I draw it now?
+  if (draw_info)
+    windinkedit_sequence_drawSpriteInfo(self, 0,// x_offset
+					0, // y_offset
+					cur_sprite, sprite_num+1);
+  
+  return 1/*true*/;
 }
 
 int windinkedit_sequence_drawSpriteInfo(WindinkeditSequence* self, int x_offset, int y_offset, WindinkeditSprite* cur_sprite, int sprite_num)
@@ -747,7 +693,7 @@ int windinkedit_sequence_drawSpriteInfo(WindinkeditSequence* self, int x_offset,
 	int center_x2, center_y2;
 	
 	// fill in the destination rect
-	if (windinkedit_sequence_getCenter(self, cur_frame, self->size, center_x2, center_y2) == 0/*false*/)
+	if (windinkedit_sequence_getCenter(self, cur_frame, self->size, &center_x2, &center_y2) == 0/*false*/)
 		return 0/*false*/;
 
 	center_x2 = x_offset + cur_sprite->x - center_x2;

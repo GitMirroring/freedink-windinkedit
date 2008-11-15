@@ -14,7 +14,12 @@
 
 (define-function sdl2pygame
   (c-name "windinkedit_sdl2pygame")
-  (return-type "PyObject")
+  (return-type "a pygame.Surface PyObject")
+)
+
+(define-function pygame2sdl
+  (c-name "windinkedit_pygame2sdl")
+  (return-type "a pSdlSurface boxed pointer")
 )
 
 ;; From windinkedit-main.h

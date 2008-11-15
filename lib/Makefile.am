@@ -16,7 +16,7 @@ libwindinkedit_la_SOURCES = windinkedit-gc.c windinkedit-gc.h		\
 	gfx_fonts.c gfx_fonts.h Globals.cpp Globals.h			\
 	HardTileSelector.cpp HardTileSelector.h ImportMap.cpp		\
 	ImportMap.h MainFrame.cpp MainFrame.h Modes.cpp Modes.h rect.c	\
-	rect.h resource.h SDL_port.cpp SDL_port.h Structs.h		\
+	rect.h resource.h SDL_port.c SDL_port.h Structs.h		\
 	TileSelector.cpp TileSelector.h Tools.cpp Tools.h Undo.cpp	\
 	Undo.h vgasys_fon.c vgasys_fon.h
 libwindinkedit_la_CFLAGS = $(GLIB_CFLAGS) $(GOBJECT_CFLAGS) $(GDK_CFLAGS)

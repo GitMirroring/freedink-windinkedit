@@ -218,7 +218,7 @@ WindinkeditSprite* windinkedit_sprite_copy(WindinkeditSprite* self)
   return copy_sprite;
 }
 
-int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, struct rect* bounds)
+int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, SDL_Rect* bounds)
 {
   WindinkeditSequence* cur_seq = windinkedit_dmod_get_sequence(current_dmod, self->sequence);
 	int cur_frame = self->frame - 1;
@@ -231,10 +231,8 @@ int windinkedit_sprite_getImageBounds(WindinkeditSprite* self, struct rect* boun
 	if (windinkedit_sequence_getBounds(cur_seq, cur_frame, self->size, bounds) == 0/*false*/)
 		return /*FALSE*/0;
 
-	bounds->left += self->x;
-	bounds->right += self->x;
-	bounds->top += self->y;
-	bounds->bottom += self->y;
+	bounds->x += self->x;
+	bounds->y += self->y;
 
 	return /*TRUE*/1;
 }

@@ -420,14 +420,15 @@ int windinkedit_map_placeSprite(WindinkeditMap *self, int dest_screen, int x, in
 	  int cur_frame = self->mouseSprite->frame - 1;
 
 		if (cur_seq == NULL || cur_seq->frame_image[cur_frame] == NULL)
-			return false;
+		  return 0/*false*/;
 
 		//int center_x, center_y;
 		//cur_seq->getCenter(cur_frame, center_x, center_y);
 
-		struct rect sprite_bounds;
-		if (windinkedit_sprite_getImageBounds(self->mouseSprite, &sprite_bounds) == false)
-			return false;
+		SDL_Rect r;
+		if (windinkedit_sprite_getImageBounds(self->mouseSprite, &r) == 0/*false*/)
+		  return 0;
+		struct rect sprite_bounds = {r.x, r.y, r.x + r.w, r.y + r.h};
 
 		int first_x_screen = (self->window.left + sprite_bounds.left) / (SCREEN_WIDTH + screen_gap);
 		int last_x_screen = (self->window.left + sprite_bounds.right) / (SCREEN_WIDTH + screen_gap);
@@ -606,7 +607,7 @@ WindinkeditSprite* windinkedit_map_getSpriteClick(WindinkeditMap* self, int* psp
 				      psprite_num);
 }
 
-int windinkedit_map_drawScreens(WindinkeditMap *self, WindinkeditGC* wgc)
+int windinkedit_map_drawScreens(WindinkeditMap *self, SDL_Surface* surface)
 {
   // fills the back buffer with black
   SDL_FillRect(lpddsback, NULL, color_map_screen_grid);
@@ -749,7 +750,9 @@ int windinkedit_map_drawScreens(WindinkeditMap *self, WindinkeditGC* wgc)
 	// draw a box around the sprite the mouse is on top of
 	if (self->screenMode == SPRITE_MODE && selfp->hover_sprite != NULL && self->mouseSprite == NULL)
 	{
-	  windinkedit_sprite_getImageBounds(selfp->hover_sprite, &bounds);
+	    SDL_Rect r;
+	    windinkedit_sprite_getImageBounds(selfp->hover_sprite, &r);
+	    rect_set(&bounds, r.x, r.y, r.x + r.w, r.y + r.h);
 
 		struct rect clip_box = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
 
@@ -814,9 +817,10 @@ void windinkedit_map_trimSprite(WindinkeditMap *self, struct rect trim)
   if (seq == NULL)
     return;
 
-  struct rect image_bounds;
-  if (windinkedit_sprite_getImageBounds(self->mouseSprite, &image_bounds) == 0/*false*/)
+  SDL_Rect r;
+  if (windinkedit_sprite_getImageBounds(self->mouseSprite, &r) == 0/*false*/)
     return;
+  struct rect image_bounds = {r.x, r.y, r.x + r.w, r.y + r.h};
 
   int max_x = image_bounds.right - image_bounds.left;
   int max_y = image_bounds.bottom - image_bounds.top;

@@ -252,243 +252,228 @@ int windinkedit_screen_drawHardSprites(WindinkeditScreen* self, int x_offset, in
 	return true;
 }
 
-int windinkedit_screen_drawTilesTest(WindinkeditScreen* self, int x_offset, int y_offset)
-{
-//WGC  windinkedit_screen_drawTiles(self, x_offset, y_offset, lpddsback);
-//WGC  struct rect clip = {x_offset, y_offset, x_offset+SCREEN_WIDTH, y_offset+SCREEN_HEIGHT};
-//WGC  windinkedit_screen_drawSprites(self, x_offset, y_offset, &clip, 0, lpddsback);
-}
-
 // draw all the tiles for the screen
-int windinkedit_screen_drawTiles(WindinkeditScreen* self, WindinkeditGC* wgc)
+int windinkedit_screen_drawTiles(WindinkeditScreen* self, SDL_Surface* surface, int offset_x, int offset_y)
 {
-	struct rect dest_rect;
-
-	dest_rect.top    = 0;
-	dest_rect.bottom = TILEHEIGHT;
-
-	for (int y = 0; y < SCREEN_TILE_HEIGHT; y++)
+  SDL_Rect dstrect = {0, 0, TILEWIDTH, TILEHEIGHT};
+  for (int y = 0; y < SCREEN_TILE_HEIGHT; y++)
+    {
+      dstrect.x = 0;
+      for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
 	{
-		dest_rect.left   = 0;
-		dest_rect.right  = TILEWIDTH;
-
-		for (int x = 0; x < SCREEN_TILE_WIDTH; x++)
-		{
-			// render the tile
-		  TILEDATA* cur_tile_use = &self->tiles[y][x];
-		  WindinkeditTile* cur_tile = windinkedit_dmod_get_tile(selfp->dmod, cur_tile_use->bmp);
-		  windinkedit_tile_render(cur_tile, dest_rect,
-					  cur_tile_use->x, cur_tile_use->y, wgc);
-
-			dest_rect.left   += TILEWIDTH;
-			dest_rect.right  += TILEWIDTH;
-		}
-		dest_rect.top    += TILEHEIGHT;
-		dest_rect.bottom += TILEHEIGHT;
+	  // render the tile
+	  TILEDATA* cur_tile_use = &self->tiles[y][x];
+	  WindinkeditTile* cur_tile = windinkedit_dmod_get_tile(selfp->dmod, cur_tile_use->bmp);
+	  SDL_Rect dstrect_offset = dstrect;
+	  dstrect_offset.x += offset_x;
+	  dstrect_offset.y += offset_y;
+	  windinkedit_tile_render(cur_tile, cur_tile_use->x, cur_tile_use->y, surface, &dstrect_offset);
+	  
+	  dstrect.x += TILEWIDTH;
 	}
-	return true;
+      dstrect.y += TILEHEIGHT;
+    }
+  return 1/*true*/;
 }
 
 ///////////////////////////////////////////////////////////
 
 // draw all the sprites to the screen
-int windinkedit_screen_drawSprites(WindinkeditScreen* self, WindinkeditGC* wgc, int cur_vision)
+int windinkedit_screen_drawSprites(WindinkeditScreen* self, int cur_vision,
+				   SDL_Surface* surface, int offset_x, int offset_y)
 {
-	struct SPRITEQUE
+  struct SPRITEQUE
+  {
+    WindinkeditSprite* sprite;
+    int depth, sprite_num;
+  };
+
+  int mouseSprite_x_old, mouseSprite_y_old;
+  
+  SPRITEQUE sprite_list[MAX_SPRITES + 1];
+  memset(sprite_list, 0, (MAX_SPRITES + 1) * sizeof(int));
+  
+  // background sprites
+  SPRITEQUE background_sprite_list[MAX_SPRITES + 1];
+  memset(background_sprite_list, 0, (MAX_SPRITES + 1) * sizeof(int));
+  
+  int sprite_vision;
+  
+  // read in the sprites to a sprite list so we can sort for depth que
+  int sprite_que_length = 0;
+  int background_sprite_que_length = 0;
+  int temp_depth;
+  for (int i = 0; i < MAX_SPRITES; i++)
+    {
+      // render the sprite
+      if (self->sprite[i] != NULL)
 	{
-		WindinkeditSprite* sprite;
-		int depth, sprite_num;
-	};
-
-	int mouseSprite_x_old, mouseSprite_y_old;
-
-	SPRITEQUE sprite_list[MAX_SPRITES + 1];
-	memset(sprite_list, 0, (MAX_SPRITES + 1) * sizeof(int));
-
-	// background sprites
-	SPRITEQUE background_sprite_list[MAX_SPRITES + 1];
-	memset(background_sprite_list, 0, (MAX_SPRITES + 1) * sizeof(int));
-
-	int sprite_vision;
-
-	// read in the sprites to a sprite list so we can sort for depth que
-	int sprite_que_length = 0;
-	int background_sprite_que_length = 0;
-	int temp_depth;
-	for (int i = 0; i < MAX_SPRITES; i++)
-	{
-		// render the sprite
-		if (self->sprite[i] != NULL)
-		{
-			sprite_vision = windinkedit_sprite_getVision(self->sprite[i]);
-
-			// used for tracking visions on the sidebar
-			if (sprite_vision < VISIONS_TRACKED)
-			{
-				new_vision_used[sprite_vision] = 1;
-			}
-
-			// don't draw the sprite if it's vision doesn't match the current one
-			// unless the sprite's vision is 0 (appears on all screens)
-			if (sprite_vision != cur_vision && sprite_vision != 0)
-			  continue;
-
-			// set sprite depth to it's y coordinate if it has a depth of 0
-			if (self->sprite[i]->depth == 0)
-				temp_depth = self->sprite[i]->y;
-			else
-				temp_depth = self->sprite[i]->depth;
-
-			if (self->sprite[i]->type == 0)
-			{
-				// background sprite
-				background_sprite_list[background_sprite_que_length].depth = temp_depth;
-				background_sprite_list[background_sprite_que_length].sprite = self->sprite[i];
-				background_sprite_list[background_sprite_que_length].sprite_num = i;
-				background_sprite_que_length++;
-			}
-			else
-			{
-				// foreground sprite
-				sprite_list[sprite_que_length].depth = temp_depth;
-				sprite_list[sprite_que_length].sprite = self->sprite[i];
-				sprite_list[sprite_que_length].sprite_num = i;
-				sprite_que_length++;
-			}
-		}
+	  sprite_vision = windinkedit_sprite_getVision(self->sprite[i]);
+	  
+	  // used for tracking visions on the sidebar
+	  if (sprite_vision < VISIONS_TRACKED)
+	    new_vision_used[sprite_vision] = 1;
+	  
+	  // don't draw the sprite if it's vision doesn't match the current one
+	  // unless the sprite's vision is 0 (appears on all screens)
+	  if (sprite_vision != cur_vision && sprite_vision != 0)
+	    continue;
+	  
+	  // set sprite depth to it's y coordinate if it has a depth of 0
+	  if (self->sprite[i]->depth == 0)
+	    temp_depth = self->sprite[i]->y;
+	  else
+	    temp_depth = self->sprite[i]->depth;
+	  
+	  if (self->sprite[i]->type == 0)
+	    {
+	      // background sprite
+	      background_sprite_list[background_sprite_que_length].depth = temp_depth;
+	      background_sprite_list[background_sprite_que_length].sprite = self->sprite[i];
+	      background_sprite_list[background_sprite_que_length].sprite_num = i;
+	      background_sprite_que_length++;
+	    }
+	  else
+	    {
+	      // foreground sprite
+	      sprite_list[sprite_que_length].depth = temp_depth;
+	      sprite_list[sprite_que_length].sprite = self->sprite[i];
+	      sprite_list[sprite_que_length].sprite_num = i;
+	      sprite_que_length++;
+	    }
 	}
-
-	WindinkeditSprite* mouseSprite = windinkedit_map_getMouseSprite(windinkedit_dmod_get_map(selfp->dmod));
-	if (mouseSprite != NULL)
-	{
-		mouseSprite_x_old = mouseSprite->x;
-		mouseSprite_y_old = mouseSprite->y;
+    }
+  
+  WindinkeditSprite* mouseSprite = windinkedit_map_getMouseSprite(windinkedit_dmod_get_map(selfp->dmod));
+  if (mouseSprite != NULL)
+    {
+      mouseSprite_x_old = mouseSprite->x;
+      mouseSprite_y_old = mouseSprite->y;
 
 //		mouseSprite->x -= x_offset;
 //		mouseSprite->y -= y_offset;
 
-		// compensate for screen gap
-		compensateScreenGap(mouseSprite->x, mouseSprite->y);
-
-		if (mouseSprite->depth == 0)
-			temp_depth = mouseSprite->y;
-		else
-			temp_depth = mouseSprite->depth;
-
-		if (mouseSprite->type == 0)
-		{
-			// background sprite
-			background_sprite_list[background_sprite_que_length].depth = temp_depth;
-			background_sprite_list[background_sprite_que_length].sprite = mouseSprite;
-			background_sprite_que_length++;
-		}
-		else
-		{
-			// foreground sprite
-			sprite_list[sprite_que_length].depth = temp_depth;
-			sprite_list[sprite_que_length].sprite = mouseSprite;
-			sprite_que_length++;
-		}
-	}
-
-	// now sort the sprites according to their depth que
-	// this is a small list, use insertion sort
-	int in;
-	SPRITEQUE temp;
-
-	// sort background sprites first
-	// lowest depth ques first
-	for (int i = 1; i < background_sprite_que_length; i++)
+      // compensate for screen gap
+      compensateScreenGap(mouseSprite->x, mouseSprite->y);
+      
+      if (mouseSprite->depth == 0)
+	temp_depth = mouseSprite->y;
+      else
+	temp_depth = mouseSprite->depth;
+      
+      if (mouseSprite->type == 0)
 	{
-		temp = background_sprite_list[i];
-		for (in = i; in > 0 && background_sprite_list[in-1].depth > temp.depth; in--)
-		{
-			background_sprite_list[in] = background_sprite_list[in-1];
-		}
-		background_sprite_list[in] = temp;
+	  // background sprite
+	  background_sprite_list[background_sprite_que_length].depth = temp_depth;
+	  background_sprite_list[background_sprite_que_length].sprite = mouseSprite;
+	  background_sprite_que_length++;
 	}
-
-	if (sprite_que_length > 0)
+      else
 	{
-		background_sprite_list[background_sprite_que_length] = sprite_list[0];
-
-		// lowest depth ques first
-		for (int i = 1; i < sprite_que_length; i++)
-		{
-			temp = sprite_list[i];
-			for (in = i + background_sprite_que_length; in > background_sprite_que_length && background_sprite_list[in-1].depth > temp.depth; in--)
-			{
-				background_sprite_list[in] = background_sprite_list[in-1];
-			}
-			background_sprite_list[in] = temp;
-		}
+	  // foreground sprite
+	  sprite_list[sprite_que_length].depth = temp_depth;
+	  sprite_list[sprite_que_length].sprite = mouseSprite;
+	  sprite_que_length++;
 	}
-
-	sprite_que_length += background_sprite_que_length;
-
-
-	WindinkeditSprite* temp_sprite;
-	WindinkeditSequence *cur_seq;
-	int sprite_num;
-
-	// now print out the sprites
-	for (int i = 0; i < sprite_que_length; i++)
+    }
+  
+  // now sort the sprites according to their depth que
+  // this is a small list, use insertion sort
+  int in;
+  SPRITEQUE temp;
+  
+  // sort background sprites first
+  // lowest depth ques first
+  for (int i = 1; i < background_sprite_que_length; i++)
+    {
+      temp = background_sprite_list[i];
+      for (in = i; in > 0 && background_sprite_list[in-1].depth > temp.depth; in--)
 	{
-		temp_sprite = background_sprite_list[i].sprite;
-		sprite_num = background_sprite_list[i].sprite_num;
-		cur_seq = windinkedit_dmod_get_sequence(selfp->dmod, temp_sprite->sequence);
-
-		if (cur_seq != NULL)
-		  windinkedit_sequence_clipRender(cur_seq, temp_sprite, sprite_num, show_sprite_info, wgc);
+	  background_sprite_list[in] = background_sprite_list[in-1];
 	}
-
-	// restore old mousesprite position
-	if (mouseSprite != NULL)
+      background_sprite_list[in] = temp;
+    }
+  
+  if (sprite_que_length > 0)
+    {
+      background_sprite_list[background_sprite_que_length] = sprite_list[0];
+      
+      // lowest depth ques first
+      for (int i = 1; i < sprite_que_length; i++)
 	{
-		mouseSprite->x = mouseSprite_x_old;
-		mouseSprite->y = mouseSprite_y_old;
-		g_object_unref(mouseSprite);
+	  temp = sprite_list[i];
+	  for (in = i + background_sprite_que_length; in > background_sprite_que_length && background_sprite_list[in-1].depth > temp.depth; in--)
+	    {
+	      background_sprite_list[in] = background_sprite_list[in-1];
+	    }
+	  background_sprite_list[in] = temp;
 	}
-
-	return true;
+    }
+  
+  sprite_que_length += background_sprite_que_length;
+  
+  
+  WindinkeditSprite* temp_sprite;
+  WindinkeditSequence *cur_seq;
+  int sprite_num;
+  
+  // now print out the sprites
+  for (int i = 0; i < sprite_que_length; i++)
+    {
+      temp_sprite = background_sprite_list[i].sprite;
+      sprite_num = background_sprite_list[i].sprite_num;
+      cur_seq = windinkedit_dmod_get_sequence(selfp->dmod, temp_sprite->sequence);
+      
+      if (cur_seq != NULL)
+	windinkedit_sequence_clipRender(cur_seq, temp_sprite, sprite_num, show_sprite_info, surface, offset_x, offset_y);
+    }
+  
+  // restore old mousesprite position
+  if (mouseSprite != NULL)
+    {
+      mouseSprite->x = mouseSprite_x_old;
+      mouseSprite->y = mouseSprite_y_old;
+      g_object_unref(mouseSprite);
+    }
+  
+  return true;
 }
 
 // returns the sprite located at the x and y locations and detaches it from the screen if erase=true
 WindinkeditSprite* windinkedit_screen_getSprite(WindinkeditScreen* self, int x, int y, int cur_vision, int* psprite_num)
 {
-  struct rect bounds; 
+  SDL_Rect bounds; 
   
-    int old_area = 9999999; //silly rig
-    *psprite_num = -1; 
+  int old_area = 9999999; //silly rig
+  *psprite_num = -1; 
   
-    for (int i = 0; i < MAX_SPRITES; i++) 
+  for (int i = 0; i < MAX_SPRITES; i++) 
     { 
-         // check if sprite exists 
-         if (self->sprite[i] != NULL && (windinkedit_sprite_getVision(self->sprite[i]) == 0 ||  
-					 windinkedit_sprite_getVision(self->sprite[i]) == cur_vision))
-         { 
-	   if (windinkedit_sprite_getImageBounds(self->sprite[i], &bounds) == /*TRUE*/1) 
-              { 
-                   // check bounds 
-                   if ((y > bounds.top) & (y < bounds.bottom) & (x > bounds.left) & (x < bounds.right)) 
-                   { 
-                        int area = (bounds.bottom - bounds.top)*(bounds.right - bounds.left); 
-  
-                        if (area < old_area) 
-                        { 
-                             old_area = area; 
-                             *psprite_num = i; 
-                        } 
-                   } 
-              } 
-         } 
+      // check if sprite exists 
+      if (self->sprite[i] != NULL && (windinkedit_sprite_getVision(self->sprite[i]) == 0 ||  
+				      windinkedit_sprite_getVision(self->sprite[i]) == cur_vision))
+	{ 
+	  if (windinkedit_sprite_getImageBounds(self->sprite[i], &bounds) == /*TRUE*/1) 
+	    { 
+	      // check bounds 
+	      if ((y > bounds.y) & (y < bounds.y + bounds.h) & (x > bounds.x) & (x < bounds.x + bounds.w)) 
+		{ 
+		  int area = bounds.h * bounds.w;
+		  
+		  if (area < old_area) 
+		    { 
+		      old_area = area; 
+		      *psprite_num = i; 
+		    } 
+		} 
+	    } 
 	} 
- 
-	
-	if (*psprite_num == -1)
-		return NULL;
-
-	return WINDINKEDIT_SPRITE(g_object_ref(self->sprite[*psprite_num]));
+    } 
+  
+  if (*psprite_num == -1)
+    return NULL;
+  
+  return WINDINKEDIT_SPRITE(g_object_ref(self->sprite[*psprite_num]));
 }
 
 // places a sprite on the screen
