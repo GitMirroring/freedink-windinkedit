@@ -52,6 +52,8 @@ class Multiplexer(GtkPygame):
         self.connect('button-press-event',  Multiplexer.on_button_press_event)
         self.connect('key-press-event',     Multiplexer.on_key_press_event)
         self.connect('key-release-event',   Multiplexer.on_key_release_event)
+        self.connect('focus-in-event', Multiplexer.on_focus_in_event)
+        self.connect('focus-out-event', Multiplexer.on_focus_out_event)
         # Enable mouse events
         self.set_events(self.get_events()
                         #| gtk.gdk.KEY_PRESS_MASK  # default
@@ -63,7 +65,7 @@ class Multiplexer(GtkPygame):
 
     def switch_mode(self, mode):
         self.mode = mode
-        self.mode.redraw()
+        self.redraw()
         
 
     # Start SDL when we're ready to draw
@@ -96,6 +98,11 @@ class Multiplexer(GtkPygame):
         # menu bar by default)
         self.grab_focus()
 
+    def on_focus_in_event(self, event):
+        return True # don't redraw the whole area
+    def on_focus_out_event(self, event):
+        return True # don't redraw the whole area
+
     # Proxy event handlers
     def on_motion_notify_event(self, motion_event):
         self.grab_focus() # grab keyboard focus on mouseover
@@ -118,9 +125,9 @@ class Multiplexer(GtkPygame):
     def redraw(self):
         self.mode.redraw()
         # Generic refresh
-        pygame.display.flip()
-
+        self.queue_draw()
 	#graphics_manager.checkMemory();
+
 
 
 class Mode:
@@ -146,17 +153,20 @@ class MinimapMode(Mode):
     def __init__(self, minimap, widget):
         self.minimap = minimap
         self.widget = widget
+        self.last_x = 0
+        self.last_y = 0
+        self.last_screen = 0
 
     def on_motion_notify_event(self, motion_event):
-        print "on_motion_notify_event", motion_event.x, motion_event.y, motion_event.is_hint
-        x = motion_event.x
-        y = motion_event.y
+        #print "on_motion_notify_event", motion_event.x, motion_event.y, motion_event.is_hint
+        x = int(motion_event.x)
+        y = int(motion_event.y)
         if (motion_event.is_hint):
             #state = motion_event.window.get_pointer()
             #x = state[0]
             #y = state[1]
             pass
-        self.widget.engine.mouse_move(int(x), int(y))
+        self.widget.engine.mouse_move(x, y)
         # The last motion we get may be different than the final
         # mouse position, in which case the display processing
         # does not match the mouse position at the end of the
@@ -169,11 +179,19 @@ class MinimapMode(Mode):
         # is not recommended by the documentation.
 
         #widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (hover_screen, 0, 0))
-        cur_screen = self.minimap.getScreenAt(self.widget.sdl_surface, int(x), int(y))
+        cur_screen = self.minimap.getScreenAt(self.widget.sdl_surface, x, y)
         self.widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % (cur_screen, 0, 0))
+
+        self.minimap.refreshScreen(self.last_screen, self.widget.sdl_surface)
+        self.widget.queue_draw_area(self.last_x/20*20, self.last_y/20*20, 20, 20)
+
         self.minimap.highlight(cur_screen, self.widget.sdl_surface)
+        self.widget.queue_draw_area(x/20*20, y/20*20, 20, 20)
 
         gtk.gdk.event_request_motions(motion_event)
+        self.last_screen = cur_screen
+        self.last_x = int(x)
+        self.last_y = int(y)
 
     def on_button_press_event(self, event):
         self.widget.engine.mouse_left_pressed(int(event.x), int(event.y))
@@ -210,7 +228,6 @@ class MinimapMode(Mode):
     def redraw(self):
         # Specific
         self.minimap.render(self.widget.sdl_surface)
-        pygame.display.flip()
 
         #ScreenText("Press F12 to Toggle this text, and F5 to change it's color.", 70);
         #ScreenText("Press Spacebar to detail minimap. Click a square to view it.", 50);
@@ -225,7 +242,7 @@ class ScreenMode(Mode):
         self.cur_vision = 0
         self.view_x = 0
         self.view_y = 0
-        self.gap = 1
+        self.gap = 1 # grid width
         self.move_step = 10
 
     def on_motion_notify_event(self, motion_event):
@@ -246,19 +263,15 @@ class ScreenMode(Mode):
         # Arrow keys - move around the map
         elif (event.keyval == gtk.gdk.keyval_from_name('Left')):
             self.set_view_x(self.get_view_x() - self.move_step)
-            self.redraw()
             return True
         elif (event.keyval == gtk.gdk.keyval_from_name('Right')):
             self.set_view_x(self.get_view_x() + self.move_step)
-            self.redraw()
             return True
         elif (event.keyval == gtk.gdk.keyval_from_name('Up')):
             self.set_view_y(self.get_view_y() - self.move_step)
-            self.redraw()
             return True
         elif (event.keyval == gtk.gdk.keyval_from_name('Down')):
             self.set_view_y(self.get_view_y() + self.move_step)
-            self.redraw()
             return True
         # Shift, accelerate navigation
         elif (event.keyval == gtk.gdk.keyval_from_name('Shift_L')
@@ -321,8 +334,6 @@ class ScreenMode(Mode):
             self.widget.surface.fill((0,0,255), pygame.Rect(0, grid_y, self.widget.allocation.width, self.gap))
             grid_y += self.gap
 
-        pygame.display.flip()
-
     def center_on_screen(self, screen_maths):
         screen_x = screen_maths % MAP_COLS
         screen_y = screen_maths / MAP_COLS
@@ -332,12 +343,22 @@ class ScreenMode(Mode):
     def get_view_x(self):
         return self.view_x
     def set_view_x(self, view_x):
+        old_view_x = self.view_x
         self.view_x = max(0, min(view_x, MAP_COLS * (SCREEN_WIDTH + self.gap) - self.gap - self.widget.allocation.width))
+        if (self.view_x != old_view_x):
+            self.redraw()
+            #pygame.display.flip()
+            self.widget.window.invalidate_rect(None, False) # refresh all screen
 
     def get_view_y(self):
         return self.view_y
     def set_view_y(self, view_y):
+        old_view_y = self.view_y
         self.view_y = max(0, min(view_y, MAP_ROWS * (SCREEN_HEIGHT + self.gap) - self.gap - self.widget.allocation.height))
+        if (self.view_y != old_view_y):
+            self.redraw()
+            #pygame.display.flip()
+            self.widget.window.invalidate_rect(None, False) # refresh all screen
 
     def get_screen_pos(self, x, y):
         full_width  = SCREEN_WIDTH  + self.gap

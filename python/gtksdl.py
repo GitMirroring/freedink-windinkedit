@@ -227,7 +227,7 @@ if __name__ == '__main__':
                     b = random.randrange(255)
                     color = (r, g, b)
                     regen_screen()
-                    pygame.display.flip()
+                    w.queue_draw()
         	#return False # only once
                 time.sleep(.1)  # avoid 100% CPU utilization
                 return True     # do it again asap

@@ -435,9 +435,9 @@ int windinkedit_minimap_refreshScreen(WindinkeditMinimap *self, int screen_idx, 
   dst_rect_scaled.bottom = dst_rect.bottom * scale_y;
 
   BltStretch(surface, &dst_rect_scaled, self->image, &dst_rect);
-  SDL_UpdateRect(surface,
-		 dst_rect_scaled.left, dst_rect_scaled.top,
-		 dst_rect_scaled.right-dst_rect_scaled.left, dst_rect_scaled.bottom-dst_rect_scaled.top);
+//   SDL_UpdateRect(surface,
+// 		 dst_rect_scaled.left, dst_rect_scaled.top,
+// 		 dst_rect_scaled.right-dst_rect_scaled.left, dst_rect_scaled.bottom-dst_rect_scaled.top);
 }
 
 // draws purple or red tile on minimap for target screen
@@ -567,7 +567,7 @@ void windinkedit_minimap_highlight(WindinkeditMinimap *self, int screen_idx, SDL
   dst_rect.bottom = dst_rect.top + SQUARE_HEIGHT * scale_y;
 
   drawBox(&dst_rect, color_minimap_screen_selected, 1);
-  SDL_UpdateRect(surface,
-		 dst_rect.left, dst_rect.top,
-		 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
+//   SDL_UpdateRect(surface,
+// 		 dst_rect.left, dst_rect.top,
+// 		 dst_rect.right-dst_rect.left, dst_rect.bottom-dst_rect.top);
 }
