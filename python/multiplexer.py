@@ -52,7 +52,8 @@ class Multiplexer(GtkPygame):
         self.connect('button-press-event',  Multiplexer.on_button_press_event)
         self.connect('key-press-event',     Multiplexer.on_key_press_event)
         self.connect('key-release-event',   Multiplexer.on_key_release_event)
-        self.connect('focus-in-event', Multiplexer.on_focus_in_event)
+        self.connect('expose-event', Multiplexer.on_expose_event)
+        self.connect('focus-in-event',  Multiplexer.on_focus_in_event)
         self.connect('focus-out-event', Multiplexer.on_focus_out_event)
         # Enable mouse events
         self.set_events(self.get_events()
@@ -121,6 +122,10 @@ class Multiplexer(GtkPygame):
 	#windinkedit_sprite_selector_resizeScreen(sprite_selector);
  	#current_map->hard_tile_selector.resizeScreen();
         self.redraw()
+
+    def on_expose_event(self, event):
+        self.mode.redraw()
+        # TODO: passe the area to redraw
 
     def redraw(self):
         self.mode.redraw()
@@ -245,11 +250,14 @@ class ScreenMode(Mode):
         self.gap = 1 # grid width
         self.move_step = 10
 
-    def on_motion_notify_event(self, motion_event):
-        coords = self.get_screen_pos(motion_event.x, motion_event.y)
+    def update_status(self, x , y):
+        coords = self.get_screen_pos(x, y)
         if (coords[1] >= SCREEN_WIDTH or coords[2] >= SCREEN_HEIGHT):
             coords = (0, 0, 0)
         self.widget.status.set_status("screen: %.3d, x: %.3d, y: %.3d" % coords)
+
+    def on_motion_notify_event(self, motion_event):
+        self.update_status(motion_event.x, motion_event.y)
 
     def on_button_press_event(self, event):
         pass
@@ -333,6 +341,9 @@ class ScreenMode(Mode):
             grid_y += SCREEN_HEIGHT
             self.widget.surface.fill((0,0,255), pygame.Rect(0, grid_y, self.widget.allocation.width, self.gap))
             grid_y += self.gap
+        
+        pos = self.widget.window.get_pointer()
+        self.update_status(pos[0], pos[1])
 
     def center_on_screen(self, screen_maths):
         screen_x = screen_maths % MAP_COLS
@@ -346,7 +357,13 @@ class ScreenMode(Mode):
         old_view_x = self.view_x
         self.view_x = max(0, min(view_x, MAP_COLS * (SCREEN_WIDTH + self.gap) - self.gap - self.widget.allocation.width))
         if (self.view_x != old_view_x):
-            self.redraw()
+            # When too many events are piling up, Gtk skips screen
+            # refreshes (expose events). Thus it's better to redraw
+            # the screen during an expose event (which can be skipped)
+            # rather than in the keyboard event (which is always
+            # processed).
+
+            # self.redraw()
             #pygame.display.flip()
             self.widget.window.invalidate_rect(None, False) # refresh all screen
 
@@ -356,8 +373,6 @@ class ScreenMode(Mode):
         old_view_y = self.view_y
         self.view_y = max(0, min(view_y, MAP_ROWS * (SCREEN_HEIGHT + self.gap) - self.gap - self.widget.allocation.height))
         if (self.view_y != old_view_y):
-            self.redraw()
-            #pygame.display.flip()
             self.widget.window.invalidate_rect(None, False) # refresh all screen
 
     def get_screen_pos(self, x, y):
