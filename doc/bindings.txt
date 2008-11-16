@@ -21,6 +21,7 @@ http://wiki.laptop.org/go/PyGTK-Codegen # in progress
 Sub-classing GObject in Python
   Or how to create custom properties and signals with PyGTK
 http://www.sicem.biz/personal/lgs/docs/gobject-python/gobject-tutorial.html
+/usr/src/pygtk-2.12.1/examples/gtk/widget.py
 
 Search: __gsignals__ to find projects that use PyGObject
 

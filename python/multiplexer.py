@@ -87,7 +87,7 @@ class Multiplexer(GtkPygame):
             while gtk.events_pending():
                 gtk.main_iteration()
         self.minimap.connect('progress', callback_progress)
-        self.connect('size-allocate', Multiplexer.on_size_allocate)
+        self.connect('size-allocate', Multiplexer.on_configure_event)
 
         self.surface = pygame.display.get_surface()
         self.sdl_surface = windinkedit.pygame2sdl(self.surface)
@@ -98,6 +98,34 @@ class Multiplexer(GtkPygame):
         # Get keyboard focus (instead of confusingly setting it to the
         # menu bar by default)
         self.grab_focus()
+
+        from gtkimagesdl import GtkImageSDL
+        win = gtk.Window()
+        win.set_app_paintable(True)
+        g = GtkImageSDL(640, 480)
+        g.set_events(self.get_events()
+                     | gtk.gdk.KEY_PRESS_MASK  # default
+                     | gtk.gdk.POINTER_MOTION_MASK
+                     | gtk.gdk.BUTTON_PRESS_MASK | gtk.gdk.BUTTON_RELEASE_MASK
+                     | gtk.gdk.POINTER_MOTION_HINT_MASK)
+        g.set_flags(g.flags() | gtk.CAN_FOCUS)
+        g.status = self.status
+        gscreen_mode = ScreenMode(self.map, g)
+        def cb_expose(self, event):
+            #print "cb_expose"
+            gscreen_mode.redraw()
+            return False
+        g.connect("expose-event", cb_expose)
+        def cb_key(self, event):
+            return gscreen_mode.on_key_press_event(event)
+        g.connect("key-press-event", cb_key)
+        def cb_motion(self, event):
+            self.grab_focus()
+        g.connect("motion-notify-event", cb_motion)
+
+        win.add(g)
+        win.show_all()
+        
 
     def on_focus_in_event(self, event):
         return True # don't redraw the whole area
@@ -115,10 +143,10 @@ class Multiplexer(GtkPygame):
         return self.mode.on_key_press_event(event)
     def on_key_release_event(self, event):
         return self.mode.on_key_release_event(event)
-    def on_size_allocate(self, allocation):
+    def on_configure_event(self, allocation):
         # Replicate resize on all modes even if not currently active
-        self.minimap_mode.on_size_allocate(allocation)
-        self.screen_mode.on_size_allocate(allocation)
+        self.minimap_mode.on_configure_event(allocation)
+        self.screen_mode.on_configure_event(allocation)
 	#windinkedit_sprite_selector_resizeScreen(sprite_selector);
  	#current_map->hard_tile_selector.resizeScreen();
         self.redraw()
@@ -148,7 +176,7 @@ class Mode:
     def on_key_release_event(self, event):
         pass
     
-    def on_size_allocate(self, allocation):
+    def on_configure_event(self, allocation):
         pass
     
     def redraw(self):
@@ -226,7 +254,7 @@ class MinimapMode(Mode):
             self.minimap.stopRendering()
         print gtk.gdk.keyval_name(event.keyval)
 
-    def on_size_allocate(self, allocation):
+    def on_configure_event(self, allocation):
 	#windinkedit_minimap_resizeScreen(current_map->minimap);
         pass
 
@@ -294,7 +322,7 @@ class ScreenMode(Mode):
             self.move_step /= 2
             return True
 
-    def on_size_allocate(self, allocation):
+    def on_configure_event(self, allocation):
         self.map.set_graphics_size(allocation.width, allocation.height)
         # Enforce view_x/view_y consistency rules
         self.set_view_x(self.view_x)

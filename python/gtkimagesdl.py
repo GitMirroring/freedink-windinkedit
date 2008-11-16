@@ -24,7 +24,7 @@ import sys, os
 
 import gobject
 import gtk
-import windinkedit
+import windinkedit  # gdkimage2sdl
 
 class GtkImageSDL(gtk.DrawingArea):
     def __init__(self, width, height):
@@ -64,6 +64,13 @@ class GtkImageSDL(gtk.DrawingArea):
         self.window.draw_image(gc, self.image, event.area.x, event.area.y,
                                event.area.x, event.area.y,
                                event.area.width, event.area.height)
+        # If we don't sync, it seems that the X server can use the
+        # content of the image _after_ the call to draw_image - most
+        # probably when the application is busy drawing the next
+        # frame. This happens a lot when the application is producing
+        # text output in a slow terminal such as gnome-terminal.
+        display = self.get_display()
+        display.sync()
 
 gobject.type_register(GtkImageSDL)
 
@@ -134,7 +141,7 @@ if __name__ == '__main__':
     # Attach game loop to Gtk
     gobject.idle_add(game_loop)
     win = gtk.Window()
-    win.set_title('GtkPygame test')
+    win.set_title('GtkImageSDL test')
     win.set_app_paintable(True)
     win.connect('delete-event', gtk.main_quit)
     win.add(w)

@@ -20,8 +20,6 @@
 # along with this program.  If not, see
 # <http://www.gnu.org/licenses/>.
 
-# Based on pygtk-2.12.1/examples/gtk/widget.py
-
 import sys, os
 
 import gobject
@@ -30,13 +28,8 @@ from gtk import gdk
 
 import pygame
 
-if gtk.pygtk_version < (2, 8):
-    print "PyGtk 2.8 or later required for the GtkPygame widget"
-    raise SystemExit
-
-
-# A quite simple gtk.Widget subclass which demonstrates how to include
-# the SDL display in your application.
+# This is a gtk.DrawingArea subclass to include the SDL display in
+# your application.
 
 class GtkPygame(gtk.DrawingArea):
     __gsignals__ = {
@@ -197,14 +190,13 @@ if __name__ == '__main__':
         gobject.idle_add(game_loop)
 
     w = GtkPygame(640, 480, 0, pygame.VIDEORESIZE)
-    
-    last_update = -5000
-    color = None
-
     # Tell the engine to initialize after the SDL widget is mapped
     # on the screen (SDL screen initialized and visible).
     w.connect('sdl-ready', on_sdl_ready)
     
+    last_update = -5000
+    color = None
+
     win = gtk.Window()
     win.set_title('GtkPygame test')
     win.set_app_paintable(True)
