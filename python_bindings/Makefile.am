@@ -16,7 +16,7 @@ _pywindinkedit_la_LDFLAGS = -module -avoid-version	\
 	-export-symbols-regex init_pywindinkedit
 
 # Mix manual (windinkedit-main.h) and generated Python bindings
-MYGOBJECTS = ../lib/windinkedit-dmod.h ../lib/windinkedit-gc.h ../lib/windinkedit-map.h ../lib/windinkedit-minimap.h ../lib/windinkedit-screen.h ../lib/windinkedit-sprite.h ../lib/windinkedit-tile.h
+MYGOBJECTS = ../lib/windinkedit-dmod.h ../lib/windinkedit-gc.h ../lib/windinkedit-map.h ../lib/windinkedit-minimap.h ../lib/windinkedit-screen.h ../lib/windinkedit-sequence.h ../lib/windinkedit-sprite.h ../lib/windinkedit-tile.h
 _pywindinkedit.defs: Makefile.am _pywindinkedit.defs.in $(MYGOBJECTS)
 	(cat _pywindinkedit.defs.in; python /usr/share/pygtk/2.0/codegen/h2def.py $(MYGOBJECTS)) > $@
 

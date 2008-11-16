@@ -9,6 +9,7 @@ headers
 #include "windinkedit-minimap.h"
 #include "windinkedit-map.h"
 #include "windinkedit-screen.h"
+#include "windinkedit-sequence.h"
 #include "windinkedit-sprite.h"
 #include "sdl-surface-conv.h"
 %%

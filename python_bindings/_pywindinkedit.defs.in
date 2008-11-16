@@ -86,6 +86,18 @@
   (gtype-id "WINDINKEDIT_TYPE_SDL_SURFACE")
 )
 
+(define-boxed SDL_Rect
+  (in-module "Windinkedit")
+  (c-name "SDL_Rect")
+  (gtype-id "WINDINKEDIT_TYPE_SDL_RECT")
+  (fields
+    '("gint16" "x")
+    '("gint16" "y")
+    '("guint16" "w")
+    '("guint16" "h")
+  )
+)
+
 (define-method GetVideoSurface
   (of-object "WindinkeditMain")
   (c-name "windinkedit_main_map_GetVideoSurface")

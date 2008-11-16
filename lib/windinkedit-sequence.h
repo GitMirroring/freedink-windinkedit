@@ -66,6 +66,7 @@ struct FRAME_INFO
   int right_boundary;
   int bottom_boundary;
 };
+typedef struct FRAME_INFO FRAME_INFO;
 
 struct _WindinkeditSequence {
   GObject parent;
@@ -92,7 +93,7 @@ struct _WindinkeditSequence {
   int type;
   int frame_width[MAX_FRAMES];
   int frame_height[MAX_FRAMES];
-  bool now;
+  int/*bool*/ now;
   
   // same for every frame
   SDL_Surface* frame_image[MAX_FRAMES];

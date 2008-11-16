@@ -13,7 +13,8 @@ http://safari.oreilly.com/0596009259/python3-CHP-22-SECT-11
 
 Wrap GObjects in Python (uses 'codegen' Python tool)
 http://www.ibm.com/developerworks/linux/library/l-wrap/
-http://svn.gnome.org/svn/pygobject/trunk/codegen/README.defs
+http://svn.gnome.org/svn/pygobject/trunk/codegen/README.defs # (struct) isn't supported
+http://live.gnome.org/PyGTK_2fWhatsNew28
 http://faq.pygtk.org/index.py?req=show&file=faq01.011.htp
 http://wiki.laptop.org/go/PyGTK-Codegen # in progress
 
