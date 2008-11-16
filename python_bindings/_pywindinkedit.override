@@ -17,6 +17,7 @@ modulename windinkedit
 %%
 import gobject.GObject as PyGObject_Type
 import gtk.gdk.Drawable as PyGdkDrawable_Type
+import gtk.gdk.Image as PyGdkImage_Type
 //import gobject.GPointer as PyGPointer_Type
 %%
 ignore-glob
@@ -63,5 +64,32 @@ _wrap_windinkedit_pygame2sdl(PyObject* self, PyObject *args, PyObject *kwargs)
     surface = PySurface_AsSurface(pyobject);
   if (!surface)
     return RAISE (PyExc_SDLError, "display Surface quit");
+  return pyg_pointer_new(WINDINKEDIT_TYPE_SDL_SURFACE, surface);
+}
+%%
+override windinkedit_gdkimage2sdl args
+static PyObject *
+_wrap_windinkedit_gdkimage2sdl(PyObject* self, PyObject *args, PyObject *kwargs)
+{
+  /* TODO: subclass GdkImage instead, to properly free SDL_Surface
+     when the GdkImage is disposed */
+  static char *kwlist[] = { "image", NULL };
+
+  PyGObject* pygobject;
+  if (!PyArg_ParseTupleAndKeywords(args, kwargs,"O!", kwlist, &PyGdkImage_Type, &pygobject))
+    return NULL;
+  
+  GdkImage* image = GDK_IMAGE(pygobject->obj);
+
+  /* SDL's depth (if auto) and XImage's depth are usually the same */
+  int width = -1, height = -1;
+  GdkVisual* visual = image->visual;
+  SDL_Surface* surface = SDL_CreateRGBSurfaceFrom(image->mem, image->width, image->height,
+						  image->bits_per_pixel, image->bpl,
+						  visual->red_mask, visual->green_mask, visual->blue_mask, 0);
+  /* TODO: free procedure: */
+  /* SDL_FreeSurface(tmp2); */
+  /* g_object_unref(image); */
+
   return pyg_pointer_new(WINDINKEDIT_TYPE_SDL_SURFACE, surface);
 }

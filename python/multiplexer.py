@@ -28,7 +28,7 @@ from gettext import gettext as _
 import gtk.gdk
 import pygame
 
-from gtksdl import GtkPygame
+from gtkpygame import GtkPygame
 import windinkedit
 
 import time
