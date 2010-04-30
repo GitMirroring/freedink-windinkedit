@@ -1,6 +1,22 @@
 Python bindings
 ===============
 
+Note: I did this survey in 2008, but it appears I missed
+python-ctypes, that supports function calls, structures/unions,
+C-compatible callback generation at run-time, all of this without any
+C code for the bindinds (everything in Python).  The C callback
+support is based on libffi's closure system - function can be created
+with arbitrary signatures (except for varargs); by contrast, the
+current callback system is based on Gtk's signals, which itself is
+based on pre-declared "marshallers", either bundled, or
+written/code-generated at build time.  The drawback of this callback
+approach is that libffi is slighly less portable (typically: it
+doesn't support Sony PSP); on the other hand any platform that doesn't
+support libffi is likely not to support Python either.  PyOpenGL is
+based on python-ctypes.  PyGtk is not, but there exists a
+proof-of-concept project called 'PyGtk-ctypes'.
+
+
 Boost.Python vs SWIG (vs PyCXX):
 http://retrograde-orbit.blogspot.com/2006/12/boost.html
 http://web.archive.org/web/20070707225631/http://retrograde-orbit.blogspot.com/2006/12/boost.html
@@ -10,6 +26,9 @@ http://www.nabble.com/SWIG-vs-Boost.Python-vs-PyCXX-vs-Py%2B%2B-td14597895.html
 
 Programming Python, 3rd Edition > Extending Python > Other Extending Tools
 http://safari.oreilly.com/0596009259/python3-CHP-22-SECT-11
+
+SIP - bindings solution used by PyQt:
+http://www.riverbankcomputing.co.uk/software/sip/intro
 
 Wrap GObjects in Python (uses 'codegen' Python tool)
 http://www.ibm.com/developerworks/linux/library/l-wrap/
